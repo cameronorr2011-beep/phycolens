@@ -1,0 +1,411 @@
+{
+  "version": 1,
+  "key": "greatsalt",
+  "name": "Great Salt Lake, Utah, USA",
+  "water": "hypersaline lake",
+  "centroid": {
+    "lat": 41.1,
+    "lon": -112.5
+  },
+  "bbox": {
+    "west": -112.85,
+    "south": 40.75,
+    "east": -112.15,
+    "north": 41.45
+  },
+  "bboxParam": "-112.8500,40.7500,-112.1500,41.4500",
+  "generatedAt": "2026-12-08T18:32:53.282Z",
+  "command": "node scripts/precompute-regions.mjs",
+  "refresh": {
+    "cadence": "daily",
+    "why": "Sentinel-2 adds a scene per tile roughly every 5 days; USGS latest-continuous values update every 15–60 minutes.",
+    "minimum": "weekly; older than 10 days should be labelled stale in the UI",
+    "budget": "one run ≈ 10 GBIF queries, 2 USGS queries and ~5 COG windows per box, paid once per refresh instead of once per visitor"
+  },
+  "summary": {
+    "answered": [
+      "gbif",
+      "usgs",
+      "sentinel2"
+    ],
+    "missing": [],
+    "confidence": {
+      "score": 100,
+      "maxScore": 100,
+      "basis": "100/100 from 3 of 3 sources with usable values (gbif, usgs, sentinel2); 3 of 3 sources answered at all. Weights: GBIF 40, USGS 35, Sentinel-2 25.",
+      "parts": [
+        {
+          "source": "gbif",
+          "weight": 40,
+          "credit": 40,
+          "reason": "1 occurrence record(s) in the searched box."
+        },
+        {
+          "source": "usgs",
+          "weight": 35,
+          "credit": 35,
+          "reason": "7 in-situ measurement(s) from 4 gauge(s)."
+        },
+        {
+          "source": "sentinel2",
+          "weight": 25,
+          "credit": 25,
+          "reason": "161731 valid pixels from scene S2B_12TUL_20261115_0_L2A."
+        }
+      ]
+    },
+    "values": [
+      {
+        "key": "gbif.occurrenceRecords",
+        "label": "Target-genus occurrence records in the box",
+        "value": 1,
+        "unit": "records",
+        "source": "gbif",
+        "sourceLabel": "GBIF occurrence API",
+        "observedAt": null
+      },
+      {
+        "key": "gbif.latestRecordYear",
+        "label": "Most recent occurrence record",
+        "value": 2008,
+        "unit": "year",
+        "source": "gbif",
+        "sourceLabel": "GBIF occurrence API",
+        "observedAt": null
+      },
+      {
+        "key": "usgs.00010.410324112232801",
+        "label": "Water temperature",
+        "value": 5.8,
+        "unit": "°C",
+        "source": "usgs",
+        "sourceLabel": "USGS Water Data (NWIS OGC API) — gauge 410324112232801 (GREAT SALT LAKE STATION 7.5 MILES W OF ANTELOPE IS, 10.3 km away)",
+        "observedAt": "2013-12-04T06:59:26+00:00"
+      },
+      {
+        "key": "usgs.00010.410342112223201",
+        "label": "Water temperature",
+        "value": 5.9,
+        "unit": "°C",
+        "source": "usgs",
+        "sourceLabel": "USGS Water Data (NWIS OGC API) — gauge 410342112223201 (GREAT SALT LAKE STATION 7 MILES W OF ANTELOPE IS, 11.3 km away)",
+        "observedAt": "2011-11-28T06:50:07+00:00"
+      },
+      {
+        "key": "usgs.00010.410644112382601",
+        "label": "Water temperature",
+        "value": 0,
+        "unit": "°C",
+        "source": "usgs",
+        "sourceLabel": "USGS Water Data (NWIS OGC API) — gauge 410644112382601 (GSL 2565, NW OF HAT ISLAND, 11.9 km away)",
+        "observedAt": "2025-10-11T22:30:00+00:00"
+      },
+      {
+        "key": "usgs.00010.410401112134801",
+        "label": "Water temperature",
+        "value": 2.5,
+        "unit": "°C",
+        "source": "usgs",
+        "sourceLabel": "USGS Water Data (NWIS OGC API) — gauge 410401112134801 (GSL FARMINGTON BAY OUTFLOW AT CAUSEWAY BRIDGE, 22.9 km away)",
+        "observedAt": "2026-12-08T17:45:00+00:00"
+      },
+      {
+        "key": "usgs.00095.410324112232801",
+        "label": "Specific conductance",
+        "value": 184000,
+        "unit": "µS/cm at 25 °C",
+        "source": "usgs",
+        "sourceLabel": "USGS Water Data (NWIS OGC API) — gauge 410324112232801 (GREAT SALT LAKE STATION 7.5 MILES W OF ANTELOPE IS, 10.3 km away)",
+        "observedAt": "2013-12-04T23:14:26+00:00"
+      },
+      {
+        "key": "usgs.00095.410342112223201",
+        "label": "Specific conductance",
+        "value": 142000,
+        "unit": "µS/cm at 25 °C",
+        "source": "usgs",
+        "sourceLabel": "USGS Water Data (NWIS OGC API) — gauge 410342112223201 (GREAT SALT LAKE STATION 7 MILES W OF ANTELOPE IS, 11.3 km away)",
+        "observedAt": "2011-10-02T05:50:28+00:00"
+      },
+      {
+        "key": "usgs.00095.410401112134801",
+        "label": "Specific conductance",
+        "value": 4170,
+        "unit": "µS/cm at 25 °C",
+        "source": "usgs",
+        "sourceLabel": "USGS Water Data (NWIS OGC API) — gauge 410401112134801 (GSL FARMINGTON BAY OUTFLOW AT CAUSEWAY BRIDGE, 22.9 km away)",
+        "observedAt": "2026-12-08T17:45:00+00:00"
+      },
+      {
+        "key": "sentinel2.waterPct",
+        "label": "Water pixels (NDWI above threshold)",
+        "value": 52,
+        "unit": "% of valid pixels",
+        "source": "sentinel2",
+        "sourceLabel": "Sentinel-2 scene S2B_12TUL_20261115_0_L2A",
+        "observedAt": "2026-11-15T18:32:53.466000Z"
+      },
+      {
+        "key": "sentinel2.bloomPctOfWater",
+        "label": "Bloom signal (NDCI at or above threshold) among water pixels",
+        "value": 52,
+        "unit": "% of water pixels",
+        "source": "sentinel2",
+        "sourceLabel": "Sentinel-2 scene S2B_12TUL_20261115_0_L2A",
+        "observedAt": "2026-11-15T18:32:53.466000Z"
+      },
+      {
+        "key": "sentinel2.ndciMeanWater",
+        "label": "Mean NDCI over water",
+        "value": 0.049,
+        "unit": "index",
+        "source": "sentinel2",
+        "sourceLabel": "Sentinel-2 scene S2B_12TUL_20261115_0_L2A",
+        "observedAt": "2026-11-15T18:32:53.466000Z"
+      },
+      {
+        "key": "sentinel2.sceneCloud",
+        "label": "Scene cloud cover",
+        "value": 16.1,
+        "unit": "%",
+        "source": "sentinel2",
+        "sourceLabel": "Sentinel-2 scene S2B_12TUL_20261115_0_L2A",
+        "observedAt": "2026-11-15T18:32:53.466000Z"
+      }
+    ],
+    "caps": [
+      {
+        "source": "gbif",
+        "note": "Every matching record was returned (1 of 1)."
+      },
+      {
+        "source": "usgs",
+        "note": "Latest reported value per parameter at the 5 nearest gauges within 25 km. Values older than 48 h are flagged stale, not discarded. Nothing is interpolated."
+      },
+      {
+        "source": "sentinel2",
+        "note": "At most 3 scenes tried, 512 px per side, cloud < 30%, date range ≤ 365 days."
+      }
+    ],
+    "location": {
+      "lat": 41.1,
+      "lon": -112.5,
+      "bbox": {
+        "west": -112.85,
+        "south": 40.75,
+        "east": -112.15,
+        "north": 41.45
+      },
+      "bboxKm": {
+        "widthKm": 58.7,
+        "heightKm": 77.4
+      },
+      "bboxSource": "supplied by the caller",
+      "searchedAt": "2026-12-08T18:32:48.655Z"
+    },
+    "occurrences": {
+      "status": "records",
+      "count": 1,
+      "matchedTotal": 1,
+      "capped": false,
+      "capHit": null,
+      "datasetCount": 1,
+      "earliestYear": 2008,
+      "latestYear": 2008,
+      "perTaxon": [
+        {
+          "name": "Arthrospira",
+          "matched": 0
+        },
+        {
+          "name": "Spirulina",
+          "matched": 0
+        },
+        {
+          "name": "Chlorella",
+          "matched": 0
+        },
+        {
+          "name": "Nannochloropsis",
+          "matched": 0
+        },
+        {
+          "name": "Dunaliella",
+          "matched": 1
+        },
+        {
+          "name": "Haematococcus",
+          "matched": 0
+        },
+        {
+          "name": "Porphyridium",
+          "matched": 0
+        },
+        {
+          "name": "Tetraselmis",
+          "matched": 0
+        },
+        {
+          "name": "Tisochrysis",
+          "matched": 0
+        },
+        {
+          "name": "Isochrysis",
+          "matched": 0
+        },
+        {
+          "name": "Botryococcus",
+          "matched": 0
+        },
+        {
+          "name": "Scenedesmus",
+          "matched": 0
+        }
+      ],
+      "fetchedAt": "2026-12-08T18:32:48.655Z"
+    },
+    "water": {
+      "status": "measurements",
+      "message": "7 current measurement(s) from 4 USGS gauge(s) within 25 km; each value carries its parameter code, unit and observation time.",
+      "gauges": [
+        {
+          "siteNo": "410324112232801",
+          "name": "GREAT SALT LAKE STATION 7.5 MILES W OF ANTELOPE IS",
+          "distanceKm": 10.3
+        },
+        {
+          "siteNo": "410342112223201",
+          "name": "GREAT SALT LAKE STATION 7 MILES W OF ANTELOPE IS",
+          "distanceKm": 11.3
+        },
+        {
+          "siteNo": "410644112382601",
+          "name": "GSL 2565, NW OF HAT ISLAND",
+          "distanceKm": 11.9
+        },
+        {
+          "siteNo": "410401112134801",
+          "name": "GSL FARMINGTON BAY OUTFLOW AT CAUSEWAY BRIDGE",
+          "distanceKm": 22.9
+        }
+      ],
+      "measurements": [
+        {
+          "parameterCode": "00010",
+          "parameterName": "Water temperature",
+          "value": 5.8,
+          "unit": "°C",
+          "observedAt": "2013-12-04T06:59:26+00:00",
+          "stale": true,
+          "provisional": false,
+          "siteNo": "410324112232801"
+        },
+        {
+          "parameterCode": "00010",
+          "parameterName": "Water temperature",
+          "value": 5.9,
+          "unit": "°C",
+          "observedAt": "2011-11-28T06:50:07+00:00",
+          "stale": true,
+          "provisional": false,
+          "siteNo": "410342112223201"
+        },
+        {
+          "parameterCode": "00010",
+          "parameterName": "Water temperature",
+          "value": 0,
+          "unit": "°C",
+          "observedAt": "2025-10-11T22:30:00+00:00",
+          "stale": true,
+          "provisional": true,
+          "siteNo": "410644112382601"
+        },
+        {
+          "parameterCode": "00010",
+          "parameterName": "Water temperature",
+          "value": 2.5,
+          "unit": "°C",
+          "observedAt": "2026-12-08T17:45:00+00:00",
+          "stale": false,
+          "provisional": true,
+          "siteNo": "410401112134801"
+        },
+        {
+          "parameterCode": "00095",
+          "parameterName": "Specific conductance",
+          "value": 184000,
+          "unit": "µS/cm at 25 °C",
+          "observedAt": "2013-12-04T23:14:26+00:00",
+          "stale": true,
+          "provisional": false,
+          "siteNo": "410324112232801"
+        },
+        {
+          "parameterCode": "00095",
+          "parameterName": "Specific conductance",
+          "value": 142000,
+          "unit": "µS/cm at 25 °C",
+          "observedAt": "2011-10-02T05:50:28+00:00",
+          "stale": true,
+          "provisional": false,
+          "siteNo": "410342112223201"
+        },
+        {
+          "parameterCode": "00095",
+          "parameterName": "Specific conductance",
+          "value": 4170,
+          "unit": "µS/cm at 25 °C",
+          "observedAt": "2026-12-08T17:45:00+00:00",
+          "stale": false,
+          "provisional": true,
+          "siteNo": "410401112134801"
+        }
+      ],
+      "fetchedAt": "2026-12-08T18:32:48.664Z"
+    },
+    "sentinel2": {
+      "status": "scene",
+      "scene": {
+        "id": "S2B_12TUL_20261115_0_L2A",
+        "datetime": "2026-11-15T18:32:53.466000Z",
+        "date": "2026-11-15",
+        "cloudPct": 16.1,
+        "epsg": 32612,
+        "coveragePctOfSearchBox": 100
+      },
+      "pixels": {
+        "sampled": 185368,
+        "valid": 161731,
+        "validPctOfSampled": 87.2,
+        "cloudMasked": 23637,
+        "water": 84039,
+        "waterPctOfValid": 52,
+        "bloom": 43733,
+        "bloomPctOfWater": 52,
+        "bloomPctOfValid": 27,
+        "meanNdwiWater": 0.677,
+        "meanNdciWater": 0.049,
+        "maxNdciWater": 0.607,
+        "ndciUnusable": 0,
+        "sclAvailable": true
+      },
+      "thresholds": {
+        "waterNdwi": 0,
+        "bloomNdci": 0.05,
+        "sclClassesKept": [
+          2,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "window": {
+        "resolutionM": 160,
+        "width": 376,
+        "height": 493
+      },
+      "fetchedAt": "2026-12-08T18:32:48.668Z"
+    }
+  }
+}
