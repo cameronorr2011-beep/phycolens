@@ -14,6 +14,7 @@
  * synthesised. Re-run with: npm run fetch:data
  */
 import { mkdir, writeFile } from "node:fs/promises";
+import { KINGDOM_HINTS, countOccurrences, resolveName } from "./gbif-resolve.mjs";
 
 const OUT = "data";
 const UA = "PhycoLens/0.1 (microalgae habitat research; https://orrbiologicals.com)";
@@ -96,31 +97,29 @@ const records = [];
 const taxa = [];
 
 /**
- * Resolve a genus name to the GBIF taxon key that actually carries records.
- * Backbone matching and plain name search both return homonyms and empty
- * synonym taxa, so every candidate is probed with a count query and the one
- * with the most georeferenced occurrences wins.
+ * Resolve a genus name to the GBIF backbone's accepted key.
+ *
+ * This used to prefer whatever `species/search` hit had the most occurrences,
+ * which returned checklist duplicates rather than the accepted genera: Chlorella
+ * came back as 102979030 and Haematococcus as 315581575, both with 0
+ * georeferenced records, so the app showed 0 records for genera that actually
+ * hold thousands. Resolution now goes through scripts/gbif-resolve.mjs, which
+ * asks species/match with a kingdom hint and follows acceptedUsageKey for
+ * synonyms. See that file for the reasoning.
  */
 async function resolveGbifGenus(name) {
-  const candidates = new Map();
-  const match = await getJson(`${GBIF}/species/match?name=${encodeURIComponent(name)}`);
-  if (match?.usageKey) {
-    candidates.set(match.usageKey, { key: match.usageKey, rank: match.rank, scientificName: match.scientificName || name });
+  const resolution = await resolveName(name, KINGDOM_HINTS[name] ?? "Plantae");
+  if (!resolution.resolved) {
+    console.warn(`  ! no usable GBIF backbone match for ${name}: ${resolution.reason}`);
+    return null;
   }
-  const found = await getJson(`${GBIF}/species/search?q=${encodeURIComponent(name)}&rank=GENUS&limit=8`);
-  for (const r of found?.results || []) {
-    if ((r.canonicalName || r.genus || "").toLowerCase() === name.toLowerCase()) {
-      candidates.set(r.key, { key: r.key, rank: r.rank, scientificName: r.canonicalName || name });
-    }
-  }
-  let best = null;
-  for (const c of candidates.values()) {
-    const probe = await getJson(`${GBIF}/occurrence/search?taxonKey=${c.key}&limit=0&hasCoordinate=true&hasGeospatialIssue=false`);
-    const total = probe?.count ?? 0;
-    if (!best || total > best.total) best = { ...c, total };
-    await sleep(150);
-  }
-  return best ? { usageKey: best.key, rank: best.rank, scientificName: best.scientificName, total: best.total } : null;
+  const counted = await countOccurrences(resolution.acceptedKey);
+  return {
+    usageKey: resolution.acceptedKey,
+    rank: resolution.rank,
+    scientificName: resolution.scientificName,
+    total: counted.count ?? 0,
+  };
 }
 
 async function harvestGbif(target, name) {
