@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "key": "wadden",
+  "name": "Wadden Sea, Netherlands/Germany",
+  "water": "coastal marine, tidal flats, phytoplankton monitoring",
+  "centroid": {
+    "lat": 53.4,
+    "lon": 5
+  },
+  "bbox": {
+    "west": 4.6,
+    "south": 53,
+    "east": 5.4,
+    "north": 53.8
+  },
+  "bboxParam": "4.6000,53.0000,5.4000,53.8000",
+  "generatedAt": "2026-12-08T18:32:59.788Z",
+  "command": "node scripts/precompute-regions.mjs",
+  "refresh": {
+    "cadence": "daily",
+    "why": "Sentinel-2 adds a scene per tile roughly every 5 days; USGS latest-continuous values update every 15–60 minutes.",
+    "minimum": "weekly; older than 10 days should be labelled stale in the UI",
+    "budget": "one run ≈ 10 GBIF queries, 2 USGS queries and ~5 COG windows per box, paid once per refresh instead of once per visitor"
+  },
+  "summary": {
+    "answered": [
+      "gbif",
+      "usgs",
+      "sentinel2"
+    ],
+    "missing": [
+      {
+        "source": "usgs",
+        "reason": "No USGS gauge within 25 km of 53.400, 5.000 reports water temperature, turbidity, dissolved oxygen or specific conductance. This point is outside the approximate USGS coverage box (United States and territories); an empty answer here means the service does not cover this location, not that the water is unmeasured."
+      }
+    ],
+    "confidence": {
+      "score": 65,
+      "maxScore": 100,
+      "basis": "65/100 from 2 of 3 sources with usable values (gbif, sentinel2); 3 of 3 sources answered at all. Weights: GBIF 40, USGS 35, Sentinel-2 25.",
+      "parts": [
+        {
+          "source": "gbif",
+          "weight": 40,
+          "credit": 40,
+          "reason": "105 occurrence record(s) in the searched box."
+        },
+        {
+          "source": "usgs",
+          "weight": 35,
+          "credit": 0,
+          "reason": "No gauge within the search radius: that is an absence of data, not evidence about the water."
+        },
+        {
+          "source": "sentinel2",
+          "weight": 25,
+          "credit": 25,
+          "reason": "14165 valid pixels from scene S2B_31UFV_20261203_0_L2A."
+        }
+      ]
+    },
+    "values": [
+      {
+        "key": "gbif.occurrenceRecords",
+        "label": "Target-genus occurrence records in the box",
+        "value": 105,
+        "unit": "records",
+        "source": "gbif",
+        "sourceLabel": "GBIF occurrence API",
+        "observedAt": null
+      },
+      {
+        "key": "gbif.latestRecordYear",
+        "label": "Most recent occurrence record",
+        "value": 2016,
+        "unit": "year",
+        "source": "gbif",
+        "sourceLabel": "GBIF occurrence API",
+        "observedAt": null
+      },
+      {
+        "key": "sentinel2.waterPct",
+        "label": "Water pixels (NDWI above threshold)",
+        "value": 99.9,
+        "unit": "% of valid pixels",
+        "source": "sentinel2",
+        "sourceLabel": "Sentinel-2 scene S2B_31UFV_20261203_0_L2A",
+        "observedAt": "2026-12-03T11:06:07.511000Z"
+      },
+      {
+        "key": "sentinel2.bloomPctOfWater",
+        "label": "Bloom signal (NDCI at or above threshold) among water pixels",
+        "value": 0.2,
+        "unit": "% of water pixels",
+        "source": "sentinel2",
+        "sourceLabel": "Sentinel-2 scene S2B_31UFV_20261203_0_L2A",
+        "observedAt": "2026-12-03T11:06:07.511000Z"
+      },
+      {
+        "key": "sentinel2.ndciMeanWater",
+        "label": "Mean NDCI over water",
+        "value": -0.311,
+        "unit": "index",
+        "source": "sentinel2",
+        "sourceLabel": "Sentinel-2 scene S2B_31UFV_20261203_0_L2A",
+        "observedAt": "2026-12-03T11:06:07.511000Z"
+      },
+      {
+        "key": "sentinel2.sceneCloud",
+        "label": "Scene cloud cover",
+        "value": 12.3,
+        "unit": "%",
+        "source": "sentinel2",
+        "sourceLabel": "Sentinel-2 scene S2B_31UFV_20261203_0_L2A",
+        "observedAt": "2026-12-03T11:06:07.511000Z"
+      }
+    ],
+    "caps": [
+      {
+        "source": "gbif",
+        "note": "Every matching record was returned (105 of 105)."
+      },
+      {
+        "source": "usgs",
+        "note": "Latest reported value per parameter at the 5 nearest gauges within 25 km. Values older than 48 h are flagged stale, not discarded. Nothing is interpolated."
+      },
+      {
+        "source": "sentinel2",
+        "note": "At most 3 scenes tried, 512 px per side, cloud < 30%, date range ≤ 365 days."
+      }
+    ],
+    "location": {
+      "lat": 53.4,
+      "lon": 5,
+      "bbox": {
+        "west": 4.6,
+        "south": 53,
+        "east": 5.4,
+        "north": 53.8
+      },
+      "bboxKm": {
+        "widthKm": 53.1,
+        "heightKm": 88.5
+      },
+      "bboxSource": "supplied by the caller",
+      "searchedAt": "2026-12-08T18:32:54.784Z"
+    },
+    "occurrences": {
+      "status": "records",
+      "count": 105,
+      "matchedTotal": 105,
+      "capped": false,
+      "capHit": null,
+      "datasetCount": 3,
+      "earliestYear": 1990,
+      "latestYear": 2016,
+      "perTaxon": [
+        {
+          "name": "Arthrospira",
+          "matched": 0
+        },
+        {
+          "name": "Spirulina",
+          "matched": 2
+        },
+        {
+          "name": "Chlorella",
+          "matched": 0
+        },
+        {
+          "name": "Nannochloropsis",
+          "matched": 0
+        },
+        {
+          "name": "Dunaliella",
+          "matched": 0
+        },
+        {
+          "name": "Haematococcus",
+          "matched": 0
+        },
+        {
+          "name": "Porphyridium",
+          "matched": 0
+        },
+        {
+          "name": "Tetraselmis",
+          "matched": 6
+        },
+        {
+          "name": "Tisochrysis",
+          "matched": 0
+        },
+        {
+          "name": "Isochrysis",
+          "matched": 0
+        },
+        {
+          "name": "Botryococcus",
+          "matched": 4
+        },
+        {
+          "name": "Scenedesmus",
+          "matched": 93
+        }
+      ],
+      "fetchedAt": "2026-12-08T18:32:54.784Z"
+    },
+    "water": {
+      "status": "no_gauge",
+      "message": "No USGS gauge within 25 km of 53.400, 5.000 reports water temperature, turbidity, dissolved oxygen or specific conductance. This point is outside the approximate USGS coverage box (United States and territories); an empty answer here means the service does not cover this location, not that the water is unmeasured.",
+      "gauges": [],
+      "measurements": [],
+      "fetchedAt": "2026-12-08T18:32:54.787Z"
+    },
+    "sentinel2": {
+      "status": "scene",
+      "scene": {
+        "id": "S2B_31UFV_20261203_0_L2A",
+        "datetime": "2026-12-03T11:06:07.511000Z",
+        "date": "2026-12-03",
+        "cloudPct": 12.3,
+        "epsg": 32631,
+        "coveragePctOfSearchBox": 74.2
+      },
+      "pixels": {
+        "sampled": 49242,
+        "valid": 14165,
+        "validPctOfSampled": 28.8,
+        "cloudMasked": 34985,
+        "water": 14144,
+        "waterPctOfValid": 99.9,
+        "bloom": 32,
+        "bloomPctOfWater": 0.2,
+        "bloomPctOfValid": 0.2,
+        "meanNdwiWater": 0.652,
+        "meanNdciWater": -0.311,
+        "maxNdciWater": 0.345,
+        "ndciUnusable": 2337,
+        "sclAvailable": true
+      },
+      "thresholds": {
+        "waterNdwi": 0,
+        "bloomNdci": 0.05,
+        "sclClassesKept": [
+          2,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "window": {
+        "resolutionM": 320,
+        "width": 174,
+        "height": 283
+      },
+      "fetchedAt": "2026-12-08T18:32:54.789Z"
+    }
+  }
+}
