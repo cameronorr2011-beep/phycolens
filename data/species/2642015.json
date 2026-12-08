@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 2642015,
+  "targetKey": "botryococcus",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Botryococcus Kützing, 1849",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2642015",
+        "retrievedAt": "2026-12-08T19:14:38.489Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Botryococcus",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2642015",
+        "retrievedAt": "2026-12-08T19:14:38.489Z"
+      }
+    },
+    "authorship": {
+      "value": "Kützing, 1849",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2642015",
+        "retrievedAt": "2026-12-08T19:14:38.489Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2642015",
+        "retrievedAt": "2026-12-08T19:14:38.489Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2642015",
+        "retrievedAt": "2026-12-08T19:14:38.489Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "sågspånsalger",
+          "language": "swe",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "ボツリオコックス属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2642015/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:14:38.489Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Plantae",
+          "key": 6
+        },
+        {
+          "rank": "phylum",
+          "name": "Chlorophyta",
+          "key": 36
+        },
+        {
+          "rank": "class",
+          "name": "Trebouxiophyceae",
+          "key": 332
+        },
+        {
+          "rank": "order",
+          "name": "Trebouxiales",
+          "key": 8228499
+        },
+        {
+          "rank": "family",
+          "name": "Botryococcaceae",
+          "key": 2034
+        },
+        {
+          "rank": "genus",
+          "name": "Botryococcus",
+          "key": 2642015
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2642015",
+        "retrievedAt": "2026-12-08T19:14:38.489Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 7855,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2642015&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:38.489Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 2155
+        },
+        {
+          "code": "BR",
+          "name": "Brazil",
+          "records": 1439
+        },
+        {
+          "code": "DE",
+          "name": "Germany",
+          "records": 812
+        },
+        {
+          "code": "FI",
+          "name": "Finland",
+          "records": 578
+        },
+        {
+          "code": "RU",
+          "name": "Russia",
+          "records": 482
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2642015&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:38.489Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "6dbb1cd0-2aa6-44d6-b20f-12c62ead9352",
+          "title": "ICES historical plankton dataset",
+          "records": 1035
+        },
+        {
+          "key": "9ba38fd3-e318-4623-bb86-2c5b5131ce9d",
+          "title": "ICES Phytoplankton Community dataset",
+          "records": 1000
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:14:38.489Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Botryococcus braunii is found mainly in freshwater, and sometimes in brackish lakes, pools and ponds.",
+        "citation": {
+          "title": "Botryococcus braunii lipid production pathways and biorefinery potential",
+          "publisher": "PubMed Central (US National Library of Medicine)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12861006",
+          "quote": "The species Botryococcus braunii is an alga found mainly in freshwater but sometimes in brackish lakes, pools, and ponds.",
+          "retrievedAt": "2026-12-08T19:08:57.506Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "Some strains of Botryococcus braunii survive sodium chloride concentrations as high as 3 M, although it is primarily a freshwater alga.",
+        "citation": {
+          "title": "Botryococcus braunii lipid production pathways and biorefinery potential",
+          "publisher": "PubMed Central (US National Library of Medicine)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12861006",
+          "quote": "this microalga has shown a degree of tolerance to saline environments with some strains surviving in sodium chloride (NaCl) concentrations as high as 3 M",
+          "retrievedAt": "2026-12-08T19:08:57.506Z"
+        }
+      }
+    ],
+    "bloomPotential": [
+      {
+        "statement": "A dense, mono-specific bloom of Botryococcus braunii developed in the Tilda Viljoen Dam, Namibia, in 2017.",
+        "citation": {
+          "title": "First record of Botryococcus braunii Kützing from Namibia",
+          "publisher": "Bothalia (AOSIS)",
+          "url": "https://scielo.org.za/scielo.php?pid=S0006-82412019000100007&script=sci_arttext",
+          "quote": "During 2017 a dense bloom of B. braunii developed in the Tilda Viljoen Dam, Namibia.",
+          "retrievedAt": "2026-12-08T19:08:57.506Z"
+        }
+      }
+    ],
+    "knownToxins": [
+      {
+        "statement": "Blooms of Botryococcus braunii are reported to excrete fatty acids with allelopathic effects on zooplankton; no single named toxin is identified in the source.",
+        "citation": {
+          "title": "First record of Botryococcus braunii Kützing from Namibia",
+          "publisher": "Bothalia (AOSIS)",
+          "url": "https://scielo.org.za/scielo.php?pid=S0006-82412019000100007&script=sci_arttext",
+          "quote": "that have allelopathic effects inhibiting the growth of zooplankton",
+          "retrievedAt": "2026-12-08T19:08:57.506Z"
+        }
+      }
+    ],
+    "aquacultureUse": null
+  },
+  "notes": [
+    "aquacultureUse: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "The toxin entry is an allelopathy report (fatty acids affecting zooplankton), not a characterised toxin; it must not be rendered as 'produces a toxin'."
+  ]
+}
