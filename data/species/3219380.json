@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 3219380,
+  "targetKey": "raphidiopsis",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Raphidiopsis F.E.Fritsch & F.Rich, 1929",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3219380",
+        "retrievedAt": "2026-12-08T19:59:38.055Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Raphidiopsis",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3219380",
+        "retrievedAt": "2026-12-08T19:59:38.055Z"
+      }
+    },
+    "authorship": {
+      "value": "F.E.Fritsch & F.Rich, 1929",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3219380",
+        "retrievedAt": "2026-12-08T19:59:38.055Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3219380",
+        "retrievedAt": "2026-12-08T19:59:38.055Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3219380",
+        "retrievedAt": "2026-12-08T19:59:38.055Z"
+      }
+    },
+    "commonNames": {
+      "value": [],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3219380/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:59:38.055Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Bacteria",
+          "key": 3
+        },
+        {
+          "rank": "phylum",
+          "name": "Cyanobacteria",
+          "key": 68
+        },
+        {
+          "rank": "class",
+          "name": "Cyanobacteriia",
+          "key": 10774316
+        },
+        {
+          "rank": "order",
+          "name": "Cyanobacteriales",
+          "key": 10793096
+        },
+        {
+          "rank": "family",
+          "name": "Nostocaceae",
+          "key": 2884
+        },
+        {
+          "rank": "genus",
+          "name": "Raphidiopsis",
+          "key": 3219380
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3219380",
+        "retrievedAt": "2026-12-08T19:59:38.055Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 6013,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3219380&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:38.055Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "BR",
+          "name": "Brazil",
+          "records": 4533
+        },
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 1001
+        },
+        {
+          "code": "NL",
+          "name": "Netherlands",
+          "records": 182
+        },
+        {
+          "code": "CO",
+          "name": "Colombia",
+          "records": 125
+        },
+        {
+          "code": "DE",
+          "name": "Germany",
+          "records": 30
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3219380&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:38.055Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "2cc3887f-73f3-4466-97f8-c85011314c2b",
+          "title": "River Murray Phytoplankton Monitoring",
+          "records": 960
+        },
+        {
+          "key": "37f48e00-1fe8-11dc-b461-b8a03c50a862",
+          "title": "Dutch Foundation for Applied Water Research (STOWA) - Limnodata Neerlandica",
+          "records": 182
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:59:38.055Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Blooms of Raphidiopsis raciborskii occur in many reservoirs in tropical and subtropical China.",
+        "citation": {
+          "title": "Recent Advances in the Ecology of Bloom-Forming Raphidiopsis (Cylindrospermopsis) raciborskii: Expansion in China, Intraspecific Heterogeneity and Critical Factors for Invasion",
+          "publisher": "International Journal of Environmental Research and Public Health (MDPI), PMC9915880",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9915880/",
+          "quote": "Water blooms caused by the invasive cyanobacterium Raphidiopsis raciborskii occur in many reservoirs in the tropical and subtropical regions of China.",
+          "retrievedAt": "2026-12-08T19:51:13.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "A 2015 review states that the species prefers low salinity, with optimal growth in fresh to oligohaline water.",
+        "citation": {
+          "title": "Cylindrospermopsis raciborskii: review of the distribution, phylogeography, and ecophysiology of a global invasive species",
+          "publisher": "Frontiers in Microbiology",
+          "url": "https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2015.00473/full",
+          "quote": "It was recognized that C. raciborskii has preference for low salinity conditions, with optimal growth in fresh to oligohaline conditions",
+          "retrievedAt": "2026-12-08T19:51:13.000Z"
+        }
+      }
+    ],
+    "bloomPotential": [
+      {
+        "statement": "Raphidiopsis raciborskii is described as a bloom-forming invasive cyanobacterium whose water blooms occur across many reservoirs in tropical and subtropical China.",
+        "citation": {
+          "title": "Recent Advances in the Ecology of Bloom-Forming Raphidiopsis (Cylindrospermopsis) raciborskii: Expansion in China, Intraspecific Heterogeneity and Critical Factors for Invasion",
+          "publisher": "International Journal of Environmental Research and Public Health (MDPI), PMC9915880",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9915880/",
+          "quote": "Water blooms caused by the invasive cyanobacterium Raphidiopsis raciborskii occur in many reservoirs in the tropical and subtropical regions of China.",
+          "retrievedAt": "2026-12-08T19:51:13.000Z"
+        }
+      }
+    ],
+    "knownToxins": [
+      {
+        "statement": "The genus produces cylindrospermopsin in some countries, such as Australia, and saxitoxins in South America, and the source notes it is typically not toxic in others, such as the USA.",
+        "citation": {
+          "title": "Solutions for managing cyanobacterial blooms: a scientific summary for policy makers",
+          "publisher": "UNESCO Intergovernmental Oceanographic Commission (IOC)",
+          "url": "https://unesdoc.unesco.org/ark:/48223/pf0000372221.locale=en",
+          "quote": "It produces cylindrospermopsin toxins in some countries, e.g. Australia, while in South America it produces saxitoxins.",
+          "retrievedAt": "2026-12-08T19:51:13.000Z"
+        }
+      }
+    ],
+    "aquacultureUse": null
+  },
+  "notes": [
+    "aquacultureUse: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "Toxicity is described as geography-dependent by the source; the statement keeps that qualifier rather than presenting the genus as uniformly toxic."
+  ]
+}
