@@ -1,0 +1,57 @@
+import { NextResponse } from "next/server";
+import { predictPoint } from "@/lib/predict/engine";
+import { resolveTaxonName } from "@/lib/predict/resolve";
+import { validLatLon } from "@/lib/geo";
+
+export const dynamic = "force-dynamic";
+
+/**
+ * GET /api/predict?lat=&lon=[&taxon=Name]
+ *
+ * One click, one answer. The heavy parts (water, temperature, terrain) are
+ * fetched once per point and each upstream carries its own timeout and its own
+ * freshness date. Nothing here retries a failed check into a fake result.
+ *
+ * The route is cached for a minute at the edge: the same click twice does not
+ * spend three upstream calls twice.
+ */
+export async function GET(request: Request) {
+  const url = new URL(request.url);
+  if (url.searchParams.get("docs") === "1") {
+    const { WEIGHTS, METHODOLOGY_VERSION } = await import("@/lib/predict/engine");
+    return NextResponse.json({
+      version: METHODOLOGY_VERSION,
+      weights: WEIGHTS,
+      doc: "/methodology#prediction",
+      missingInputs: "Every input that has no value is listed with its weight; the score is computed over the full weight, so a missing input lowers it.",
+      dryLand: "A point with no water at the point and none within 10 km gets no score and no taxa.",
+      prior: "Cached occurrence clusters at build time; no GBIF call per click.",
+    });
+  }
+
+  const coords = validLatLon(url.searchParams.get("lat"), url.searchParams.get("lon"));
+  if (!coords) {
+    return NextResponse.json({ ok: false, error: "Provide numeric lat and lon (|lat| ≤ 85, |lon| ≤ 180)." }, { status: 400 });
+  }
+
+  const started = Date.now();
+  try {
+    const prediction = await predictPoint(coords.lat, coords.lon);
+    const taxon = url.searchParams.get("taxon");
+    const resolved = taxon ? await resolveTaxonName(taxon) : null;
+
+    return NextResponse.json(
+      { ...prediction, resolved, elapsedMs: Date.now() - started },
+      { headers: { "cache-control": "public, max-age=60, s-maxage=120, stale-while-revalidate=300" } },
+    );
+  } catch (error) {
+    return NextResponse.json(
+      {
+        ok: false,
+        error: `Prediction failed: ${(error as Error).message}`,
+        point: { lat: coords.lat, lon: coords.lon },
+      },
+      { status: 502, headers: { "cache-control": "no-store" } },
+    );
+  }
+}
