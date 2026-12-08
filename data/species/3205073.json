@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 3205073,
+  "targetKey": "alexandrium",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Alexandrium Halim, 1960",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3205073",
+        "retrievedAt": "2026-12-08T19:59:42.834Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Alexandrium",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3205073",
+        "retrievedAt": "2026-12-08T19:59:42.834Z"
+      }
+    },
+    "authorship": {
+      "value": "Halim, 1960",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3205073",
+        "retrievedAt": "2026-12-08T19:59:42.834Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3205073",
+        "retrievedAt": "2026-12-08T19:59:42.834Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3205073",
+        "retrievedAt": "2026-12-08T19:59:42.834Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "アレキサンドリウム属",
+          "language": "jpn",
+          "source": "WRiMS"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3205073/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:59:42.834Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Chromista",
+          "key": 4
+        },
+        {
+          "rank": "phylum",
+          "name": "Myzozoa",
+          "key": 8770992
+        },
+        {
+          "rank": "class",
+          "name": "Dinophyceae",
+          "key": 9049014
+        },
+        {
+          "rank": "order",
+          "name": "Gonyaulacales",
+          "key": 8775728
+        },
+        {
+          "rank": "family",
+          "name": "Ostreopsidaceae",
+          "key": 7787950
+        },
+        {
+          "rank": "genus",
+          "name": "Alexandrium",
+          "key": 3205073
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3205073",
+        "retrievedAt": "2026-12-08T19:59:42.834Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 82661,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3205073&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:42.834Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "FR",
+          "name": "France",
+          "records": 33484
+        },
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 13551
+        },
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 6306
+        },
+        {
+          "code": "ES",
+          "name": "Spain",
+          "records": 6222
+        },
+        {
+          "code": "CA",
+          "name": "Canada",
+          "records": 4853
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3205073&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:42.834Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "64f0bab7-5fa1-4620-af16-2615669db9cb",
+          "title": "Dataset of French Observation and Monitoring program for Phytoplankton and Hydrology in coastal waters since 1987",
+          "records": 9676
+        },
+        {
+          "key": "da6b7fa1-a8c4-4afb-bcfc-2836a1e85f81",
+          "title": "Macrophytes occurrence data within French Mediterranen Lagoon since 2006",
+          "records": 9676
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:59:42.834Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Alexandrium species occur globally in coastal, shelf and slope waters from subarctic to tropical regions in both hemispheres.",
+        "citation": {
+          "title": "The globally distributed genus Alexandrium: multifaceted roles in marine ecosystems and impacts on human health",
+          "publisher": "Harmful Algae (PubMed Central PMC3269821)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3269821",
+          "quote": "Members of the genus Alexandrium are widespread globally, with species present in coastal, shelf and slope waters of subarctic, temperate and tropical regions of the Northern and Southern Hemispheres",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": null,
+    "bloomPotential": [
+      {
+        "statement": "Alexandrium is known to form harmful algal blooms, and some of its species produce saxitoxins that cause paralytic shellfish poisoning in humans.",
+        "citation": {
+          "title": "Environmental Factors Modulate Saxitoxins (STXs) Production in Toxic Dinoflagellate Alexandrium: An Updated Review of STXs and Synthesis Gene Aspects",
+          "publisher": "Toxins (MDPI), 2024 (PubMed Central PMC11125744)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11125744/",
+          "quote": "The marine dinoflagellate Alexandrium is known to form harmful algal blooms (HABs) and produces saxitoxin (STX) and its derivatives (STXs) that cause paralytic shellfish poisoning (PSP) in humans.",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ],
+    "knownToxins": [
+      {
+        "statement": "Species in the genus Alexandrium produce three families of toxins: saxitoxins, spirolides and goniodomins.",
+        "citation": {
+          "title": "The globally distributed genus Alexandrium: multifaceted roles in marine ecosystems and impacts on human health",
+          "publisher": "Harmful Algae (PubMed Central PMC3269821)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3269821",
+          "quote": "One unique feature of this genus is that three different families of known toxins are produced among species within it – saxitoxins, spirolides, and goniodomins.",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ],
+    "aquacultureUse": [
+      {
+        "statement": "Alexandrium blooms close shellfish harvests and cost aquaculture money; a Sicily study documents farmed mussels above the paralytic shellfish toxin limit and the closure of the production area.",
+        "citation": {
+          "title": "Algal blooms of Alexandrium spp. and Paralytic Shellfish Poisoning toxicity events in mussels farmed in Sicily",
+          "publisher": "Italian Journal of Food Safety (PubMed Central PMC8056447)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8056447/",
+          "quote": "Harmful Algal Blooms impact on aquaculture may give also economic losses due to temporary closures of contaminated shellfish harvest and marketing.",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "salinityTolerance: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "Toxins are species-specific: roughly half of the described Alexandrium species are known to be toxic, so the toxin claim is about the genus containing these families, not every species producing them."
+  ]
+}
