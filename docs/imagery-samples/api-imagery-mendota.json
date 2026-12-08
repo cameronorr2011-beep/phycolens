@@ -1,0 +1,88 @@
+{
+  "imagery": {
+    "status": "scene",
+    "query": {
+      "bbox": {
+        "west": -89.42,
+        "south": 43.07,
+        "east": -89.38,
+        "north": 43.1
+      },
+      "from": "2026-08-10",
+      "to": "2026-12-08",
+      "daysSearched": 120,
+      "maxCloudPct": 40
+    },
+    "scene": {
+      "id": "S2B_15TYH_20261128_0_L2A",
+      "datetime": "2026-11-28T17:01:48.744000Z",
+      "date": "2026-11-28",
+      "cloudPct": 9.6,
+      "clearPctOverArea": 100,
+      "platform": "sentinel-2b",
+      "tileId": null,
+      "epsg": 32615,
+      "utmZone": 15,
+      "hemisphere": "N",
+      "bbox": {
+        "west": -90.572692,
+        "south": 42.302461,
+        "east": -89.181889,
+        "north": 43.326248
+      },
+      "coveragePctOfBox": 100,
+      "stacItemUrl": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_15TYH_20261128_0_L2A",
+      "visualHref": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/15/T/YH/2026/11/S2B_15TYH_20261128_0_L2A/TCI.tif",
+      "sclHref": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/15/T/YH/2026/11/S2B_15TYH_20261128_0_L2A/SCL.tif"
+    },
+    "candidates": [
+      {
+        "id": "S2B_15TYH_20261128_0_L2A",
+        "date": "2026-11-28",
+        "cloudPct": 9.6,
+        "coveragePctOfBox": 100,
+        "clearPctOverArea": 100,
+        "outcome": "used",
+        "reason": null
+      }
+    ],
+    "image": {
+      "url": "/api/sentinel/imagery/png?bbox=-89.4200,43.0700,-89.3800,43.1000&item=S2B_15TYH_20261128_0_L2A&size=512",
+      "bounds": [
+        -89.42,
+        43.07,
+        -89.38,
+        43.1
+      ],
+      "size": 512,
+      "attribution": "Sentinel-2 L2A true colour — Copernicus Sentinel data (ESA), processed by Element 84, tiles from the AWS Open Data sentinel-cogs bucket (CC BY 4.0)"
+    }
+  },
+  "freshness": {
+    "capturedAt": "2026-11-28T17:01:48.744000Z",
+    "date": "2026-11-28",
+    "ageDays": 10.4,
+    "staleAfterDays": 10,
+    "stale": true,
+    "note": "The newest clear Sentinel-2 view of this area is 10.4 day(s) old; the layer is labelled as not current."
+  },
+  "keyless": true,
+  "display": {
+    "gain": 1.7,
+    "note": "The PNG multiplies the 8-bit TCI values by 1.7 for screen legibility and clips at 255. This is a display stretch, not calibrated reflectance; use /api/sentinel for indices from the radiance bands."
+  },
+  "attribution": "Sentinel-2 L2A true colour — Copernicus Sentinel data (ESA), processed by Element 84, tiles from the AWS Open Data sentinel-cogs bucket (CC BY 4.0)",
+  "providers": {
+    "stac": "https://earth-search.aws.element84.com/v1",
+    "collection": "sentinel-2-l2a"
+  },
+  "caps": {
+    "maxCloudPct": 40,
+    "defaultDays": 120,
+    "maxDays": 365,
+    "minClearPctOverArea": 60,
+    "maxBoxDeg": 2,
+    "staleAfterDays": 10
+  },
+  "fetchedAt": "2026-12-08T21:23:40.383Z"
+}
