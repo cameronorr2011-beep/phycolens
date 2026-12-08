@@ -270,7 +270,7 @@ async function main() {
     };
 
     const path = join(outDir, `${region.key}.json`);
-    writeFileSync(path, `${JSON.stringify(file)}\n`);
+    writeFileSync(path, `${JSON.stringify(file, null, 2)}\n`);
     manifest.push({
       key: region.key,
       name: region.name,
@@ -283,7 +283,6 @@ async function main() {
       occurrenceRecords: summary.occurrences?.count ?? null,
       waterMeasurements: summary.water?.measurements?.length ?? null,
       sentinelScene: summary.sentinel2?.status === "scene" ? summary.sentinel2.scene : null,
-      bytes: readFileSync(path).length,
     });
 
     console.log(
