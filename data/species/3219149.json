@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 3219149,
+  "targetKey": "aphanizomenon",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Aphanizomenon A.Morren ex Bornet & Flahault, 1888",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3219149",
+        "retrievedAt": "2026-12-08T19:59:35.325Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Aphanizomenon",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3219149",
+        "retrievedAt": "2026-12-08T19:59:35.325Z"
+      }
+    },
+    "authorship": {
+      "value": "A.Morren ex Bornet & Flahault, 1888",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3219149",
+        "retrievedAt": "2026-12-08T19:59:35.325Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3219149",
+        "retrievedAt": "2026-12-08T19:59:35.325Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3219149",
+        "retrievedAt": "2026-12-08T19:59:35.325Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "สาหร่ายอะฟานิโซเมนอน",
+          "language": "tha",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "アファニゾメノン属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3219149/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:59:35.325Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Bacteria",
+          "key": 3
+        },
+        {
+          "rank": "phylum",
+          "name": "Cyanobacteria",
+          "key": 68
+        },
+        {
+          "rank": "class",
+          "name": "Cyanobacteriia",
+          "key": 10774316
+        },
+        {
+          "rank": "order",
+          "name": "Cyanobacteriales",
+          "key": 10793096
+        },
+        {
+          "rank": "family",
+          "name": "Aphanizomenonaceae",
+          "key": 8324212
+        },
+        {
+          "rank": "genus",
+          "name": "Aphanizomenon",
+          "key": 3219149
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3219149",
+        "retrievedAt": "2026-12-08T19:59:35.325Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 63097,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3219149&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:35.325Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 14566
+        },
+        {
+          "code": "PL",
+          "name": "Poland",
+          "records": 8494
+        },
+        {
+          "code": "EE",
+          "name": "Estonia",
+          "records": 7210
+        },
+        {
+          "code": "FI",
+          "name": "Finland",
+          "records": 6307
+        },
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 4970
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3219149&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:35.325Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "9ba38fd3-e318-4623-bb86-2c5b5131ce9d",
+          "title": "ICES Phytoplankton Community dataset",
+          "records": 27744
+        },
+        {
+          "key": "2cc3887f-73f3-4466-97f8-c85011314c2b",
+          "title": "River Murray Phytoplankton Monitoring",
+          "records": 4939
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:59:35.325Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Aphanizomenon is one of the two genera named in the Baltic Sea's recurring summer blooms of toxic cyanobacteria, which reach up to 200,000 km2.",
+        "citation": {
+          "title": "Solutions for managing cyanobacterial blooms: a scientific summary for policy makers",
+          "publisher": "UNESCO Intergovernmental Oceanographic Commission (IOC)",
+          "url": "https://unesdoc.unesco.org/ark:/48223/pf0000372221.locale=en",
+          "quote": "Each summer, the Baltic Sea has major blooms of toxic cyanobacteria, Nodularia and Aphanizomenon, ranging in area up to 200,000 km2.",
+          "retrievedAt": "2026-12-08T19:51:13.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": null,
+    "bloomPotential": [
+      {
+        "statement": "The source places Aphanizomenon among the most common bloom-forming cyanobacteria, sharing their attributes.",
+        "citation": {
+          "title": "Solutions for managing cyanobacterial blooms: a scientific summary for policy makers",
+          "publisher": "UNESCO Intergovernmental Oceanographic Commission (IOC)",
+          "url": "https://unesdoc.unesco.org/ark:/48223/pf0000372221.locale=en",
+          "quote": "This filamentous genus shares many attributes with the other most common bloom-forming cyanobacteria.",
+          "retrievedAt": "2026-12-08T19:51:13.000Z"
+        }
+      }
+    ],
+    "knownToxins": [
+      {
+        "statement": "Aphanizomenon is capable of producing four classes of cyanotoxin — microcystins, anatoxins, saxitoxins and cylindrospermopsins.",
+        "citation": {
+          "title": "Solutions for managing cyanobacterial blooms: a scientific summary for policy makers",
+          "publisher": "UNESCO Intergovernmental Oceanographic Commission (IOC)",
+          "url": "https://unesdoc.unesco.org/ark:/48223/pf0000372221.locale=en",
+          "quote": "It is capable of producing microcystins, anatoxins, saxitoxins and cylindrospermopsins, and is found across the globe.",
+          "retrievedAt": "2026-12-08T19:51:13.000Z"
+        }
+      }
+    ],
+    "aquacultureUse": null
+  },
+  "notes": [
+    "salinityTolerance: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "aquacultureUse: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "The toxin sentence lists four toxin classes at genus level; the source does not say which species or strains produce which toxin."
+  ]
+}

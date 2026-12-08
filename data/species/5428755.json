@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 5428755,
+  "targetKey": "dolichospermum",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Dolichospermum (Ralfs ex Bornet & Flahault) P.Wacklin, L.Hoffmann & J.Komárek, 2009",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/5428755",
+        "retrievedAt": "2026-12-08T19:59:33.968Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Dolichospermum",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/5428755",
+        "retrievedAt": "2026-12-08T19:59:33.968Z"
+      }
+    },
+    "authorship": {
+      "value": "(Ralfs ex Bornet & Flahault) P.Wacklin, L.Hoffmann & J.Komárek, 2009",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/5428755",
+        "retrievedAt": "2026-12-08T19:59:33.968Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/5428755",
+        "retrievedAt": "2026-12-08T19:59:33.968Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/5428755",
+        "retrievedAt": "2026-12-08T19:59:33.968Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "สาหร่ายโดลิโคสเปอร์มัม",
+          "language": "tha",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/5428755/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:59:33.968Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Bacteria",
+          "key": 3
+        },
+        {
+          "rank": "phylum",
+          "name": "Cyanobacteria",
+          "key": 68
+        },
+        {
+          "rank": "class",
+          "name": "Cyanobacteriia",
+          "key": 10774316
+        },
+        {
+          "rank": "order",
+          "name": "Cyanobacteriales",
+          "key": 10793096
+        },
+        {
+          "rank": "family",
+          "name": "Nostocaceae",
+          "key": 2884
+        },
+        {
+          "rank": "genus",
+          "name": "Dolichospermum",
+          "key": 5428755
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/5428755",
+        "retrievedAt": "2026-12-08T19:59:33.968Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 25045,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=5428755&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:33.968Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 7302
+        },
+        {
+          "code": "PL",
+          "name": "Poland",
+          "records": 3718
+        },
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 2988
+        },
+        {
+          "code": "DE",
+          "name": "Germany",
+          "records": 2148
+        },
+        {
+          "code": "EE",
+          "name": "Estonia",
+          "records": 1705
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=5428755&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:33.968Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "9ba38fd3-e318-4623-bb86-2c5b5131ce9d",
+          "title": "ICES Phytoplankton Community dataset",
+          "records": 10093
+        },
+        {
+          "key": "2cc3887f-73f3-4466-97f8-c85011314c2b",
+          "title": "River Murray Phytoplankton Monitoring",
+          "records": 2942
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:59:33.968Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Dolichospermum is a filamentous, nitrogen-fixing cyanobacterium that typically forms massive blooms in freshwater, according to a study of a Baltic Sea strain.",
+        "citation": {
+          "title": "Insight into the genome and brackish water adaptation strategies of toxic and bloom-forming Baltic Sea Dolichospermum sp. UHCC 0315",
+          "publisher": "Scientific Reports (Nature)",
+          "url": "https://www.nature.com/articles/s41598-019-40883-1",
+          "quote": "Dolichospermum spp. is a filamentous and nitrogen-fixing cyanobacterial species that typically forms massive blooms in freshwater environments",
+          "retrievedAt": "2026-12-08T19:51:13.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "Toxic Dolichospermum strains able to live at intermediate salinities have been found in the less saline parts of the Baltic Sea, such as the Gulf of Finland.",
+        "citation": {
+          "title": "Insight into the genome and brackish water adaptation strategies of toxic and bloom-forming Baltic Sea Dolichospermum sp. UHCC 0315",
+          "publisher": "Scientific Reports (Nature)",
+          "url": "https://www.nature.com/articles/s41598-019-40883-1",
+          "quote": "toxic strains capable of living in intermediate salinities have been found, especially in the less saline Gulf of Finland and coastal regions",
+          "retrievedAt": "2026-12-08T19:51:13.000Z"
+        }
+      }
+    ],
+    "bloomPotential": [
+      {
+        "statement": "WHO groups Dolichospermum among microcystin-producing cyanobacteria that have an intermediate tendency to form surface blooms.",
+        "citation": {
+          "title": "Cyanobacterial toxins: microcystins — background document for WHO Guidelines",
+          "publisher": "World Health Organization",
+          "url": "https://cdn.who.int/media/docs/default-source/wash-documents/wash-chemicals/microcystins-background-201223.pdf",
+          "quote": "Other MC-producing cyanobacteria (e.g. Dolichospermum) show an intermediate tendency to form surface blooms.",
+          "retrievedAt": "2026-12-08T19:51:13.000Z"
+        }
+      }
+    ],
+    "knownToxins": [
+      {
+        "statement": "Dolichospermum can produce a range of cyanotoxins, including microcystins, anatoxins, saxitoxins and cylindrospermopsins.",
+        "citation": {
+          "title": "Solutions for managing cyanobacterial blooms: a scientific summary for policy makers",
+          "publisher": "UNESCO Intergovernmental Oceanographic Commission (IOC)",
+          "url": "https://unesdoc.unesco.org/ark:/48223/pf0000372221.locale=en",
+          "quote": "It can produce a range of toxins, including microcystins, anatoxins, saxitoxins, and cylindrospermopsins.",
+          "retrievedAt": "2026-12-08T19:51:13.000Z"
+        }
+      }
+    ],
+    "aquacultureUse": null
+  },
+  "notes": [
+    "aquacultureUse: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "The salinity claim is about Baltic Sea strains of the genus, not a salt-tolerance range for every species; the statement names the setting."
+  ]
+}
