@@ -14,7 +14,7 @@
     "north": 41.45
   },
   "bboxParam": "-112.8500,40.7500,-112.1500,41.4500",
-  "generatedAt": "2026-12-08T18:32:53.282Z",
+  "generatedAt": "2026-12-08T18:49:34.280Z",
   "command": "node scripts/precompute-regions.mjs",
   "refresh": {
     "cadence": "daily",
@@ -201,7 +201,7 @@
         "heightKm": 77.4
       },
       "bboxSource": "supplied by the caller",
-      "searchedAt": "2026-12-08T18:32:48.655Z"
+      "searchedAt": "2026-12-08T18:49:31.924Z"
     },
     "occurrences": {
       "status": "records",
@@ -262,7 +262,7 @@
           "matched": 0
         }
       ],
-      "fetchedAt": "2026-12-08T18:32:48.655Z"
+      "fetchedAt": "2026-12-08T18:49:31.924Z"
     },
     "water": {
       "status": "measurements",
@@ -361,7 +361,7 @@
           "siteNo": "410401112134801"
         }
       ],
-      "fetchedAt": "2026-12-08T18:32:48.664Z"
+      "fetchedAt": "2026-12-08T18:49:31.925Z"
     },
     "sentinel2": {
       "status": "scene",
@@ -405,7 +405,7 @@
         "width": 376,
         "height": 493
       },
-      "fetchedAt": "2026-12-08T18:32:48.668Z"
+      "fetchedAt": "2026-12-08T18:49:31.926Z"
     }
   }
 }
