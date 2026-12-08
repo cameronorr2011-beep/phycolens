@@ -13,12 +13,17 @@
  *                                      missing list, confidence, caps
  *   public/precomputed/index.json      manifest: what exists, when it was made,
  *                                      the command, the refresh cadence
+ *   public/precomputed/status.json     per-box result of the most recent run
  *   public/precomputed/README.md       the same documentation, next to the data
  *
  * Every number still comes from the source modules via assessHabitat(); what
  * changes is when it was fetched. Each file records the source timestamps and
  * the Sentinel-2 acquisition date, so a stale box is visibly stale instead of
  * being silently presented as current.
+ *
+ * A failed box keeps its previous file: the manifest marks it stale and records
+ * lastAttempt, so the next run retries it and the site keeps serving the last
+ * good data with that warning.
  *
  * Usage:
  *   node scripts/precompute-regions.mjs
@@ -37,6 +42,15 @@ const root = resolve(here, "..");
 const scratch = join(root, ".local-precompute");
 const outDir = join(root, "public", "precomputed");
 const requireFromHere = createRequire(pathToFileURL(join(here, "precompute-regions.mjs")));
+
+/** The manifest from the previous run: what a failed refresh falls back to. */
+function readIndex() {
+  try {
+    return JSON.parse(readFileSync(join(outDir, "index.json"), "utf8"));
+  } catch {
+    return null;
+  }
+}
 
 const MODULES = [
   "lib/geo.ts",
@@ -191,13 +205,14 @@ cost at one static file fetch.
 
 \`\`\`bash
 npm install                                        # once
-node scripts/precompute-regions.mjs                # every region in scripts/regions.mjs
+node scripts/refresh-precomputed.mjs               # refresh what is stale (daily)
+node scripts/precompute-regions.mjs                # rebuild every region now
 node scripts/precompute-regions.mjs --only mendota,baltic
 git add public/precomputed && git commit -m "Refresh precomputed habitat evidence"
 \`\`\`
 
 Add a box in \`scripts/regions.mjs\` and re-run. Delete a stale file and remove its
-entry from the index if a region is dropped.
+entry from the index if a region is dropped. Full notes: \`docs/precomputed-data.md\`.
 
 ## Refresh cadence
 
@@ -209,6 +224,12 @@ entry from the index if a region is dropped.
 Each file records the timestamps it was built from (\`occurrences.fetchedAt\`,
 \`water.fetchedAt\`, \`sentinel2.fetchedAt\`, and the scene acquisition date), so
 staleness is visible without trusting the filename.
+
+## When a source is down
+
+A failed refresh never overwrites a good file. The previous box is kept, the
+manifest marks it \`stale\` with the error in \`lastAttempt\`, and the API serves it
+with that warning until a later run succeeds.
 
 ## Cost per run
 
@@ -229,6 +250,8 @@ async function main() {
 
   mkdirSync(outDir, { recursive: true });
   const manifest = [];
+  const attempts = [];
+  const previous = readIndex();
 
   console.log(`Precomputing ${regions.length} box(es) into public/precomputed/\n`);
 
@@ -248,8 +271,34 @@ async function main() {
 
     const generatedAt = new Date().toISOString();
     if (!result.ok) {
-      console.log(`  ${region.key.padEnd(10)} FAILED (${result.error.kind}): ${result.error.message}`);
-      manifest.push({ key: region.key, name: region.name, generatedAt, failed: true, error: result.error.message });
+      // A failure is never written over good data. If a file from an earlier run
+      // exists it stays exactly as it was, the manifest marks it stale, and the
+      // error is recorded in lastAttempt so the next refresh retries it.
+      const path = join(outDir, `${region.key}.json`);
+      const kept = existsSync(path);
+      const oldEntry = previous?.boxes?.find((b) => b.key === region.key);
+      console.log(
+        `  ${region.key.padEnd(10)} FAILED (${result.error.kind}): ${result.error.message}` +
+          (kept ? " — keeping the previous file and marking it stale" : " — no previous file, so nothing is served for this box"),
+      );
+      manifest.push(
+        kept && oldEntry
+          ? {
+              ...oldEntry,
+              stale: true,
+              staleReason: `Last refresh attempt failed (${result.error.kind}): ${result.error.message}`,
+              lastAttempt: { at: generatedAt, ok: false, error: result.error.message },
+            }
+          : {
+              key: region.key,
+              name: region.name,
+              generatedAt: null,
+              failed: true,
+              error: result.error.message,
+              lastAttempt: { at: generatedAt, ok: false, error: result.error.message },
+            },
+      );
+      attempts.push({ key: region.key, at: generatedAt, ok: false, error: result.error.message, keptPreviousFile: kept });
       await sleep(BETWEEN_BOXES_MS);
       continue;
     }
@@ -283,7 +332,9 @@ async function main() {
       occurrenceRecords: summary.occurrences?.count ?? null,
       waterMeasurements: summary.water?.measurements?.length ?? null,
       sentinelScene: summary.sentinel2?.status === "scene" ? summary.sentinel2.scene : null,
+      lastAttempt: { at: generatedAt, ok: true },
     });
+    attempts.push({ key: region.key, at: generatedAt, ok: true });
 
     console.log(
       `  ${region.key.padEnd(10)} confidence ${String(summary.confidence.score).padStart(3)}/100  ` +
@@ -295,10 +346,18 @@ async function main() {
     await sleep(BETWEEN_BOXES_MS);
   }
 
+  // A partial run (--only) must not drop the boxes it never visited: carry the
+  // previous manifest entries for untouched regions forward, in region order.
+  const touched = new Set(manifest.map((m) => m.key));
+  const regionOrder = new Map(REGIONS.map((r, i) => [r.key, i]));
+  const merged = [...manifest, ...((previous?.boxes ?? []).filter((b) => !touched.has(b.key)))].sort(
+    (a, b) => (regionOrder.get(a.key) ?? 99) - (regionOrder.get(b.key) ?? 99),
+  );
+
   // Drop files for boxes that no longer exist in the manifest.
-  const keep = new Set(manifest.filter((m) => !m.failed).map((m) => `${m.key}.json`));
+  const keep = new Set(merged.filter((m) => !m.failed).map((m) => `${m.key}.json`));
   for (const name of readdirSync(outDir)) {
-    if (!name.endsWith(".json") || name === "index.json") continue;
+    if (!name.endsWith(".json") || name === "index.json" || name === "status.json") continue;
     if (!keep.has(name)) {
       unlinkSync(join(outDir, name));
       console.log(`  removed stale ${name}`);
@@ -313,15 +372,17 @@ async function main() {
     regionsSource: "scripts/regions.mjs",
     refresh: REFRESH,
     servedAt: "/precomputed/<key>.json",
-    boxCount: manifest.filter((m) => !m.failed).length,
-    boxes: manifest,
+    boxCount: merged.filter((m) => !m.failed).length,
+    boxes: merged,
     notes: [
       "Each box file keeps the source timestamps it was built from; nothing is refreshed at request time.",
       "A missing key in the boxes array means the box was never precomputed, not that the water has no evidence.",
+      "A box whose last refresh failed keeps its previous file, carries stale: true with the error in lastAttempt, and is served with that warning rather than with a failure written into its data.",
     ],
   };
 
   writeFileSync(join(outDir, "index.json"), `${JSON.stringify(index, null, 2)}\n`);
+  writeFileSync(join(outDir, "status.json"), `${JSON.stringify({ generatedAt, command: "node scripts/precompute-regions.mjs", attempts }, null, 2)}\n`);
   writeFileSync(join(outDir, "README.md"), readme(generatedAt));
 
   console.log(`\nWrote ${index.boxCount} box file(s) plus index.json and README.md into public/precomputed/`);
