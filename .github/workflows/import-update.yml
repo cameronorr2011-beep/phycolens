@@ -1,0 +1,33 @@
+name: Import PhycoLens update
+
+on:
+  push:
+    branches:
+      - buffy/map-live-cameras
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: buffy/map-live-cameras
+      - name: Apply archive
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://phycolens-rry7bb-preview.freebuff.site/phycolens-update3.tar.gz" -o /tmp/update.tar.gz
+          echo "221d35ed5db6a7fe86a4431816933cab26e32bdcada892b57b2afe268125ad15  /tmp/update.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/update.tar.gz -C .
+          rm -f .github/workflows/import-update.yml
+          git config user.name "PhycoLens import"
+          git config user.email "noreply@github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing to import; already applied."
+            exit 0
+          fi
+          git commit -m "Match water polygons and label stale bloom dates"
+          git push origin HEAD:buffy/map-live-cameras
