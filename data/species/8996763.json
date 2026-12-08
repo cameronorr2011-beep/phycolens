@@ -1,0 +1,248 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 8996763,
+  "targetKey": "arthrospira",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Spirulina Turpin ex Gomont, 1892",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8996763",
+        "retrievedAt": "2026-12-08T19:14:23.499Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Spirulina",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8996763",
+        "retrievedAt": "2026-12-08T19:14:23.499Z"
+      }
+    },
+    "authorship": {
+      "value": "Turpin ex Gomont, 1892",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8996763",
+        "retrievedAt": "2026-12-08T19:14:23.499Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8996763",
+        "retrievedAt": "2026-12-08T19:14:23.499Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8996763",
+        "retrievedAt": "2026-12-08T19:14:23.499Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "Cianobacterias espirulina",
+          "language": "spa",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "Spiruline",
+          "language": "fra",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "Vingrūnė",
+          "language": "lit",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "Σπιρουλίνα",
+          "language": "ell",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8996763/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:14:23.499Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Bacteria",
+          "key": 3
+        },
+        {
+          "rank": "phylum",
+          "name": "Cyanobacteria",
+          "key": 68
+        },
+        {
+          "rank": "class",
+          "name": "Cyanobacteriia",
+          "key": 10774316
+        },
+        {
+          "rank": "order",
+          "name": "Cyanobacteriales",
+          "key": 10793096
+        },
+        {
+          "rank": "family",
+          "name": "Spirulinaceae",
+          "key": 3237676
+        },
+        {
+          "rank": "genus",
+          "name": "Spirulina",
+          "key": 8996763
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8996763",
+        "retrievedAt": "2026-12-08T19:14:23.499Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 11915,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=8996763&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:23.499Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 5090
+        },
+        {
+          "code": "FI",
+          "name": "Finland",
+          "records": 3187
+        },
+        {
+          "code": "CO",
+          "name": "Colombia",
+          "records": 531
+        },
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 515
+        },
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 314
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=8996763&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:23.499Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "60b641f5-ad90-48ed-9070-f716a277be8f",
+          "title": "LajiGIS: Species surveys and monitoring at sea",
+          "records": 3172
+        },
+        {
+          "key": "a2524e29-0395-48b5-96d0-2e3de27f9944",
+          "title": "SHARK - National marine environmental monitoring of Epibenthos in Sweden since 1992",
+          "records": 2419
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:14:23.499Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Spirulina occurs in soil, marshes, freshwater, brackish water, seawater and thermal springs.",
+        "citation": {
+          "title": "A review on culture, production and use of spirulina as food for humans and feeds for domestic animals (FAO Fisheries and Aquaculture Circular No. 1034)",
+          "publisher": "FAO, 2008",
+          "url": "https://openknowledge.fao.org/server/api/core/bitstreams/8c855981-4667-4c9f-a2b8-6925c0379ab1/content",
+          "quote": "Spirulina is found in soil, marshes, freshwater, brackish water, seawater and thermal springs.",
+          "retrievedAt": "2026-12-08T19:08:35.160Z"
+        }
+      },
+      {
+        "statement": "Alkaline, saline water above 30 g/L with pH 8.5–11.0 favours spirulina production.",
+        "citation": {
+          "title": "A review on culture, production and use of spirulina as food for humans and feeds for domestic animals (FAO Fisheries and Aquaculture Circular No. 1034)",
+          "publisher": "FAO, 2008",
+          "url": "https://openknowledge.fao.org/server/api/core/bitstreams/8c855981-4667-4c9f-a2b8-6925c0379ab1/content",
+          "quote": "Alkaline, saline water (>30 g/l) with high pH (8.5–11.0) favour good production of spirulina",
+          "retrievedAt": "2026-12-08T19:08:35.160Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "FAO cites work reporting that Spirulina platensis tolerates salinity and can grow in medium containing up to 70 g NaCl/L.",
+        "citation": {
+          "title": "A review on culture, production and use of spirulina as food for humans and feeds for domestic animals (FAO Fisheries and Aquaculture Circular No. 1034)",
+          "publisher": "FAO, 2008",
+          "url": "https://openknowledge.fao.org/server/api/core/bitstreams/8c855981-4667-4c9f-a2b8-6925c0379ab1/content",
+          "quote": "Spirulina platensis shows a relatively high tolerance to salinity and a capacity of growing on the medium containing up to 70 g NaCl/litre",
+          "retrievedAt": "2026-12-08T19:08:35.160Z"
+        }
+      }
+    ],
+    "bloomPotential": [
+      {
+        "statement": "Spirulina can dominate alkaline lakes where other micro-organisms struggle to survive.",
+        "citation": {
+          "title": "A review on culture, production and use of spirulina as food for humans and feeds for domestic animals (FAO Fisheries and Aquaculture Circular No. 1034)",
+          "publisher": "FAO, 2008",
+          "url": "https://openknowledge.fao.org/server/api/core/bitstreams/8c855981-4667-4c9f-a2b8-6925c0379ab1/content",
+          "quote": "Spirulina thrives in alkaline lakes where it is difficult or impossible for other micro-organisms to survive",
+          "retrievedAt": "2026-12-08T19:08:35.160Z"
+        }
+      }
+    ],
+    "knownToxins": null,
+    "aquacultureUse": [
+      {
+        "statement": "Spirulina is used as a protein and vitamin supplement in aquafeeds; the FAO review covers the Spirulina and Arthrospira genera together.",
+        "citation": {
+          "title": "A review on culture, production and use of spirulina as food for humans and feeds for domestic animals (FAO Fisheries and Aquaculture Circular No. 1034)",
+          "publisher": "FAO, 2008",
+          "url": "https://www.fao.org/4/i0424e/i0424e00.htm",
+          "quote": "Spirulina has been used as a complementary dietary ingredient of feed for poultry and increasingly as a protein and vitamin supplement to aquafeeds.",
+          "retrievedAt": "2026-12-08T19:08:35.160Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "knownToxins: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "No source was found for toxins produced by the genus Spirulina itself. The microcystin contamination literature is about spirulina products and is recorded on the Arthrospira profile, so it is not duplicated here."
+  ]
+}

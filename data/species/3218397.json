@@ -1,0 +1,259 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 3218397,
+  "targetKey": "arthrospira",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Arthrospira Sitzenberger ex Gomont, 1892",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3218397",
+        "retrievedAt": "2026-12-08T19:14:21.212Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Arthrospira",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3218397",
+        "retrievedAt": "2026-12-08T19:14:21.212Z"
+      }
+    },
+    "authorship": {
+      "value": "Sitzenberger ex Gomont, 1892",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3218397",
+        "retrievedAt": "2026-12-08T19:14:21.212Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3218397",
+        "retrievedAt": "2026-12-08T19:14:21.212Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3218397",
+        "retrievedAt": "2026-12-08T19:14:21.212Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "Spirulina",
+          "language": "dan",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "Spiruline",
+          "language": "fra",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "Vingrutė",
+          "language": "lit",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "algas espirulinas",
+          "language": "spa",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3218397/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:14:21.212Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Bacteria",
+          "key": 3
+        },
+        {
+          "rank": "phylum",
+          "name": "Cyanobacteria",
+          "key": 68
+        },
+        {
+          "rank": "class",
+          "name": "Cyanobacteriia",
+          "key": 10774316
+        },
+        {
+          "rank": "order",
+          "name": "Cyanobacteriales",
+          "key": 10793096
+        },
+        {
+          "rank": "family",
+          "name": "Microcoleaceae",
+          "key": 7941427
+        },
+        {
+          "rank": "genus",
+          "name": "Arthrospira",
+          "key": 3218397
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3218397",
+        "retrievedAt": "2026-12-08T19:14:21.212Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 1057,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3218397&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:21.212Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "BR",
+          "name": "Brazil",
+          "records": 416
+        },
+        {
+          "code": "CO",
+          "name": "Colombia",
+          "records": 180
+        },
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 121
+        },
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 58
+        },
+        {
+          "code": "NG",
+          "name": "Nigeria",
+          "records": 46
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3218397&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:21.212Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "4af23e2d-30ab-4bea-a7a6-bee77285dfc3",
+          "title": "Monitoreos hidrobiológicos del Valle del Cerrejón en cuatro municipios del departamento de La Guajira",
+          "records": 118
+        },
+        {
+          "key": "6d504df4-2037-45b0-a61b-1e74dcafa4eb",
+          "title": "Microbial Community Database (MiCoDa). A curated global 16S rRNA gene amplicon dataset from all environments",
+          "records": 50
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:14:21.212Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Arthrospira platensis grows naturally in alkaline lakes with tropical climate and high bicarbonate concentration.",
+        "citation": {
+          "title": "Production of Arthrospira platensis: Effects on Growth and Biochemical Composition of Long-Term Acclimatization at Different Salinities",
+          "publisher": "Bioengineering (MDPI), 2023",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9952471/",
+          "quote": "thrives naturally in alkaline lakes characterized by tropical climate and high concentration of bicarbonates",
+          "retrievedAt": "2026-12-08T19:08:31.750Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "Arthrospira platensis is not a marine organism but can be adapted to higher salinities, which the authors suggest would allow cultivation in brackish or saline water.",
+        "citation": {
+          "title": "Production of Arthrospira platensis: Effects on Growth and Biochemical Composition of Long-Term Acclimatization at Different Salinities",
+          "publisher": "Bioengineering (MDPI), 2023",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9952471/",
+          "quote": "it can be adapted to higher salinities, a strategy that could allow mass cultivation using brackish or saline water",
+          "retrievedAt": "2026-12-08T19:08:31.750Z"
+        }
+      },
+      {
+        "statement": "In long-term acclimatization experiments, A. platensis grew better than the control at salinities up to 40 g/L NaCl.",
+        "citation": {
+          "title": "Production of Arthrospira platensis: Effects on Growth and Biochemical Composition of Long-Term Acclimatization at Different Salinities",
+          "publisher": "Bioengineering (MDPI), 2023",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9952471/",
+          "quote": "could grow even better compared to the control in salinities up to 40 g/L",
+          "retrievedAt": "2026-12-08T19:08:31.750Z"
+        }
+      }
+    ],
+    "bloomPotential": [
+      {
+        "statement": "Natural spirulina blooms in volcanic lakes have been recorded and used as a production base.",
+        "citation": {
+          "title": "A review on culture, production and use of spirulina as food for humans and feeds for domestic animals (FAO Fisheries and Aquaculture Circular No. 1034)",
+          "publisher": "FAO, 2008",
+          "url": "https://openknowledge.fao.org/server/api/core/bitstreams/8c855981-4667-4c9f-a2b8-6925c0379ab1/content",
+          "quote": "Four volcanic lakes with natural spirulina blooms were studied beginning in 1984.",
+          "retrievedAt": "2026-12-08T19:08:31.750Z"
+        }
+      }
+    ],
+    "knownToxins": [
+      {
+        "statement": "This is a contamination finding, not a toxin the alga itself produces: microcystin cyanotoxins have been measured in retail spirulina (Arthrospira) supplements at levels that could push consumers over the recommended daily intake.",
+        "citation": {
+          "title": "Microbiota and Cyanotoxin Content of Retail Spirulina Supplements and Spirulina Supplemented Foods",
+          "publisher": "Foods (MDPI), 2023",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10221061",
+          "quote": "Microcystin toxins were detected in all the products at levels that could lead to consumers exceeding their recommended daily limits.",
+          "retrievedAt": "2026-12-08T19:08:31.750Z"
+        }
+      }
+    ],
+    "aquacultureUse": [
+      {
+        "statement": "Spirulina, including Arthrospira, is used as a protein and vitamin supplement in aquafeeds; FAO reports it increasingly in that role.",
+        "citation": {
+          "title": "A review on culture, production and use of spirulina as food for humans and feeds for domestic animals (FAO Fisheries and Aquaculture Circular No. 1034)",
+          "publisher": "FAO, 2008",
+          "url": "https://www.fao.org/4/i0424e/i0424e00.htm",
+          "quote": "Spirulina has been used as a complementary dietary ingredient of feed for poultry and increasingly as a protein and vitamin supplement to aquafeeds.",
+          "retrievedAt": "2026-12-08T19:08:31.750Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "No source was found for a toxin produced by Arthrospira itself; the knownToxins claim records microcystin contamination of products, not endogenous toxicity, and the statement says so.",
+    "No source was found giving a salinity optimum for the genus as a whole; the two salinity claims are about A. platensis."
+  ]
+}

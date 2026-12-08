@@ -1,0 +1,243 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 3201505,
+  "targetKey": "nannochloropsis",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Nannochloropsis D.J.Hibberd, 1981",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3201505",
+        "retrievedAt": "2026-12-08T19:14:26.640Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Nannochloropsis",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3201505",
+        "retrievedAt": "2026-12-08T19:14:26.640Z"
+      }
+    },
+    "authorship": {
+      "value": "D.J.Hibberd, 1981",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3201505",
+        "retrievedAt": "2026-12-08T19:14:26.640Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3201505",
+        "retrievedAt": "2026-12-08T19:14:26.640Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3201505",
+        "retrievedAt": "2026-12-08T19:14:26.640Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "ナンノクロロプシス属",
+          "language": "jpn",
+          "source": "WRiMS"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3201505/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:14:26.640Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Chromista",
+          "key": 4
+        },
+        {
+          "rank": "phylum",
+          "name": "Ochrophyta",
+          "key": 98
+        },
+        {
+          "rank": "class",
+          "name": "Eustigmatophyceae",
+          "key": 286
+        },
+        {
+          "rank": "order",
+          "name": "Eustigmatales",
+          "key": 8408718
+        },
+        {
+          "rank": "family",
+          "name": "Monodopsidaceae",
+          "key": 1947
+        },
+        {
+          "rank": "genus",
+          "name": "Nannochloropsis",
+          "key": 3201505
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3201505",
+        "retrievedAt": "2026-12-08T19:14:26.640Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 4798,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3201505&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:26.640Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 713
+        },
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 712
+        },
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 615
+        },
+        {
+          "code": "FR",
+          "name": "France",
+          "records": 592
+        },
+        {
+          "code": "DK",
+          "name": "Denmark",
+          "records": 253
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3201505&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:26.640Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "a74db578-ac84-4907-ab8f-8de6eaa7df56",
+          "title": "Marine metagenomes Metagenome",
+          "records": 1206
+        },
+        {
+          "key": "3c89212d-104e-43ef-913a-bc71592551ff",
+          "title": "Phytoplankton Species Composition, Abundance and Cell Size in San Francisco Bay: Microscopic Analyses of USGS Samples Collected 1992-2014",
+          "records": 540
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:14:26.640Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Nannochloropsis oceanica is a single-celled marine microalga found in oceans around the world; the genus is marine except for the freshwater species N. limnetica.",
+        "citation": {
+          "title": "The Biology of Nannochloropsis oceanica Suda & Miyashita (a microalga)",
+          "publisher": "Australian Government Office of the Gene Technology Regulator",
+          "url": "https://www.ogtr.gov.au/sites/default/files/files/2021-07/the_biology_of_nannochloropsis_oceanica_a_microalga.pdf",
+          "quote": "Nannochloropsis oceanica is a single-celled microalga that lives in marine environments around the world.",
+          "retrievedAt": "2026-12-08T19:08:40.210Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "Cultures of Nannochloropsis oceanica grow well at salt concentrations of 22-49 g per litre, which the source equates to 63-140% seawater.",
+        "citation": {
+          "title": "The Biology of Nannochloropsis oceanica Suda & Miyashita (a microalga)",
+          "publisher": "Australian Government Office of the Gene Technology Regulator",
+          "url": "https://www.ogtr.gov.au/sites/default/files/files/2021-07/the_biology_of_nannochloropsis_oceanica_a_microalga.pdf",
+          "quote": "equivalent to 63–140% seawater",
+          "retrievedAt": "2026-12-08T19:08:40.210Z"
+        }
+      }
+    ],
+    "bloomPotential": [
+      {
+        "statement": "No bloom of Nannochloropsis oceanica is recorded, but other species of the genus have bloomed.",
+        "citation": {
+          "title": "The Biology of Nannochloropsis oceanica Suda & Miyashita (a microalga)",
+          "publisher": "Australian Government Office of the Gene Technology Regulator",
+          "url": "https://www.ogtr.gov.au/sites/default/files/files/2021-07/the_biology_of_nannochloropsis_oceanica_a_microalga.pdf",
+          "quote": "No algal blooms caused by N. oceanica have been reported to date; however other species of Nannochloropsis have been implicated in blooms.",
+          "retrievedAt": "2026-12-08T19:08:40.210Z"
+        }
+      },
+      {
+        "statement": "A large-scale bloom of Nannochloropsis granulata was first reported off the coast of China in 2011.",
+        "citation": {
+          "title": "The Biology of Nannochloropsis oceanica Suda & Miyashita (a microalga)",
+          "publisher": "Australian Government Office of the Gene Technology Regulator",
+          "url": "https://www.ogtr.gov.au/sites/default/files/files/2021-07/the_biology_of_nannochloropsis_oceanica_a_microalga.pdf",
+          "quote": "The first report of a large-scale algal bloom caused by N. granulata occurred off the coast of China in 2011",
+          "retrievedAt": "2026-12-08T19:08:40.210Z"
+        }
+      }
+    ],
+    "knownToxins": [
+      {
+        "statement": "Nannochloropsis is not known to produce toxins, and the same document reports no involvement in harmful algal events.",
+        "citation": {
+          "title": "The Biology of Nannochloropsis oceanica Suda & Miyashita (a microalga)",
+          "publisher": "Australian Government Office of the Gene Technology Regulator",
+          "url": "https://www.ogtr.gov.au/sites/default/files/files/2021-07/the_biology_of_nannochloropsis_oceanica_a_microalga.pdf",
+          "quote": "Nannochloropsis is not known to produce toxins.",
+          "retrievedAt": "2026-12-08T19:08:40.210Z"
+        }
+      }
+    ],
+    "aquacultureUse": [
+      {
+        "statement": "Nannochloropsis is used in aquaculture as a feed, including as a microalgal concentrate for fish hatcheries.",
+        "citation": {
+          "title": "The Biology of Nannochloropsis oceanica Suda & Miyashita (a microalga)",
+          "publisher": "Australian Government Office of the Gene Technology Regulator",
+          "url": "https://www.ogtr.gov.au/sites/default/files/files/2021-07/the_biology_of_nannochloropsis_oceanica_a_microalga.pdf",
+          "quote": "Nannochloropsis is used in aquaculture as a valuable feed, providing polyunsaturated fatty acids, essential vitamins and amino acids, along with energy.",
+          "retrievedAt": "2026-12-08T19:08:40.210Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "All five fields have a source. The habitat, salinity, toxin and aquaculture statements are about N. oceanica (the species the document covers), not every species in the genus; the bloom claims name N. granulata separately."
+  ]
+}
