@@ -1,0 +1,208 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 3217052,
+  "targetKey": "synechocystis",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Synechocystis Sauvageau, 1892",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3217052",
+        "retrievedAt": "2026-12-08T20:00:16.129Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Synechocystis",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3217052",
+        "retrievedAt": "2026-12-08T20:00:16.129Z"
+      }
+    },
+    "authorship": {
+      "value": "Sauvageau, 1892",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3217052",
+        "retrievedAt": "2026-12-08T20:00:16.129Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3217052",
+        "retrievedAt": "2026-12-08T20:00:16.129Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3217052",
+        "retrievedAt": "2026-12-08T20:00:16.129Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "シネコキスチス属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "集胞藻屬",
+          "language": "zho",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3217052/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T20:00:16.129Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Bacteria",
+          "key": 3
+        },
+        {
+          "rank": "phylum",
+          "name": "Cyanobacteria",
+          "key": 68
+        },
+        {
+          "rank": "class",
+          "name": "Cyanobacteriia",
+          "key": 10774316
+        },
+        {
+          "rank": "order",
+          "name": "Cyanobacteriales",
+          "key": 10793096
+        },
+        {
+          "rank": "family",
+          "name": "Microcystaceae_A",
+          "key": 11551710
+        },
+        {
+          "rank": "genus",
+          "name": "Synechocystis",
+          "key": 3217052
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3217052",
+        "retrievedAt": "2026-12-08T20:00:16.129Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 10194,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3217052&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:16.129Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "BR",
+          "name": "Brazil",
+          "records": 5959
+        },
+        {
+          "code": "DE",
+          "name": "Germany",
+          "records": 2024
+        },
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 1105
+        },
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 371
+        },
+        {
+          "code": "DK",
+          "name": "Denmark",
+          "records": 316
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3217052&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:16.129Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "9ba38fd3-e318-4623-bb86-2c5b5131ce9d",
+          "title": "ICES Phytoplankton Community dataset",
+          "records": 2198
+        },
+        {
+          "key": "604b1b36-37c1-498f-9e49-439831bff7a5",
+          "title": "LMO 16S rRNA metabarcoding dataset",
+          "records": 696
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T20:00:16.129Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Synechocystis sp. PCC 6803, the model strain, was originally isolated from a freshwater lake in 1968.",
+        "citation": {
+          "title": "Development of Synechocystis sp. PCC 6803 as a Phototrophic Cell Factory",
+          "publisher": "Marine Drugs (MDPI), 2013",
+          "url": "https://www.mdpi.com/1660-3397/11/8/2894",
+          "quote": "since it was initially isolated from a freshwater lake in 1968",
+          "retrievedAt": "2026-12-08T19:50:58.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "Synechocystis sp. PCC 6803, normally a freshwater cyanobacterium, could be grown in a medium based on artificial seawater, though less well than in standard freshwater medium.",
+        "citation": {
+          "title": "Seawater cultivation of freshwater cyanobacterium Synechocystis sp. PCC 6803 drastically alters amino acid composition and glycogen metabolism",
+          "publisher": "Frontiers in Microbiology, 2015",
+          "url": "https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2015.00326/full",
+          "quote": "we demonstrated that the freshwater unicellular cyanobacterium Synechocystis sp. PCC 6803 could be grown in a medium based on seawater",
+          "retrievedAt": "2026-12-08T19:50:58.000Z"
+        }
+      }
+    ],
+    "bloomPotential": null,
+    "knownToxins": null,
+    "aquacultureUse": null
+  },
+  "notes": [
+    "bloomPotential: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "knownToxins: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "aquacultureUse: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "The salinity claim shows growth in seawater-based medium; it is not a measured salinity optimum or range."
+  ]
+}

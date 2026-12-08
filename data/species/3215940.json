@@ -1,0 +1,181 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 3215940,
+  "targetKey": "prochlorococcus",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Prochlorococcus Chisholm et al., 2001",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3215940",
+        "retrievedAt": "2026-12-08T20:00:17.675Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Prochlorococcus",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3215940",
+        "retrievedAt": "2026-12-08T20:00:17.675Z"
+      }
+    },
+    "authorship": {
+      "value": "Chisholm et al., 2001",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3215940",
+        "retrievedAt": "2026-12-08T20:00:17.675Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3215940",
+        "retrievedAt": "2026-12-08T20:00:17.675Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3215940",
+        "retrievedAt": "2026-12-08T20:00:17.675Z"
+      }
+    },
+    "commonNames": {
+      "value": [],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3215940/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T20:00:17.675Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Bacteria",
+          "key": 3
+        },
+        {
+          "rank": "phylum",
+          "name": "Cyanobacteria",
+          "key": 68
+        },
+        {
+          "rank": "class",
+          "name": "Cyanobacteriia",
+          "key": 10774316
+        },
+        {
+          "rank": "family",
+          "name": "Cyanobiaceae",
+          "key": 10849653
+        },
+        {
+          "rank": "genus",
+          "name": "Prochlorococcus",
+          "key": 3215940
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3215940",
+        "retrievedAt": "2026-12-08T20:00:17.675Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 20687,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3215940&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:17.675Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 4573
+        },
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 3367
+        },
+        {
+          "code": "FJ",
+          "name": "Fiji",
+          "records": 1212
+        },
+        {
+          "code": "NZ",
+          "name": "New Zealand",
+          "records": 721
+        },
+        {
+          "code": "ES",
+          "name": "Spain",
+          "records": 405
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3215940&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:17.675Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "67a99753-e500-4156-a902-aacd3ba234f4",
+          "title": "Citizens of the Sea:  Pacific Rally 2024 eDNA Metabarcoding Dataset",
+          "records": 3169
+        },
+        {
+          "key": "a74db578-ac84-4907-ab8f-8de6eaa7df56",
+          "title": "Marine metagenomes Metagenome",
+          "records": 3104
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T20:00:17.675Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Prochlorococcus is virtually ubiquitous in the ocean between 40°S and 40°N and occurs at high density from the surface down to about 200 m, which makes it presumably the most abundant photosynthetic organism on Earth.",
+        "citation": {
+          "title": "Prochlorococcus, a Marine Photosynthetic Prokaryote of Global Significance",
+          "publisher": "Microbiology and Molecular Biology Reviews (ASM), 1999",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC98958",
+          "quote": "The ubiquity of this organism within the 40°S to 40°N latitudinal band, its high density, and its occupation of a 100- to 200-m-deep layer make it the most abundant photosynthetic organism in the ocean and presumably on Earth.",
+          "retrievedAt": "2026-12-08T19:50:58.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": null,
+    "bloomPotential": null,
+    "knownToxins": null,
+    "aquacultureUse": null
+  },
+  "notes": [
+    "salinityTolerance: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "bloomPotential: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "knownToxins: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "aquacultureUse: no source found — no document supports this field for this taxon, so it is null rather than inferred."
+  ]
+}
