@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-08T18:33:07.584Z",
+  "generatedAt": "2026-12-08T18:49:49.377Z",
   "command": "node scripts/precompute-regions.mjs",
   "regionsSource": "scripts/regions.mjs",
   "refresh": {
@@ -10,13 +10,13 @@
     "budget": "one run ≈ 10 GBIF queries, 2 USGS queries and ~5 COG windows per box, paid once per refresh instead of once per visitor"
   },
   "servedAt": "/precomputed/<key>.json",
-  "boxCount": 6,
+  "boxCount": 10,
   "boxes": [
     {
       "key": "mendota",
       "name": "Lake Mendota, Wisconsin, USA",
       "url": "/precomputed/mendota.json",
-      "generatedAt": "2026-12-08T18:32:35.597Z",
+      "generatedAt": "2026-12-08T18:49:12.165Z",
       "bboxParam": "-89.5153,42.9855,-89.2753,43.2255",
       "confidence": 70,
       "answered": [
@@ -36,6 +36,40 @@
         "cloudPct": 9.6,
         "epsg": 32615,
         "coveragePctOfSearchBox": 100
+      },
+      "lastAttempt": {
+        "at": "2026-12-08T18:49:12.165Z",
+        "ok": true
+      }
+    },
+    {
+      "key": "erie",
+      "name": "Lake Erie, western basin, USA/Canada",
+      "url": "/precomputed/erie.json",
+      "generatedAt": "2026-12-08T18:49:18.149Z",
+      "bboxParam": "-83.3000,41.4000,-82.6000,42.1000",
+      "confidence": 65,
+      "answered": [
+        "gbif",
+        "usgs",
+        "sentinel2"
+      ],
+      "missing": [
+        "usgs"
+      ],
+      "occurrenceRecords": 3,
+      "waterMeasurements": 0,
+      "sentinelScene": {
+        "id": "S2C_17TLF_20261124_0_L2A",
+        "datetime": "2026-11-24T16:32:02.312000Z",
+        "date": "2026-11-24",
+        "cloudPct": 14.2,
+        "epsg": 32617,
+        "coveragePctOfSearchBox": 21
+      },
+      "lastAttempt": {
+        "at": "2026-12-08T18:49:18.149Z",
+        "ok": true
       }
     },
     {
@@ -68,7 +102,7 @@
       "key": "victoria",
       "name": "Lake Victoria, Kenya/Uganda/Tanzania",
       "url": "/precomputed/victoria.json",
-      "generatedAt": "2026-12-08T18:32:47.149Z",
+      "generatedAt": "2026-12-08T18:49:24.089Z",
       "bboxParam": "32.7500,-0.8500,33.5500,-0.0500",
       "confidence": 35,
       "answered": [
@@ -89,13 +123,48 @@
         "cloudPct": 4.4,
         "epsg": 32736,
         "coveragePctOfSearchBox": 68.8
+      },
+      "lastAttempt": {
+        "at": "2026-12-08T18:49:24.089Z",
+        "ok": true
+      }
+    },
+    {
+      "key": "salton",
+      "name": "Salton Sea, California, USA",
+      "url": "/precomputed/salton.json",
+      "generatedAt": "2026-12-08T18:49:30.422Z",
+      "bboxParam": "-116.0500,33.1300,-115.6500,33.5300",
+      "confidence": 35,
+      "answered": [
+        "gbif",
+        "usgs",
+        "sentinel2"
+      ],
+      "missing": [
+        "gbif",
+        "usgs"
+      ],
+      "occurrenceRecords": 0,
+      "waterMeasurements": 0,
+      "sentinelScene": {
+        "id": "S2B_11SNS_20261205_0_L2A",
+        "datetime": "2026-12-05T18:35:17.099000Z",
+        "date": "2026-12-05",
+        "cloudPct": 0,
+        "epsg": 32611,
+        "coveragePctOfSearchBox": 44.7
+      },
+      "lastAttempt": {
+        "at": "2026-12-08T18:49:30.422Z",
+        "ok": true
       }
     },
     {
       "key": "greatsalt",
       "name": "Great Salt Lake, Utah, USA",
       "url": "/precomputed/greatsalt.json",
-      "generatedAt": "2026-12-08T18:32:53.282Z",
+      "generatedAt": "2026-12-08T18:49:34.280Z",
       "bboxParam": "-112.8500,40.7500,-112.1500,41.4500",
       "confidence": 100,
       "answered": [
@@ -113,6 +182,10 @@
         "cloudPct": 16.1,
         "epsg": 32612,
         "coveragePctOfSearchBox": 100
+      },
+      "lastAttempt": {
+        "at": "2026-12-08T18:49:34.280Z",
+        "ok": true
       }
     },
     {
@@ -166,10 +239,71 @@
         "epsg": 32634,
         "coveragePctOfSearchBox": 29.2
       }
+    },
+    {
+      "key": "monterey",
+      "name": "Monterey Bay, California, USA",
+      "url": "/precomputed/monterey.json",
+      "generatedAt": "2026-12-08T18:49:40.842Z",
+      "bboxParam": "-122.2000,36.3200,-121.6000,36.9200",
+      "confidence": 65,
+      "answered": [
+        "gbif",
+        "usgs",
+        "sentinel2"
+      ],
+      "missing": [
+        "usgs"
+      ],
+      "occurrenceRecords": 88,
+      "waterMeasurements": 0,
+      "sentinelScene": {
+        "id": "S2B_10SEF_20261114_0_L2A",
+        "datetime": "2026-11-14T19:04:24.532000Z",
+        "date": "2026-11-14",
+        "cloudPct": 6.5,
+        "epsg": 32610,
+        "coveragePctOfSearchBox": 72.4
+      },
+      "lastAttempt": {
+        "at": "2026-12-08T18:49:40.842Z",
+        "ok": true
+      }
+    },
+    {
+      "key": "baikal",
+      "name": "Lake Baikal, Russia",
+      "url": "/precomputed/baikal.json",
+      "generatedAt": "2026-12-08T18:49:47.875Z",
+      "bboxParam": "107.6000,53.1000,108.4000,53.9000",
+      "confidence": 65,
+      "answered": [
+        "gbif",
+        "usgs",
+        "sentinel2"
+      ],
+      "missing": [
+        "usgs"
+      ],
+      "occurrenceRecords": 1,
+      "waterMeasurements": 0,
+      "sentinelScene": {
+        "id": "S2C_48UXE_20261205_0_L2A",
+        "datetime": "2026-12-05T04:13:15.969000Z",
+        "date": "2026-12-05",
+        "cloudPct": 19.3,
+        "epsg": 32648,
+        "coveragePctOfSearchBox": 73.7
+      },
+      "lastAttempt": {
+        "at": "2026-12-08T18:49:47.875Z",
+        "ok": true
+      }
     }
   ],
   "notes": [
     "Each box file keeps the source timestamps it was built from; nothing is refreshed at request time.",
-    "A missing key in the boxes array means the box was never precomputed, not that the water has no evidence."
+    "A missing key in the boxes array means the box was never precomputed, not that the water has no evidence.",
+    "A box whose last refresh failed keeps its previous file, carries stale: true with the error in lastAttempt, and is served with that warning rather than with a failure written into its data."
   ]
 }
