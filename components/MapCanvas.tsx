@@ -8,6 +8,15 @@ import type { EnvironmentSnapshot, SiteListItem } from "@/lib/types";
 
 export type MapMode = "explore" | "find" | "person" | "add";
 
+/** A dated, keyless Sentinel-2 true-colour crop pinned to a searched box. */
+export interface ImageryOverlay {
+  url: string;
+  /** [west, south, east, north] the image is stretched across. */
+  bounds: [number, number, number, number];
+  date: string;
+  attribution: string;
+}
+
 export interface FocusTarget {
   lat: number;
   lon: number;
@@ -24,6 +33,7 @@ interface Props {
   person: { lat: number; lon: number } | null;
   firstPerson: boolean;
   projection: "globe" | "mercator";
+  imagery: ImageryOverlay | null;
   personEnvironment: EnvironmentSnapshot | null;
   personEnvLoading: boolean;
   personEnvError: string | null;
@@ -342,6 +352,41 @@ export default function MapCanvas(props: Props) {
     if (loadedRef.current) apply();
     else map.once("load", apply);
   }, [props.sites, ready]);
+
+  // --- dated Sentinel-2 true-colour overlay --------------------------------
+  // One image per acquisition rather than an XYZ pyramid: a scene is a single
+  // dated observation, and an image source keeps the date provably attached to
+  // the pixels on screen. It sits under the site markers so they stay clickable.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current) return;
+    const apply = () => {
+      if (map.getLayer("sentinel-truecolour")) map.removeLayer("sentinel-truecolour");
+      if (map.getSource("sentinel-truecolour")) map.removeSource("sentinel-truecolour");
+      if (!props.imagery) return;
+      const [west, south, east, north] = props.imagery.bounds;
+      map.addSource("sentinel-truecolour", {
+        type: "image",
+        url: props.imagery.url,
+        coordinates: [
+          [west, north],
+          [east, north],
+          [east, south],
+          [west, south],
+        ],
+      });
+      map.addLayer(
+        {
+          id: "sentinel-truecolour",
+          type: "raster",
+          source: "sentinel-truecolour",
+          paint: { "raster-opacity": 0.96, "raster-fade-duration": 0 },
+        },
+        map.getLayer("sites-halo") ? "sites-halo" : undefined,
+      );
+    };
+    apply();
+  }, [props.imagery, ready]);
 
   // --- selection -----------------------------------------------------------
   useEffect(() => {
