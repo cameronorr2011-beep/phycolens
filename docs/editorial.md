@@ -45,7 +45,14 @@ An AI did not write the biology prose here, and the format is built so it cannot
    vernacular names, record counts, countries and datasets are rebuilt from
    GBIF; the validator re-checks every name against GBIF `species/match` and
    fails if it no longer resolves to the same key, or if a profile's retrieval
-   date is older than the taxonomy file it was built from.
+   date is older than the resolution time of its own taxon. Each target carries
+   `resolvedAt` for that reason; targets resolved before the field existed fall
+   back to the file-level `generatedAt`.
+9. **A name that does not resolve cleanly is dropped, not guessed.** A genus
+   only gets a profile when GBIF returns one accepted genus key for it, and that
+   key is the one carrying the records. Where a name matches several accepted
+   entries with no occurrences (as `Euglena` and `Synechococcus` do), there is no
+   single taxon to write about, so no profile exists.
 
 ## Who does what
 
@@ -56,6 +63,7 @@ An AI did not write the biology prose here, and the format is built so it cannot
 | Check every rule above | script | `node scripts/validate-species.mjs` |
 | Mark a profile reviewed | a person, by hand | set `status`, `reviewed`, `reviewer`, `reviewedAt` |
 | Read a profile | anyone | `GET /api/species/<gbif-key>`, index at `GET /api/species` |
+| Add a taxon | a person, by hand | resolve it against GBIF, append it to `data/target-taxa.json` with `resolvedAt`, then write its `biology` block |
 
 ## What is in a profile
 
@@ -73,6 +81,44 @@ An AI did not write the biology prose here, and the format is built so it cannot
   by a rebuild rather than reset.
 - `notes` — the honest record of what was not found, and of any caveat that
   travels with a claim.
+
+## Coverage
+
+45 profiles as of 2026-12-08, chosen for ecological weight first and industrial
+use second:
+
+- **Bloom-forming cyanobacteria** — *Microcystis*, *Dolichospermum* (the genus
+  most *Anabaena* records now sit under), *Aphanizomenon*, *Planktothrix*,
+  *Raphidiopsis* (which absorbs *Cylindrospermopsis*), *Oscillatoria*,
+  *Nodularia*, *Synechocystis*, *Prochlorococcus*.
+- **Toxin-producing and fish-killing flagellates** — *Alexandrium*, *Karenia*,
+  *Pseudo-nitzschia*, *Dinophysis*, *Phaeocystis*, *Prymnesium*, *Heterosigma*,
+  *Gymnodinium*, *Tripos* (the genus *Ceratium* was split into).
+- **Biotech and aquaculture strains** — *Chlorella*, *Chlamydomonas*,
+  *Chlorococcum*, *Selenastrum*, *Ankistrodesmus*, *Nannochloris*,
+  *Nannochloropsis*, *Phaeodactylum*, *Thalassiosira*, *Chaetoceros*,
+  *Skeletonema*, *Pavlova*, *Dictyosphaerium*, *Cryptomonas*, *Rhodomonas*,
+  *Picochlorum*, *Arthrospira*, *Spirulina*, *Dunaliella*, *Haematococcus*,
+  *Porphyridium*, *Tetraselmis*, *Tisochrysis*, *Isochrysis*, *Botryococcus*,
+  *Scenedesmus*, *Galdieria*.
+
+Names considered and dropped on 2026-12-08, because GBIF returns a dozen
+accepted genus entries with no georeferenced records under each and no basis to
+choose between them: *Euglena* and *Synechococcus*.
+
+*Chattonella* was dropped for a different reason and it is worth recording: one
+ACCEPTED genus key (3194434) does carry 4,646 georeferenced records, and the
+genus is a well-documented fish-killer, but GBIF `species/match` cannot resolve
+the name — it stops at kingdom Chromista. A profile whose name cannot round-trip
+through the matcher is exactly what the validator refuses, so the genus stays out
+until GBIF resolves it, however good the literature is. Dropping a name is the
+rule at work, not an omission — one taxon per profile, or none.
+
+Sourcing is uneven by nature. Harmful-algal-bloom genera have decades of
+open-access literature and carry four or five sourced fields; minor green algae
+have little beyond habitat descriptions, so *Chlorococcum*, *Galdieria* and
+*Prochlorococcus* carry one claim each and say so. The nulls are the honest part
+of this file set, and `notes` says which field and why.
 
 ## What this deliberately does not do
 
