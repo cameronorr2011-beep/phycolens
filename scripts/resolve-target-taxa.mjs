@@ -40,6 +40,24 @@ const trimmedAttempt = (a) => ({
   phylum: a.phylum,
 });
 
+/**
+ * Cross-kingdom homonyms, deduped: the same rejected name is reached by more than
+ * one fallback hint (Spirulina's foraminiferan synonym is found with and without
+ * a Chromista hint), and listing it twice looks like a resolution bug.
+ */
+function crossKingdomAlternatives(alternatives, kingdom) {
+  const seen = new Set();
+  const out = [];
+  for (const alternative of alternatives) {
+    if (alternative.kingdom === kingdom) continue;
+    const id = String(alternative.key ?? alternative.name);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out.push(alternative);
+  }
+  return out;
+}
+
 async function main() {
   const raw = JSON.parse(await readFile(FILE, "utf8"));
   const previous = raw.taxa ?? [];
@@ -115,7 +133,7 @@ async function main() {
         // Only homonyms from another kingdom are kept: they are the ones that
         // could have been the wrong organism (Spirulina is also a foraminiferan
         // synonym under Chromista). Same-kingdom duplicates just add noise.
-        alternatives: resolution.alternatives.filter((a) => a.kingdom !== resolution.kingdom),
+        alternatives: crossKingdomAlternatives(resolution.alternatives, resolution.kingdom),
       });
     }
 
