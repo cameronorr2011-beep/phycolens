@@ -153,7 +153,18 @@ function sceneGeometry(bbox: BBox, scene: SentinelScene, zone: number, hemispher
       const lat = bbox.south + ((bbox.north - bbox.south) * j) / 4;
       const lon = bbox.west + ((bbox.east - bbox.west) * i) / 4;
       const utm = latLonToUtm(lat, lon, zone);
-      const northing = hemisphere === "N" ? utm.northing : utm.northing >= 10_000_000 ? utm.northing : utm.northing + 10_000_000;
+      // latLonToUtm reports the hemisphere of the *point*; a scene has one
+      // hemisphere for its whole tile. Near the equator those differ — a Lake
+      // Victoria box (lat −0.85…−0.05) can sit in a northern-zone scene — so the
+      // northing is converted explicitly instead of assumed. Getting this wrong
+      // puts the window 10 000 km from the raster and every read fails with
+      // "window does not intersect".
+      const northing =
+        utm.hemisphere === hemisphere
+          ? utm.northing
+          : hemisphere === "N"
+            ? utm.northing - 10_000_000
+            : utm.northing + 10_000_000;
       if (utm.easting < minX) minX = utm.easting;
       if (utm.easting > maxX) maxX = utm.easting;
       if (northing < minY) minY = northing;
