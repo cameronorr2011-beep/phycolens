@@ -1,0 +1,105 @@
+/**
+ * Nominatim client, serialised per isolate.
+ *
+ * OSM's usage policy asks for at most one request per second and an identifying
+ * User-Agent. Search fires on submit, never on keystroke. A reverse lookup uses
+ * layer=natural: without it, a point in Lake Tahoe resolves to Placer County.
+ */
+const USER_AGENT =
+  "PhycoLens/1.0 (water-body map; https://github.com/cameronorr2011-beep/phycolens)";
+
+let queue: Promise<unknown> = Promise.resolve();
+let lastCall = 0;
+
+const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+
+async function nominatim<T>(pathname: string, params: Record<string, string>): Promise<T> {
+  const task = async () => {
+    const wait = Math.max(0, 1100 - (Date.now() - lastCall));
+    if (wait > 0) await sleep(wait);
+    lastCall = Date.now();
+
+    const url = new URL(pathname, "https://nominatim.openstreetmap.org");
+    for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+
+    const response = await fetch(url, {
+      headers: { "user-agent": USER_AGENT, accept: "application/json", "accept-language": "en" },
+      signal: AbortSignal.timeout(12_000),
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error(`Nominatim answered HTTP ${response.status}`);
+    return (await response.json()) as T;
+  };
+
+  const run = queue.then(task, task);
+  queue = run.catch(() => undefined);
+  return run as Promise<T>;
+}
+
+export interface GeocodeResult {
+  id: number;
+  name: string;
+  displayName: string;
+  lat: number;
+  lon: number;
+  category: string;
+  type: string;
+  bbox: [number, number, number, number] | null;
+}
+
+interface RawGeocode {
+  place_id: number;
+  display_name: string;
+  name?: string;
+  lat: string;
+  lon: string;
+  category: string;
+  type: string;
+  boundingbox?: [string, string, string, string];
+}
+
+export async function geocode(query: string): Promise<GeocodeResult[]> {
+  const results = await nominatim<RawGeocode[]>("/search", {
+    q: query,
+    format: "jsonv2",
+    limit: "6",
+    addressdetails: "1",
+    "accept-language": "en",
+  });
+  return (Array.isArray(results) ? results : []).map((result) => ({
+    id: result.place_id,
+    name: result.name || result.display_name.split(",")[0],
+    displayName: result.display_name,
+    lat: Number(result.lat),
+    lon: Number(result.lon),
+    category: result.category,
+    type: result.type,
+    bbox: result.boundingbox?.map(Number) as [number, number, number, number] | undefined ?? null,
+  }));
+}
+
+export interface RawWaterReverse {
+  osm_type?: string;
+  osm_id?: number;
+  category?: string;
+  type?: string;
+  name?: string;
+  display_name?: string;
+  namedetails?: Record<string, string>;
+  extratags?: Record<string, string>;
+  geojson?: { type?: string; coordinates?: unknown };
+}
+
+export async function reverseWater(lat: number, lon: number): Promise<RawWaterReverse> {
+  return nominatim<RawWaterReverse>("/reverse", {
+    format: "jsonv2",
+    lat: String(lat),
+    lon: String(lon),
+    layer: "natural",
+    zoom: "14",
+    polygon_geojson: "1",
+    extratags: "1",
+    addressdetails: "0",
+    "accept-language": "en",
+  });
+}

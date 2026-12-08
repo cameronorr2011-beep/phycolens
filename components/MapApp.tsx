@@ -9,6 +9,16 @@ import SitePanel from "./SitePanel";
 import SiteDialog from "./SiteDialog";
 import HistoryDialog from "./HistoryDialog";
 import AssessmentView from "./AssessmentView";
+import SearchBox, { type SearchResult } from "./SearchBox";
+import LiveCamerasPanel from "./LiveCamerasPanel";
+import CameraViewer from "./CameraViewer";
+import WaterPanel, { type WaterUiState } from "./WaterPanel";
+import BloomPanel, { type BloomUiState } from "./BloomPanel";
+import EvidencePanel from "./EvidencePanel";
+import { CAMERA_BY_ID, LIVE_CAMERAS, type CameraLiveness, type LiveCamera } from "@/lib/live-cameras";
+import { waterBodyFromNominatim } from "@/lib/water";
+import { EVIDENCE } from "@/lib/evidence";
+import { BLOOM_BBOX } from "@/lib/bloom";
 import { Badge } from "./ui";
 
 const MapCanvas = dynamic(() => import("./MapCanvas"), {
@@ -46,7 +56,28 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
 
   const [mode, setMode] = useState<MapMode>("explore");
   const [focus, setFocus] = useState<FocusTarget | null>(null);
-  const [panel, setPanel] = useState<"site" | "finder" | null>(null);
+  const [panel, setPanel] = useState<"site" | "finder" | "cameras" | "water" | "bloom" | "evidence" | null>(null);
+
+  // Curated live cameras. States start as 'checking' and are replaced chunk by
+  // chunk; every chunk has a terminal state, so no spinner can run forever.
+  const [liveness, setLiveness] = useState<Record<string, CameraLiveness>>({});
+  const [liveChecking, setLiveChecking] = useState(false);
+  const [liveError, setLiveError] = useState<string | null>(null);
+  const [liveOnly, setLiveOnly] = useState(false);
+  const [camerasVisible, setCamerasVisible] = useState(true);
+  const [viewerId, setViewerId] = useState<string | null>(null);
+  const [cameraRefreshing, setCameraRefreshing] = useState(false);
+  const cameraRefresh = useRef(false);
+
+  const [water, setWater] = useState<WaterUiState>({ state: "idle" });
+  const [bloom, setBloom] = useState<BloomUiState>({ state: "idle" });
+  const [bloomVisible, setBloomVisible] = useState(true);
+  const [bloomOverlayError, setBloomOverlayError] = useState<string | null>(null);
+  const [evidenceVisible, setEvidenceVisible] = useState(false);
+  const [selectedCluster, setSelectedCluster] = useState<number | null>(null);
+  const [colorByGenus, setColorByGenus] = useState(false);
+  const [evidenceGenus, setEvidenceGenus] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [site, setSite] = useState<Site | null>(null);
@@ -92,6 +123,234 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
     initialised.current = true;
     void reloadSites();
   }, [reloadSites]);
+
+  const runLiveness = useCallback(async () => {
+    setLiveChecking(true);
+    setLiveError(null);
+    const pending: Record<string, CameraLiveness> = {};
+    for (const camera of LIVE_CAMERAS) {
+      pending[camera.id] = {
+        id: camera.id,
+        checked: false,
+        state: "checking",
+        checkedAt: new Date().toISOString(),
+        reason: "Waiting for the liveness check…",
+      };
+    }
+    setLiveness(pending);
+
+    let offset: number | null = 0;
+    let failedBatches = 0;
+    let firstFailure: string | null = null;
+    try {
+      while (offset != null) {
+        const chunk = LIVE_CAMERAS.slice(offset, offset + 2);
+        let data: { cameras?: CameraLiveness[]; checked?: number; nextOffset?: number | null; error?: string } | null = null;
+        let failure: string | null = null;
+        for (let attempt = 0; attempt < 2; attempt += 1) {
+          try {
+            const response: Response = await fetch(`/api/cameras/live?offset=${offset}&limit=2`, {
+              cache: "no-store",
+              signal: AbortSignal.timeout(60_000),
+            });
+            const body: { cameras?: CameraLiveness[]; checked?: number; nextOffset?: number | null; error?: string } =
+              await response.json();
+            if (!response.ok) throw new Error(body.error || `Live check returned HTTP ${response.status}`);
+            data = body;
+            break;
+          } catch (error) {
+            failure = (error as Error).message;
+            if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 800));
+          }
+        }
+  
+        const checkedAt = new Date().toISOString();
+        const updates: Record<string, CameraLiveness> = {};
+        if (data) {
+          const entries = Array.isArray(data.cameras) ? data.cameras : [];
+          for (const entry of entries) updates[entry.id] = entry;
+          for (const camera of chunk) {
+            if (!updates[camera.id]) {
+              // A malformed/empty chunk must still reach a terminal state.
+              updates[camera.id] = {
+                id: camera.id,
+                checked: false,
+                state: "unchecked",
+                checkedAt,
+                reason: "The liveness route returned no result for this feed.",
+                httpStatus: null,
+              };
+            }
+          }
+          offset = data.nextOffset ?? (offset + chunk.length < LIVE_CAMERAS.length ? offset + chunk.length : null);
+        } else {
+          failedBatches += 1;
+          firstFailure = firstFailure ?? failure;
+          for (const camera of chunk) {
+            updates[camera.id] = {
+              id: camera.id,
+              checked: false,
+              state: "unchecked",
+              checkedAt,
+              reason: `The liveness request failed: ${failure ?? "no response"}.`,
+              httpStatus: null,
+            };
+          }
+          offset = offset + chunk.length < LIVE_CAMERAS.length ? offset + chunk.length : null;
+        }
+        setLiveness((previous) => ({ ...previous, ...updates }));
+      }
+  
+      if (failedBatches > 0) {
+        setLiveError(
+          `${failedBatches} liveness batch${failedBatches === 1 ? "" : "es"} failed: ${firstFailure ?? "no response"}. ` +
+            "Only feeds that returned a checked state are counted; the rest are NOT CHECKED, not LIVE.",
+        );
+      }
+    } catch (error) {
+      setLiveError(`The liveness sweep stopped early: ${(error as Error).message}.`);
+    } finally {
+      setLiveness((previous) => {
+        const next = { ...previous };
+        for (const [id, entry] of Object.entries(next)) {
+          if (entry.state === "checking") {
+            next[id] = {
+              ...entry,
+              checked: false,
+              state: "unchecked",
+              reason: "The sweep ended before this feed returned a result. Re-check to try again.",
+            };
+          }
+        }
+        return next;
+      });
+      setLiveChecking(false);
+    }
+  }, []);
+
+  const liveStarted = useRef(false);
+  useEffect(() => {
+    // One batch per page load. A manual re-check is available in the camera panel.
+    if (liveStarted.current) return;
+    liveStarted.current = true;
+    void runLiveness();
+  }, [runLiveness]);
+
+  const refreshCamera = useCallback(async (id: string) => {
+    if (cameraRefresh.current) return;
+    cameraRefresh.current = true;
+    setCameraRefreshing(true);
+    try {
+      const response = await fetch(`/api/camera/status?id=${encodeURIComponent(id)}`, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(45_000),
+      });
+      const body = await response.json();
+      if (!response.ok) throw new Error(body.error || `Status check returned HTTP ${response.status}`);
+      setLiveness((previous) => ({ ...previous, [id]: body }));
+    } catch (error) {
+      setToast(`Camera status could not be refreshed: ${(error as Error).message}`);
+    } finally {
+      cameraRefresh.current = false;
+      setCameraRefreshing(false);
+    }
+  }, []);
+
+  const waterRun = useRef(0);
+  const openWater = useCallback(async (lat: number, lon: number) => {
+    const run = ++waterRun.current;
+    setPanel("water");
+    setWater({ state: "loading", lat, lon });
+    try {
+      const response = await fetch(`/api/water/at?lat=${lat}&lon=${lon}`, { cache: "no-store" });
+      const data = await response.json();
+      if (run !== waterRun.current) return;
+      if (!response.ok) throw new Error(data.error || `Water lookup returned HTTP ${response.status}`);
+      if (!data.geojson) {
+        setWater({
+          state: "none",
+          lat,
+          lon,
+          message: data.reason ?? "Nominatim returned no water polygon for this point.",
+        });
+        return;
+      }
+      const body = waterBodyFromNominatim(data);
+      if (!body) {
+        setWater({ state: "none", lat, lon, message: "The returned polygon could not be read as a water body." });
+        return;
+      }
+      setWater({ state: "ready", lat, lon, body });
+    } catch (error) {
+      if (run === waterRun.current) setWater({ state: "error", lat, lon, message: (error as Error).message });
+    }
+  }, []);
+
+  const bloomRun = useRef(0);
+  const startBloom = useCallback(async () => {
+    const run = ++bloomRun.current;
+    setFirstPerson(false);
+    setMode("explore");
+    setBloomOverlayError(null);
+    setFocus({
+      lat: (BLOOM_BBOX[1] + BLOOM_BBOX[3]) / 2,
+      lon: (BLOOM_BBOX[0] + BLOOM_BBOX[2]) / 2,
+      zoom: 9.4,
+      pitch: 24,
+      bbox: BLOOM_BBOX,
+    });
+    setPanel("bloom");
+    setBloom({ state: "loading", stage: "scene", detail: "Searching Element84 Earth Search for a clear scene…" });
+    try {
+      const { loadBloom } = await import("@/lib/sentinel2");
+      const result = await loadBloom((stage, detail) => {
+        if (run === bloomRun.current) {
+          setBloom({ state: "loading", stage, detail: detail ?? "Reading the scene…" });
+        }
+      });
+      if (run !== bloomRun.current) return;
+      setBloom({ state: "ready", result });
+      setBloomVisible(true);
+    } catch (error) {
+      if (run === bloomRun.current) setBloom({ state: "error", message: (error as Error).message });
+    }
+  }, []);
+
+  const pickSearch = useCallback((result: SearchResult) => {
+    setSearchOpen(false);
+    setFirstPerson(false);
+    setMode("explore");
+    setPanel(null);
+    setFocus({
+      lat: result.lat,
+      lon: result.lon,
+      zoom: 6,
+      pitch: 0,
+      bbox: result.bbox ? [result.bbox[2], result.bbox[0], result.bbox[3], result.bbox[1]] : undefined,
+    });
+    setToast(`Flying to ${result.name}.`);
+  }, []);
+
+  const openEvidence = useCallback(() => {
+    setFirstPerson(false);
+    setMode("explore");
+    setPanel("evidence");
+    setEvidenceVisible(true);
+    setColorByGenus(true);
+    setSelectedCluster(null);
+  }, []);
+
+  const selectCluster = useCallback((index: number) => {
+    const cluster = EVIDENCE[index];
+    if (!cluster) return;
+    setFirstPerson(false);
+    setMode("explore");
+    setPanel("evidence");
+    setEvidenceVisible(true);
+    setSelectedCluster(index);
+    setColorByGenus(true);
+    setFocus({ lat: cluster.lat, lon: cluster.lon, zoom: 5.2, pitch: 20 });
+  }, []);
 
   useEffect(() => {
     if (!toast) return;
@@ -274,6 +533,23 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
 
   const topSites = useMemo(() => [...sites].sort((a, b) => b.confidence.overall - a.confidence.overall).slice(0, 7), [sites]);
 
+  const liveNow = useMemo(
+    () => Object.values(liveness).filter((entry) => entry.state === "live").length,
+    [liveness],
+  );
+  const checkedCount = useMemo(
+    () => LIVE_CAMERAS.filter((camera) => liveness[camera.id]?.checked).length,
+    [liveness],
+  );
+  const viewerCamera = viewerId ? CAMERA_BY_ID[viewerId] ?? null : null;
+  const bloomOverlay = useMemo(
+    () =>
+      bloom.state === "ready"
+        ? { dataUrl: bloom.result.imageDataUrl, bbox: bloom.result.bbox, visible: bloomVisible }
+        : null,
+    [bloom, bloomVisible],
+  );
+
   const onCreated = async (created: Site) => {
     setDialog(null);
     await reloadSites();
@@ -309,6 +585,23 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         onDropPerson={dropPerson}
         onExitFirstPerson={exitFirstPerson}
         onCamera={(c) => setCamera(c)}
+        cameras={LIVE_CAMERAS}
+        liveness={liveness}
+        camerasVisible={camerasVisible}
+        liveOnly={liveOnly}
+        selectedCameraId={viewerId}
+        evidenceVisible={evidenceVisible}
+        evidenceGenus={evidenceGenus}
+        selectedClusterIndex={selectedCluster}
+        colorByGenus={colorByGenus && evidenceVisible}
+        bloom={bloomOverlay}
+        onBloomError={setBloomOverlayError}
+        onSelectCamera={(id) => {
+          setViewerId(id);
+          setPanel(null);
+        }}
+        onSelectCluster={selectCluster}
+        onPickWater={(lat, lon) => void openWater(lat, lon)}
       />
 
       {/* header */}
@@ -344,6 +637,15 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
           <button
             type="button"
+            className={`${toolBtn(searchOpen)} lg:hidden`}
+            onClick={() => setSearchOpen((value) => !value)}
+            aria-label="Search places"
+            aria-expanded={searchOpen}
+          >
+            ⌕
+          </button>
+          <button
+            type="button"
             className={toolBtn(mode === "find")}
             onClick={() => {
               setMode("find");
@@ -353,7 +655,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
             }}
           >
             <span className="h-1.5 w-1.5 rounded-full bg-aqua" />
-            Finder
+            <span className="hidden sm:inline">Finder</span>
           </button>
           <button type="button" className={toolBtn(mode === "person" || firstPerson)} onClick={startPerson}>
             <span className="h-1.5 w-1.5 rounded-full bg-sky" />
@@ -416,6 +718,18 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         </div>
       </header>
 
+      {searchOpen ? (
+        <div className="glass absolute inset-x-2 top-[52px] z-50 rounded-xl p-2 lg:hidden">
+          <div className="mb-1 flex items-center justify-between">
+            <span className="text-[9px] uppercase tracking-[0.16em] text-mist/60">Find a place</span>
+            <button type="button" onClick={() => setSearchOpen(false)} aria-label="Close search" className="px-1 text-mist/70 hover:text-foam">
+              ✕
+            </button>
+          </div>
+          <SearchBox onPick={pickSearch} autoFocus />
+        </div>
+      ) : null}
+
       {/* mobile filters */}
       <div
         className={`absolute inset-x-0 top-[52px] z-20 flex gap-1.5 overflow-x-auto px-2 pb-1 lg:hidden ${firstPerson ? "hidden" : ""}`}
@@ -433,12 +747,50 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
             {k.label}
           </button>
         ))}
+        <button
+          type="button"
+          onClick={() => setLiveOnly((value) => !value)}
+          aria-pressed={liveOnly}
+          className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] backdrop-blur ${
+            liveOnly ? "border-aqua/60 bg-aqua/15 text-aqua" : "border-line/60 bg-panel/60 text-mist/70"
+          }`}
+        >
+          ● LIVE only · {liveNow}/{LIVE_CAMERAS.length}
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setPanel("cameras");
+            setEvidenceVisible(false);
+          }}
+          className="shrink-0 rounded-full border border-line/60 bg-panel/60 px-2.5 py-1 text-[10px] text-mist/80 backdrop-blur"
+        >
+          Cameras
+        </button>
+        <button
+          type="button"
+          onClick={() => void startBloom()}
+          className="shrink-0 rounded-full border border-line/60 bg-panel/60 px-2.5 py-1 text-[10px] text-mist/80 backdrop-blur"
+        >
+          Bloom
+        </button>
+        <button
+          type="button"
+          onClick={openEvidence}
+          className="shrink-0 rounded-full border border-line/60 bg-panel/60 px-2.5 py-1 text-[10px] text-mist/80 backdrop-blur"
+        >
+          Evidence
+        </button>
       </div>
 
       {/* desktop sidebar */}
       <aside
-        className={`absolute left-3 top-[74px] z-20 w-[248px] flex-col gap-2 ${firstPerson ? "hidden" : "hidden lg:flex"}`}
+        className={`absolute left-3 top-[74px] z-20 max-h-[calc(100dvh-88px)] w-[248px] flex-col gap-2 overflow-y-auto pb-3 ${firstPerson ? "hidden" : "hidden lg:flex"}`}
       >
+        <div className="glass rounded-xl p-2">
+          <SearchBox onPick={pickSearch} />
+        </div>
+
         <div className="glass rounded-xl p-3">
           <div className="mb-2 text-[10px] uppercase tracking-[0.16em] text-mist/60">Layers</div>
           <div className="space-y-1">
@@ -478,6 +830,79 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
                 </option>
               ))}
             </select>
+          </div>
+
+          <div className="mt-3 border-t border-line/60 pt-2">
+            <div className="mb-1 flex items-center justify-between gap-2">
+              <span className="text-[10px] uppercase tracking-[0.16em] text-mist/60">Live cameras</span>
+              <span className="tabular text-[10px] text-aqua">
+                {liveNow}/{LIVE_CAMERAS.length}
+              </span>
+            </div>
+            <div className="space-y-1">
+              <button
+                type="button"
+                onClick={() => setCamerasVisible((value) => !value)}
+                className={`flex w-full items-center justify-between rounded-md px-2 py-1 text-[10px] ${camerasVisible ? "bg-line/30 text-foam" : "text-mist/45"}`}
+              >
+                <span>Camera pins</span>
+                <span className="text-[9px] text-mist/50">{camerasVisible ? "shown" : "hidden"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setLiveOnly((value) => !value)}
+                aria-pressed={liveOnly}
+                className={`flex w-full items-center justify-between rounded-md px-2 py-1 text-[10px] ${liveOnly ? "bg-aqua/15 text-aqua" : "text-mist/70"}`}
+              >
+                <span>Live only</span>
+                <span className="text-[9px] text-mist/50">{liveOnly ? "on" : "off"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setPanel("cameras");
+                  setEvidenceVisible(false);
+                }}
+                className="w-full rounded-md px-2 py-1 text-left text-[10px] text-mist/70 hover:bg-line/30 hover:text-foam"
+              >
+                Open camera list →
+              </button>
+            </div>
+            <p className="mt-1 text-[9px] leading-snug text-mist/40">
+              {liveChecking
+                ? `Checking ${checkedCount}/${LIVE_CAMERAS.length} feeds…`
+                : liveError
+                  ? "Some feeds could not be checked — open the panel for details."
+                  : `${liveNow} live now · ${checkedCount} checked`}
+            </p>
+          </div>
+
+          <div className="mt-2 space-y-1 border-t border-line/60 pt-2">
+            <button
+              type="button"
+              onClick={() => void startBloom()}
+              className="flex w-full items-center justify-between rounded-md bg-amber/10 px-2 py-1 text-[10px] text-amber hover:bg-amber/15"
+            >
+              <span>Algae blooms</span>
+              <span className="text-[9px] opacity-70">{bloom.state === "ready" ? "loaded" : "one scene"} →</span>
+            </button>
+            <button
+              type="button"
+              onClick={openEvidence}
+              className="flex w-full items-center justify-between rounded-md bg-sky/10 px-2 py-1 text-[10px] text-sky hover:bg-sky/15"
+            >
+              <span>Occurrence evidence</span>
+              <span className="text-[9px] opacity-70">real records →</span>
+            </button>
+            {bloom.state === "ready" ? (
+              <button
+                type="button"
+                onClick={() => setBloomVisible((value) => !value)}
+                className="w-full rounded-md px-2 py-1 text-left text-[10px] text-mist/60 hover:bg-line/30 hover:text-foam"
+              >
+                {bloomVisible ? "Hide bloom overlay" : "Show bloom overlay"}
+              </button>
+            ) : null}
           </div>
         </div>
 
@@ -537,6 +962,77 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
               {loadError ?? "Loading site…"}
             </div>
           )}
+        </div>
+      ) : null}
+
+      {panel === "cameras" ? (
+        <div className={PANEL}>
+          <LiveCamerasPanel
+            cameras={LIVE_CAMERAS}
+            liveness={liveness}
+            liveOnly={liveOnly}
+            onToggleLiveOnly={() => setLiveOnly((value) => !value)}
+            onRefresh={() => void runLiveness()}
+            checking={liveChecking}
+            checked={checkedCount}
+            total={LIVE_CAMERAS.length}
+            error={liveError}
+            onSelect={(camera) => {
+              setViewerId(camera.id);
+              setPanel(null);
+            }}
+            onClose={() => setPanel(null)}
+          />
+        </div>
+      ) : null}
+
+      {panel === "water" ? (
+        <div className={PANEL}>
+          <WaterPanel
+            state={water}
+            onClose={() => setPanel(null)}
+            onAssess={(lat, lon) => void runPointAssessment(lat, lon, null)}
+            onFly={(lat, lon) => setFocus({ lat, lon, zoom: 9, pitch: 20 })}
+          />
+        </div>
+      ) : null}
+
+      {panel === "bloom" ? (
+        <div className={PANEL}>
+          <BloomPanel
+            state={bloom}
+            visible={bloomVisible}
+            overlayError={bloomOverlayError}
+            onClose={() => setPanel(null)}
+            onRetry={() => void startBloom()}
+            onCancel={() => {
+              bloomRun.current += 1;
+              setBloom({ state: "idle" });
+              setPanel(null);
+            }}
+            onToggleVisible={() => setBloomVisible((value) => !value)}
+          />
+        </div>
+      ) : null}
+
+      {panel === "evidence" ? (
+        <div className={PANEL}>
+          <EvidencePanel
+            selectedIndex={selectedCluster}
+            onSelect={selectCluster}
+            onClose={() => {
+              setPanel(null);
+              setEvidenceVisible(false);
+              setSelectedCluster(null);
+            }}
+            colorByGenus={colorByGenus}
+            onToggleColors={() => setColorByGenus((value) => !value)}
+            genusFilter={evidenceGenus}
+            onGenusFilter={(value) => {
+              setEvidenceGenus(value);
+              setSelectedCluster(null);
+            }}
+          />
         </div>
       ) : null}
 
@@ -633,6 +1129,17 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         <div className="fixed inset-x-3 top-24 z-40 rounded-lg border border-rose/40 bg-panel/95 p-3 text-[11px] text-rose">
           {loadError} — the map is empty until the database and seed data load.
         </div>
+      ) : null}
+
+      {viewerCamera ? (
+        <CameraViewer
+          camera={viewerCamera}
+          status={liveness[viewerCamera.id] ?? null}
+          onSelect={(camera) => setViewerId(camera.id)}
+          onRefreshStatus={() => void refreshCamera(viewerCamera.id)}
+          refreshing={cameraRefreshing}
+          onClose={() => setViewerId(null)}
+        />
       ) : null}
 
       {dialog?.type === "new" ? (

@@ -1,0 +1,475 @@
+{
+  "v": 1,
+  "built": "2026-12-07T22:35:23.014Z",
+  "note": "Curated feeds that returned real bytes to the build probe. Liveness is re-checked at request time; this file is not a promise that a feed is up now.",
+  "sources": [
+    {
+      "id": "tfl",
+      "label": "Transport for London JamCams",
+      "licence": "TfL Open Data · JamCams, reuse with attribution",
+      "url": "https://tfl.gov.uk/traffic/status/",
+      "note": "Refresh JPEG, usually about once a minute. Still images, not video."
+    },
+    {
+      "id": "caltrans",
+      "label": "Caltrans CCTV",
+      "licence": "Caltrans public CCTV imagery · California Department of Transportation",
+      "url": "https://cwwp2.dot.ca.gov/",
+      "note": "HLS live video plus a one-minute refresh still. Highway cameras, not water cameras."
+    }
+  ],
+  "cameras": [
+    {
+      "id": "tfl:00001.09741",
+      "name": "A1/Holders Hill",
+      "provider": "Transport for London JamCams",
+      "providerId": "tfl",
+      "licence": "TfL Open Data · JamCams, reuse with attribution",
+      "lat": 51.5948,
+      "lon": -0.21662,
+      "imageUrl": "https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.09741.jpg",
+      "hlsUrl": null,
+      "kind": "refresh",
+      "refreshSeconds": 60,
+      "probe": {
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 13385,
+        "lastModified": "Mon, 07 Dec 2026 22:31:53 GMT",
+        "ms": 362
+      }
+    },
+    {
+      "id": "tfl:00001.04535",
+      "name": "A23 Brixton Rd/Ingleton St",
+      "provider": "Transport for London JamCams",
+      "providerId": "tfl",
+      "licence": "TfL Open Data · JamCams, reuse with attribution",
+      "lat": 51.4714,
+      "lon": -0.11265,
+      "imageUrl": "https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.04535.jpg",
+      "hlsUrl": null,
+      "kind": "refresh",
+      "refreshSeconds": 60,
+      "probe": {
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 15509,
+        "lastModified": "Mon, 07 Dec 2026 22:31:13 GMT",
+        "ms": 311
+      }
+    },
+    {
+      "id": "tfl:00001.03765",
+      "name": "Stanstead Rd/Blythe Hill Lane",
+      "provider": "Transport for London JamCams",
+      "providerId": "tfl",
+      "licence": "TfL Open Data · JamCams, reuse with attribution",
+      "lat": 51.4422,
+      "lon": -0.03345,
+      "imageUrl": "https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.03765.jpg",
+      "hlsUrl": null,
+      "kind": "refresh",
+      "refreshSeconds": 60,
+      "probe": {
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 17242,
+        "lastModified": "Mon, 07 Dec 2026 22:30:57 GMT",
+        "ms": 113
+      }
+    },
+    {
+      "id": "tfl:00001.04328",
+      "name": "Vauxhall Brd Rd/Drummond Gt",
+      "provider": "Transport for London JamCams",
+      "providerId": "tfl",
+      "licence": "TfL Open Data · JamCams, reuse with attribution",
+      "lat": 51.4897,
+      "lon": -0.13145,
+      "imageUrl": "https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.04328.jpg",
+      "hlsUrl": null,
+      "kind": "refresh",
+      "refreshSeconds": 60,
+      "probe": {
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 12651,
+        "lastModified": "Mon, 07 Dec 2026 22:30:46 GMT",
+        "ms": 117
+      }
+    },
+    {
+      "id": "tfl:00001.03819",
+      "name": "A21 London Rd/Tweedy Rd",
+      "provider": "Transport for London JamCams",
+      "providerId": "tfl",
+      "licence": "TfL Open Data · JamCams, reuse with attribution",
+      "lat": 51.4089,
+      "lon": 0.01086,
+      "imageUrl": "https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.03819.jpg",
+      "hlsUrl": null,
+      "kind": "refresh",
+      "refreshSeconds": 60,
+      "probe": {
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 13508,
+        "lastModified": "Mon, 07 Dec 2026 22:30:49 GMT",
+        "ms": 116
+      }
+    },
+    {
+      "id": "tfl:00001.08980",
+      "name": "Hendon Way/Queens Road",
+      "provider": "Transport for London JamCams",
+      "providerId": "tfl",
+      "licence": "TfL Open Data · JamCams, reuse with attribution",
+      "lat": 51.5826,
+      "lon": -0.22677,
+      "imageUrl": "https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.08980.jpg",
+      "hlsUrl": null,
+      "kind": "refresh",
+      "refreshSeconds": 60,
+      "probe": {
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 13267,
+        "lastModified": "Mon, 07 Dec 2026 22:31:22 GMT",
+        "ms": 109
+      }
+    },
+    {
+      "id": "tfl:00001.01404",
+      "name": "A10 North of Shenfield St",
+      "provider": "Transport for London JamCams",
+      "providerId": "tfl",
+      "licence": "TfL Open Data · JamCams, reuse with attribution",
+      "lat": 51.5312,
+      "lon": -0.07699,
+      "imageUrl": "https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.01404.jpg",
+      "hlsUrl": null,
+      "kind": "refresh",
+      "refreshSeconds": 60,
+      "probe": {
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 14998,
+        "lastModified": "Mon, 07 Dec 2026 22:30:49 GMT",
+        "ms": 109
+      }
+    },
+    {
+      "id": "tfl:00001.06850",
+      "name": "Airport Way/Stanwellmore Rd",
+      "provider": "Transport for London JamCams",
+      "providerId": "tfl",
+      "licence": "TfL Open Data · JamCams, reuse with attribution",
+      "lat": 51.463,
+      "lon": -0.49324,
+      "imageUrl": "https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.06850.jpg",
+      "hlsUrl": null,
+      "kind": "refresh",
+      "refreshSeconds": 60,
+      "probe": {
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 14428,
+        "lastModified": "Mon, 07 Dec 2026 22:31:28 GMT",
+        "ms": 118
+      }
+    },
+    {
+      "id": "tfl:00001.04636",
+      "name": "Battersea Rise/Bolingbrooke Gr",
+      "provider": "Transport for London JamCams",
+      "providerId": "tfl",
+      "licence": "TfL Open Data · JamCams, reuse with attribution",
+      "lat": 51.4598,
+      "lon": -0.17159,
+      "imageUrl": "https://s3-eu-west-1.amazonaws.com/jamcams.tfl.gov.uk/00001.04636.jpg",
+      "hlsUrl": null,
+      "kind": "refresh",
+      "refreshSeconds": 60,
+      "probe": {
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 21419,
+        "lastModified": "Mon, 07 Dec 2026 22:31:10 GMT",
+        "ms": 112
+      }
+    },
+    {
+      "id": "caltrans:sr1oceanviewsouth",
+      "name": "SR-1: Ocean View (South)",
+      "provider": "Caltrans CCTV",
+      "providerId": "caltrans",
+      "licence": "Caltrans public CCTV imagery · California Department of Transportation",
+      "lat": 39.423726,
+      "lon": -123.80771,
+      "imageUrl": "https://cwwp2.dot.ca.gov/data/d1/cctv/image/sr1oceanviewsouth/sr1oceanviewsouth.jpg",
+      "hlsUrl": null,
+      "kind": "refresh",
+      "refreshSeconds": 60,
+      "probe": {
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 40165,
+        "lastModified": "Mon, 07 Dec 2026 22:30:05 GMT",
+        "ms": 87,
+        "hlsStatus": null,
+        "hlsLive": false
+      }
+    },
+    {
+      "id": "caltrans:us101piersonss",
+      "name": "US-101: Piersons (S)",
+      "provider": "Caltrans CCTV",
+      "providerId": "caltrans",
+      "licence": "Caltrans public CCTV imagery · California Department of Transportation",
+      "lat": 40.768795,
+      "lon": -124.191431,
+      "imageUrl": "https://cwwp2.dot.ca.gov/data/d1/cctv/image/us101piersonss/us101piersonss.jpg",
+      "hlsUrl": null,
+      "kind": "refresh",
+      "refreshSeconds": 60,
+      "probe": {
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 66722,
+        "lastModified": "Mon, 07 Dec 2026 22:33:05 GMT",
+        "ms": 104,
+        "hlsStatus": null,
+        "hlsLive": false
+      }
+    },
+    {
+      "id": "caltrans:abramslakenb",
+      "name": "Abrams Lake NB",
+      "provider": "Caltrans CCTV",
+      "providerId": "caltrans",
+      "licence": "Caltrans public CCTV imagery · California Department of Transportation",
+      "lat": 41.34496,
+      "lon": -122.34276,
+      "imageUrl": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/abramslakenb/abramslakenb.jpg",
+      "hlsUrl": null,
+      "kind": "refresh",
+      "refreshSeconds": 60,
+      "probe": {
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 19333,
+        "lastModified": "Mon, 07 Dec 2026 22:34:01 GMT",
+        "ms": 75,
+        "hlsStatus": null,
+        "hlsLive": false
+      }
+    },
+    {
+      "id": "caltrans:antlersbridge",
+      "name": "Antlers Bridge",
+      "provider": "Caltrans CCTV",
+      "providerId": "caltrans",
+      "licence": "Caltrans public CCTV imagery · California Department of Transportation",
+      "lat": 40.88504,
+      "lon": -122.38379,
+      "imageUrl": "https://cwwp2.dot.ca.gov/data/d2/cctv/image/antlersbridge/antlersbridge.jpg",
+      "hlsUrl": null,
+      "kind": "refresh",
+      "refreshSeconds": 60,
+      "probe": {
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 17931,
+        "lastModified": "Mon, 07 Dec 2026 22:35:03 GMT",
+        "ms": 74,
+        "hlsStatus": null,
+        "hlsLive": false
+      }
+    },
+    {
+      "id": "caltrans:hwy50atharborblvdonryol50wb1",
+      "name": "Hwy 50 at Harbor_Blvd_Onr_YOL50_WB_1",
+      "provider": "Caltrans CCTV",
+      "providerId": "caltrans",
+      "licence": "Caltrans public CCTV imagery · California Department of Transportation",
+      "lat": 38.575021,
+      "lon": -121.548377,
+      "imageUrl": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy50atharborblvdonryol50wb1/hwy50atharborblvdonryol50wb1.jpg",
+      "hlsUrl": "https://wzmedia.dot.ca.gov/D3/50_Harbor_Blvd_Onr_YOL50_WB_1.stream/playlist.m3u8",
+      "kind": "hls",
+      "refreshSeconds": 60,
+      "probe": {
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 7995,
+        "lastModified": "Mon, 07 Dec 2026 22:35:08 GMT",
+        "ms": 73,
+        "hlsStatus": 200,
+        "hlsLive": true
+      }
+    },
+    {
+      "id": "caltrans:hwy28athwy267kingsbeach",
+      "name": "Hwy 28 at Hwy 267 Kings Beach",
+      "provider": "Caltrans CCTV",
+      "providerId": "caltrans",
+      "licence": "Caltrans public CCTV imagery · California Department of Transportation",
+      "lat": 39.237831,
+      "lon": -120.03157,
+      "imageUrl": "https://cwwp2.dot.ca.gov/data/d3/cctv/image/hwy28athwy267kingsbeach/hwy28athwy267kingsbeach.jpg",
+      "hlsUrl": "https://wzmedia.dot.ca.gov/D3/28_JCT267_JWO_KINGS_BEACH_PLA28_EB.stream/playlist.m3u8",
+      "kind": "hls",
+      "refreshSeconds": 60,
+      "probe": {
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 16808,
+        "lastModified": "Mon, 07 Dec 2026 22:35:06 GMT",
+        "ms": 74,
+        "hlsStatus": 200,
+        "hlsLive": true
+      }
+    },
+    {
+      "id": "caltrans:tve03sr92sanmateobridgesubstation2",
+      "name": "TVE03 -- SR-92 : San Mateo Bridge Substation 2",
+      "provider": "Caltrans CCTV",
+      "providerId": "caltrans",
+      "licence": "Caltrans public CCTV imagery · California Department of Transportation",
+      "lat": 37.58439,
+      "lon": -122.25085,
+      "imageUrl": "https://cwwp2.dot.ca.gov/data/d4/cctv/image/tve03sr92sanmateobridgesubstation2/tve03sr92sanmateobridgesubstation2.jpg",
+      "hlsUrl": null,
+      "kind": "refresh",
+      "refreshSeconds": 60,
+      "probe": {
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 13487,
+        "lastModified": "Mon, 07 Dec 2026 22:33:53 GMT",
+        "ms": 74,
+        "hlsStatus": null,
+        "hlsLive": false
+      }
+    },
+    {
+      "id": "caltrans:tve07sr92sanmateobridgesubstation6",
+      "name": "TVE07 -- SR-92 : San Mateo Bridge Substation 6",
+      "provider": "Caltrans CCTV",
+      "providerId": "caltrans",
+      "licence": "Caltrans public CCTV imagery · California Department of Transportation",
+      "lat": 37.608151,
+      "lon": -122.184076,
+      "imageUrl": "https://cwwp2.dot.ca.gov/data/d4/cctv/image/tve07sr92sanmateobridgesubstation6/tve07sr92sanmateobridgesubstation6.jpg",
+      "hlsUrl": null,
+      "kind": "refresh",
+      "refreshSeconds": 60,
+      "probe": {
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 13494,
+        "lastModified": "Mon, 07 Dec 2026 22:32:54 GMT",
+        "ms": 71,
+        "hlsStatus": null,
+        "hlsLive": false
+      }
+    },
+    {
+      "id": "caltrans:us101avilabeachdrive",
+      "name": "US-101 : Avila Beach Drive",
+      "provider": "Caltrans CCTV",
+      "providerId": "caltrans",
+      "licence": "Caltrans public CCTV imagery · California Department of Transportation",
+      "lat": 35.177695,
+      "lon": -120.697739,
+      "imageUrl": "https://cwwp2.dot.ca.gov/data/d5/cctv/image/us101avilabeachdrive/us101avilabeachdrive.jpg",
+      "hlsUrl": "https://wzmedia.dot.ca.gov/D5/101atAvilaBeachDr.stream/playlist.m3u8",
+      "kind": "hls",
+      "refreshSeconds": 60,
+      "probe": {
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 18420,
+        "lastModified": "Mon, 07 Dec 2026 22:33:12 GMT",
+        "ms": 76,
+        "hlsStatus": 200,
+        "hlsLive": true
+      }
+    },
+    {
+      "id": "caltrans:sr1oceanstreet",
+      "name": "SR-1 : Ocean Street",
+      "provider": "Caltrans CCTV",
+      "providerId": "caltrans",
+      "licence": "Caltrans public CCTV imagery · California Department of Transportation",
+      "lat": 36.988023,
+      "lon": -122.023243,
+      "imageUrl": "https://cwwp2.dot.ca.gov/data/d5/cctv/image/sr1oceanstreet/sr1oceanstreet.jpg",
+      "hlsUrl": "https://wzmedia.dot.ca.gov/D5/17atOceanSt.stream/playlist.m3u8",
+      "kind": "hls",
+      "refreshSeconds": 60,
+      "probe": {
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 25500,
+        "lastModified": "Mon, 07 Dec 2026 22:33:10 GMT",
+        "ms": 82,
+        "hlsStatus": 200,
+        "hlsLive": true
+      }
+    },
+    {
+      "id": "caltrans:sr1226manhattanbeachblvd",
+      "name": "SR-1 : (226) Manhattan Beach Blvd",
+      "provider": "Caltrans CCTV",
+      "providerId": "caltrans",
+      "licence": "Caltrans public CCTV imagery · California Department of Transportation",
+      "lat": 33.88751,
+      "lon": -118.39616,
+      "imageUrl": "https://cwwp2.dot.ca.gov/data/d7/cctv/image/sr1226manhattanbeachblvd/sr1226manhattanbeachblvd.jpg",
+      "hlsUrl": null,
+      "kind": "refresh",
+      "refreshSeconds": 60,
+      "probe": {
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 27096,
+        "lastModified": "Mon, 07 Dec 2026 22:33:20 GMT",
+        "ms": 79,
+        "hlsStatus": 404,
+        "hlsLive": false
+      }
+    },
+    {
+      "id": "caltrans:i710269longbeachblvd",
+      "name": "I-710 : (269) Long Beach Blvd",
+      "provider": "Caltrans CCTV",
+      "providerId": "caltrans",
+      "licence": "Caltrans public CCTV imagery · California Department of Transportation",
+      "lat": 33.86191,
+      "lon": -118.20004,
+      "imageUrl": "https://cwwp2.dot.ca.gov/data/d7/cctv/image/i710269longbeachblvd/i710269longbeachblvd.jpg",
+      "hlsUrl": "https://wzmedia.dot.ca.gov/D7/CCTV-269.stream/playlist.m3u8",
+      "kind": "hls",
+      "refreshSeconds": 60,
+      "probe": {
+        "status": 200,
+        "type": "image/jpeg",
+        "bytes": 27535,
+        "lastModified": "Mon, 07 Dec 2026 22:34:10 GMT",
+        "ms": 320,
+        "hlsStatus": 200,
+        "hlsLive": true
+      }
+    }
+  ],
+  "dropped": [
+    {
+      "source": "caltrans",
+      "name": "SR-1 : (226) Manhattan Beach Blvd",
+      "url": "https://wzmedia.dot.ca.gov/D7/CCTV-226.stream/playlist.m3u8",
+      "reason": "HLS HTTP 404"
+    }
+  ]
+}

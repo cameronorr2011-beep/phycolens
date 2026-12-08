@@ -12,13 +12,28 @@ Built for Cameron Orr / Orr Biologicals. The science is explicit: every score sh
 
 | Layer | Count | Where it comes from |
 | --- | --- | --- |
-| Data-derived sites | 266 | 6,292 of 7,078 harvested GBIF + OBIS records for ten target genera, clustered at 55 km (the rest sit in the 300 km evidence index rather than inside a mapped cluster) |
+| Data-derived sites | 266 | 6,292 of 6,788 harvested GBIF + OBIS records for ten target genera, clustered at 55 km (the rest sit in the 300 km evidence index rather than inside a mapped cluster) |
 | Editorial sites | 7 | Hand-written extreme habitats, each with a cited paper or institutional page |
 | Community sites | 0 at seed | Added in-app, versioned and moderated |
 | Live conditions | per point | Open-Meteo forecast, marine and flood APIs (keyless) |
 | Base map | global | Esri World Imagery tiles + AWS Terrain Tiles (keyless) |
+| Occurrence evidence | 476 clusters | The full GBIF + OBIS index (6,788 records), drawable and filterable by primary genus |
+| Live cameras | 21 feeds | 9 TfL JamCams + 12 Caltrans CCTV, status checked live; 5 expose HLS |
+| Bloom scene | 1 dated scene | Sentinel-2 L2A NDCI over a fixed western Lake Erie box |
+| Water area | per click | Enclosing OSM polygon via Nominatim, area from real geometry |
 
 Record counts on a site are the number of real harvested records inside that cluster. Nothing is synthesised, and a cluster centre is labelled as a cluster centre, not a sampling station.
+
+### Map layers merged from the habitat atlas
+
+These sit on top of the existing site, rating and moderation app; the scoring library is unchanged.
+
+- **Globe, terrain and imagery** — the existing MapLibre globe and Esri World Imagery, plus a faint OpenFreeMap water tint for orientation. The tiled water is a static map layer; the water panel asks Nominatim for the real polygon.
+- **Place search** — submit-only Nominatim lookup that flies to a point or fits a bounding box. No autocomplete, because Nominatim's policy is one request per second.
+- **Water-body area** — click any water in explore mode to get the enclosing OSM object, its tags, centroid and area computed from the real polygon with a spherical-excess formula. Administrative boundaries are refused.
+- **Live cameras** — 21 curated fixed public cameras. Pins are coloured and labelled LIVE / SNAPSHOT / UNAVAILABLE / NOT CHECKED from a real server-side check, with a live-only filter and a count of how many are live now. Opening one gives a first-person view of that camera's own frame: HLS where the provider exposes it, otherwise the provider's still, plus an optional keyless KartaView archive photo within the requested radius (200 m in the viewer), with distance recomputed from the photo's coordinates.
+- **Bloom evidence** — one dated Sentinel-2 L2A scene over western Lake Erie. B04, B05 and the SCL band are read from COGs in the browser; NDCI is rendered on the map and the panel prints the scene id, acquisition date, cloud cover, coverage and valid-pixel statistics. It is one scene, not a global bloom layer or a toxin measurement.
+- **Occurrence evidence** — all 476 GBIF + OBIS clusters, separate from the 266 sites, coloured by primary genus and filterable by genus. Selecting a cluster shows records, datasets, years, source split and attached salinity/temperature observations. It is explicitly *not* a suitability score or a rare-species claim: absence is a sampling gap, not proof of absence.
 
 ### Target genera
 
@@ -80,11 +95,13 @@ The panel shows both the observation timestamp and the fetch timestamp, refreshe
 
 ---
 
-## First person
+## First person: two different views
 
-Press **Stand here**, drag the pin, press **Stand here** again. The camera drops to that coordinate in a tilted aerial view (`pitch 76`, `zoom 12.6`, terrain exaggeration 1 so the eye stays above the mesh), with a horizon and drag-to-look. Walk with the on-screen controls or W/S, strafe with A/D, turn with Q/E, exit with Escape or the button. The HUD shows live conditions at the standing point, elevation from the terrain tile, bearing and coordinates.
+**Live camera viewer.** Open any camera pin or the camera panel. The viewer shows that fixed camera's own frame — HLS video where the provider exposes it, otherwise the provider's still, polled inside its refresh cycle. It prints the checked state and the evidence behind it, and offers a manual re-check. This is the camera's viewpoint, not a walkable scene, and the overlay says so. In London these are traffic cameras; in California they are highway cameras. None is a water-quality sensor. The optional KartaView photo near the camera is keyless archive imagery, often years old, not a live feed; the route rejects any photo whose recomputed distance is outside the requested radius.
 
-This is **terrain-based**, not a photograph. Photographic ground-level imagery needs a keyed provider (some paid; Mapillary offers a free developer token) and is left as a clean hook in `lib/ground-imagery.ts` — the interface, the server-route shape and the provider options (Street View, Mapillary, KartaView) are documented there. None of them cover most of these habitats anyway.
+**Stand here (terrain view).** Press **Stand here**, drag the pin, press **Stand here** again. The camera drops to that coordinate in a tilted aerial view (`pitch 76`, `zoom 12.6`, terrain exaggeration 1 so the eye stays above the mesh), with a horizon and drag-to-look. Walk with the on-screen controls or W/S, strafe with A/D, turn with Q/E, exit with Escape or the button. The HUD shows live conditions at the standing point, elevation from the terrain tile, bearing and coordinates.
+
+This is **terrain-based**, not a photograph. The separate live-camera viewer is photographic but only exists where a curated public camera exists; the KartaView route can add an archive street-level photo near a camera. Street View and Mapillary remain unwired (both need a key), and none of these sources cover most of these habitats.
 
 ---
 
@@ -104,13 +121,14 @@ This is **terrain-based**, not a photograph. Photographic ground-level imagery n
 
 - Next.js 16.4.5 App Router + TypeScript + Tailwind CSS 4
 - MapLibre GL JS 5 (globe projection, terrain, raster imagery, custom layers)
+- Client-side Sentinel-2 COG reading with `geotiff` + `proj4`; HLS playback with `hls.js`
 - Cloudflare Workers via `@opennextjs/cloudflare`, D1 for persistence
 - Local development fallback: SQLite through `node:sqlite` (auto-detected when no Cloudflare context exists)
 - Schema and seed are created lazily and idempotently on first request (`lib/db.ts`), so a fresh D1 database is usable immediately.
 
 Tables: `sites` (current payload + indexed columns), `revisions` (full snapshots, unique per site/rev), `ratings`, `moderation_log`, `meta`.
 
-API routes: `/api/sites` (GET/POST), `/api/sites/[slug]` (GET/PATCH), `/api/sites/[slug]/history`, `/api/sites/[slug]/revert`, `/api/sites/[slug]/rate`, `/api/assess`, `/api/environment`, `/api/moderation`, and `/api/dem/[z]/[x]/[y]` — a cache-friendly proxy for the AWS terrarium elevation tiles, which are served without a CORS header and therefore cannot be read by MapLibre directly.
+API routes: `/api/sites` (GET/POST), `/api/sites/[slug]` (GET/PATCH), `/api/sites/[slug]/history`, `/api/sites/[slug]/revert`, `/api/sites/[slug]/rate`, `/api/assess`, `/api/environment`, `/api/moderation`, and `/api/dem/[z]/[x]/[y]` — a cache-friendly proxy for the AWS terrarium elevation tiles, which are served without a CORS header and therefore cannot be read by MapLibre directly. Map routes: `/api/cameras/live` (two curated feeds per request, so the Workers subrequest limit is respected), `/api/camera/status`, `/api/camera/image` (same-origin still proxy), `/api/streetview` (keyless KartaView), `/api/geocode` (Nominatim) and `/api/water/at` (Nominatim water polygon).
 
 ### Run locally
 
@@ -135,18 +153,18 @@ the managed incremental cache. `sites_prepare_next` rebuilds it.
 
 ## What is real vs editorial vs inferred
 
-**Real, measured or directly aggregated:** GBIF/OBIS record counts, coordinate clusters, dataset counts, year ranges, OBIS salinity/temperature observations, Open-Meteo conditions, terrain elevation, day length (astronomical).
+**Real, measured or directly aggregated:** GBIF/OBIS record counts, coordinate clusters, dataset counts, year ranges, OBIS salinity/temperature observations, Open-Meteo conditions, terrain elevation, day length (astronomical), camera HTTP responses and their timestamps, the Sentinel-2 scene id/date/cloud cover, and the OSM water polygon geometry.
 
 **Editorial:** the seven extreme-habitat entries. Each has a citation for the habitat chemistry and a note about how its coordinates and salinity were derived. Lake Natron, Great Salt Lake's north arm, Guerrero Negro, Mushroom Spring, McMurdo meltwater ponds, Lake Vanda and the Dead Sea seeps.
 
-**Model-inferred:** the /10 rating, its subscores, candidate genus ranking, extremophile-ecology prior, sampling-gap term, confidence scores, accessibility heuristic, nutrient proxy, and the risk rules (rules are deterministic but are general engineering guidance, not a site inspection).
+**Model-inferred:** the /10 rating, its subscores, candidate genus ranking, extremophile-ecology prior, sampling-gap term, confidence scores, accessibility heuristic, nutrient proxy, and the risk rules (rules are deterministic but are general engineering guidance, not a site inspection). **Computed, not measured:** NDCI in the bloom panel is a chlorophyll-a proxy from one scene; it is not a toxin or species measurement, and no bloom event is inferred from it.
 
 ---
 
 ## What needs a paid key, and what is not built
 
-Needs a key, and not wired:
-- Photographic ground-level imagery — hook only, see `lib/ground-imagery.ts`. Mapillary offers a free developer token; Street View and KartaView do not.
+No key is needed for the merged map layers: TfL JamCams, Caltrans CCTV, KartaView, Nominatim, OpenFreeMap and Sentinel-2 L2A through Element84 Earth Search are all keyless. Remaining gaps:
+- Street View and Mapillary are not wired. KartaView is the only photographic street-level source, and its coverage is sparse and archival.
 - High-resolution commercial satellite imagery (Maxar and friends) — the base layer uses Esri World Imagery's public tile service under its attribution terms.
 - Any LLM narrative — optional, off by default, and paid (there is no free API tier for the models it targets).
 
@@ -154,7 +172,11 @@ Known limitations:
 - The harvester takes up to 300 records per taxon per source, not the full archive. Clusters show where records exist, not a complete census.
 - Nutrients and accessibility are proxies, as stated on the score.
 - Season length is astronomical day length only; ice cover, stratification and turbidity are not modelled.
-- The first-person camera is a terrain-following pitch/zoom approximation, not a true eyepoint with collision or occlusion. The keyless DEM is capped at tile zoom 10 (about 150 m per pixel) and is proxied through this app, so relief is smooth and the first few seconds of a drop-in can show rectangular gaps while elevation tiles stream; a settle-on-idle repaint helps them fill, but it is not a guarantee.
+- The “Stand here” camera is a terrain-following pitch/zoom approximation, not a true eyepoint with collision or occlusion. The keyless DEM is capped at tile zoom 10 (about 150 m per pixel) and is proxied through this app, so relief is smooth and the first few seconds of a drop-in can show rectangular gaps while elevation tiles stream; a settle-on-idle repaint helps them fill, but it is not a guarantee.
+- Live-camera state is point-in-time, not continuous monitoring. A full sweep checks 21 feeds two at a time and can take about a minute; statuses can change after the sweep. Feeds a failed batch never reached are marked NOT CHECKED, not UNAVAILABLE, and are excluded from the checked count. HLS playback is provider-direct and may be blocked by CORS, in which case the viewer falls back to a still and says so. Nothing is recorded.
+- The bloom panel is one 256 × 256 NDCI scene over one fixed western Lake Erie box. It is not a global or historical bloom layer, not chlorophyll concentration, not a toxin measurement, and a clear scene is not proof that no bloom exists.
+- Water area is the mapped OSM polygon, not a surveyed boundary or watershed. Seasonal water, rivers and small ponds are approximate or missing, and the Esri basemap is an archive mosaic, not a current picture.
+- Place search returns OSM places, not validated sites; ambiguous names are common and Nominatim is deliberately not used as an autocomplete.
 - The finder snaps a typed coordinate to a documented site if one is within 3 km; beyond that it uses only nearby occurrence evidence and live conditions.
 - Rate limiting is in-memory per Worker isolate, so it is best-effort, not distributed.
 - No accounts: editor identity is self-declared, with moderation and revision history as the accountability layer.
@@ -164,4 +186,4 @@ Known limitations:
 
 ## Credits
 
-Occurrence data © GBIF contributors and OBIS, under each dataset's licence. Weather and marine data from Open-Meteo (CC BY 4.0). Imagery © Esri, Maxar, Earthstar Geographics. Elevation from AWS Terrain Tiles (Mapzen/NASA/USGS). Built with MapLibre GL JS.
+Occurrence data © GBIF contributors and OBIS, under each dataset's licence. Weather and marine data from Open-Meteo (CC BY 4.0). Imagery © Esri, Maxar, Earthstar Geographics. Elevation from AWS Terrain Tiles (Mapzen/NASA/USGS). Water and place data © OpenStreetMap contributors via OpenFreeMap and Nominatim (ODbL). Cameras: Transport for London JamCams and Caltrans CCTV, under their published terms. Street-level archive photos © KartaView contributors (CC BY-SA). Sentinel-2 L2A imagery © ESA Copernicus, accessed through Element84 Earth Search. Built with MapLibre GL JS.
