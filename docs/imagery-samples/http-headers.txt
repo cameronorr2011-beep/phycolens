@@ -56,4 +56,3 @@ x-imagery-date: 2026-11-28
 x-imagery-item: S2B_15TYH_20261128_0_L2A
 x-imagery-source-res-m: 10
 x-imagery-valid-pct: 100
-

@@ -1,0 +1,58 @@
+{
+  "imagery": {
+    "status": "no_scene",
+    "query": {
+      "bbox": {
+        "west": -0.05,
+        "south": -0.05,
+        "east": 0.05,
+        "north": 0.05
+      },
+      "from": "2026-08-10",
+      "to": "2026-12-08",
+      "daysSearched": 120,
+      "maxCloudPct": 40,
+      "stacRequest": {
+        "collections": [
+          "sentinel-2-l2a"
+        ],
+        "bbox": [
+          -0.05,
+          -0.05,
+          0.05,
+          0.05
+        ],
+        "datetime": "2026-08-10T00:00:00Z/2026-12-08T23:59:59Z",
+        "maxCloudPct": 40,
+        "sort": "properties.datetime descending",
+        "limit": 8
+      }
+    },
+    "candidates": [],
+    "message": "No Sentinel-2 L2A scene with under 40% cloud cover covers this box between 2026-08-10 and 2026-12-08 (120 days searched).",
+    "notes": [
+      "No older, cloudier or less-covered scene is shown instead — the layer stays off until a clear acquisition exists.",
+      "A wider date range or a higher cloud limit can be requested; both are reported in the response."
+    ]
+  },
+  "freshness": null,
+  "keyless": true,
+  "display": {
+    "gain": 1.7,
+    "note": "The PNG multiplies the 8-bit TCI values by 1.7 for screen legibility and clips at 255. This is a display stretch, not calibrated reflectance; use /api/sentinel for indices from the radiance bands."
+  },
+  "attribution": "Sentinel-2 L2A true colour — Copernicus Sentinel data (ESA), processed by Element 84, tiles from the AWS Open Data sentinel-cogs bucket (CC BY 4.0)",
+  "providers": {
+    "stac": "https://earth-search.aws.element84.com/v1",
+    "collection": "sentinel-2-l2a"
+  },
+  "caps": {
+    "maxCloudPct": 40,
+    "defaultDays": 120,
+    "maxDays": 365,
+    "minClearPctOverArea": 60,
+    "maxBoxDeg": 2,
+    "staleAfterDays": 10
+  },
+  "fetchedAt": "2026-12-08T21:23:39.725Z"
+}
