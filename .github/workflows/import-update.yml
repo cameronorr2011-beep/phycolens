@@ -1,0 +1,27 @@
+name: Import PhycoLens update
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: buffy/map-live-cameras
+      - name: Apply archive
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://phycolens-rry7bb-preview.freebuff.site/phycolens-update.tar.gz" -o /tmp/update.tar.gz
+          echo "cb34358a6ffacfea76126f215b7a5a50854a99a6fecc6e240e3c01afaa2164f7  /tmp/update.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/update.tar.gz -C .
+          rm -f .github/workflows/import-update.yml
+          git config user.name "PhycoLens import"
+          git config user.email "noreply@github.com"
+          git add -A
+          git commit -m "Make area evidence, live cameras and bloom follow the search"
+          git push origin HEAD:buffy/map-live-cameras
