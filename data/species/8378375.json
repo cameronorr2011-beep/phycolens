@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 8378375,
+  "targetKey": "tisochrysis",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Tisochrysis E.M.Bendif & I.Probert, 2013",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8378375",
+        "retrievedAt": "2026-12-08T19:14:35.466Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Tisochrysis",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8378375",
+        "retrievedAt": "2026-12-08T19:14:35.466Z"
+      }
+    },
+    "authorship": {
+      "value": "E.M.Bendif & I.Probert, 2013",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8378375",
+        "retrievedAt": "2026-12-08T19:14:35.466Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8378375",
+        "retrievedAt": "2026-12-08T19:14:35.466Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8378375",
+        "retrievedAt": "2026-12-08T19:14:35.466Z"
+      }
+    },
+    "commonNames": {
+      "value": [],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8378375/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:14:35.466Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Chromista",
+          "key": 4
+        },
+        {
+          "rank": "phylum",
+          "name": "Haptophyta",
+          "key": 70
+        },
+        {
+          "rank": "class",
+          "name": "Prymnesiophyceae",
+          "key": 258
+        },
+        {
+          "rank": "order",
+          "name": "Isochrysidales",
+          "key": 1085
+        },
+        {
+          "rank": "family",
+          "name": "Isochrysidaceae",
+          "key": 2907
+        },
+        {
+          "rank": "genus",
+          "name": "Tisochrysis",
+          "key": 8378375
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8378375",
+        "retrievedAt": "2026-12-08T19:14:35.466Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 6,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=8378375&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:35.466Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "RU",
+          "name": "Russia",
+          "records": 3
+        },
+        {
+          "code": "VN",
+          "name": "Vietnam",
+          "records": 2
+        },
+        {
+          "code": "KR",
+          "name": "South Korea",
+          "records": 1
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=8378375&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:35.466Z"
+      },
+      "note": "Top 3 of 3 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "d8cd16ba-bb74-4420-821e-083f2bac17c2",
+          "title": "INSDC Sequences",
+          "records": 5
+        },
+        {
+          "key": "414510bb-9c2d-40a1-9505-a4da01d4b1f8",
+          "title": "mabik_lp",
+          "records": 1
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:14:35.466Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Tisochrysis lutea is described as a marine microalga, and Tara Ocean data put it in Pacific, Atlantic and Indian surface waters but not in the Arctic or Austral Oceans.",
+        "citation": {
+          "title": "Genetic and phenotypic intra-species diversity of alga Tisochrysis lutea reveals original genetic structure and domestication potential",
+          "publisher": "European Journal of Phycology (Taylor & Francis)",
+          "url": "https://www.tandfonline.com/doi/full/10.1080/09670262.2023.2249073",
+          "quote": "we examined the intra-species diversity of the marine microalga Tisochrysis lutea",
+          "retrievedAt": "2026-12-08T19:08:53.592Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "Across the ocean regions where Tisochrysis lutea was detected, the mean salinity was 35.9 ± 4.8 g/L.",
+        "citation": {
+          "title": "Genetic and phenotypic intra-species diversity of alga Tisochrysis lutea reveals original genetic structure and domestication potential",
+          "publisher": "European Journal of Phycology (Taylor & Francis)",
+          "url": "https://www.tandfonline.com/doi/full/10.1080/09670262.2023.2249073",
+          "quote": "Tisochrysis lutea was found to inhabit regions with an average temperature of 21.2 ± 5.8°C (SE) and mean salinity of 35.9 ± 4.8 g l‒1 (SE)",
+          "retrievedAt": "2026-12-08T19:08:53.592Z"
+        }
+      }
+    ],
+    "bloomPotential": null,
+    "knownToxins": null,
+    "aquacultureUse": [
+      {
+        "statement": "Tisochrysis lutea is studied because of its economic importance as an aquaculture feed and as a source of fucoxanthin and other carotenoids.",
+        "citation": {
+          "title": "Genetic and phenotypic intra-species diversity of alga Tisochrysis lutea reveals original genetic structure and domestication potential",
+          "publisher": "European Journal of Phycology (Taylor & Francis)",
+          "url": "https://www.tandfonline.com/doi/full/10.1080/09670262.2023.2249073",
+          "quote": "because of the economic importance of the species as a feed in aquaculture and for antioxidant metabolite production, particularly fucoxanthin and other carotenoids, which have health benefits.",
+          "retrievedAt": "2026-12-08T19:08:53.592Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "bloomPotential: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "knownToxins: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "The salinity figure is the mean of sampled ocean regions, not a controlled tolerance experiment."
+  ]
+}
