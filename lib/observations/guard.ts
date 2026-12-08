@@ -1,6 +1,6 @@
 /**
  * Submission guards: proof of work, honeypot, minimum time on the form, durable
- * rate limits and near-duplicate detection.
+ * rate limits and duplicate detection.
  *
  * All of it is server-side. The browser is given a challenge and nothing else;
  * every decision about whether a submission is allowed is taken here, against
@@ -100,7 +100,7 @@ export async function issueChallenge(request: Request): Promise<Challenge> {
 export interface PowCheck {
   ok: boolean;
   error?: string;
-  /** Server-measured milliseconds since the challenge was issued. */
+  /** Server-measured seconds since the challenge was issued. */
   ageMs?: number;
 }
 

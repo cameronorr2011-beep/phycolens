@@ -1,10 +1,10 @@
 /**
- * The observation model, and the words used to show it.
+ * Observations: what a person saw at a place, at a time.
  *
- * An observation is NOT a property of a water body. It is one dated statement by
- * one person, kept forever, never merged into a "current condition". Everything
- * a reader sees is derived from these fields, so the date and the source always
- * travel with the value.
+ * An observation is NOT a property of the water. It is one dated statement by
+ * one person, kept forever, never merged into a "current condition". Every
+ * reader-facing string built here says who and when, and the UI renders these
+ * separately from satellite measurements.
  */
 
 export type Appearance = "clear" | "green" | "brown" | "foamy" | "scummy" | "opaque" | "other";
@@ -114,9 +114,10 @@ export function parseObservedAt(raw: unknown): { iso: string; error?: undefined 
   if (ms < now - OBSERVATION_LIMITS.maxAgeDays * 86_400_000) {
     return { error: `observedAt is older than ${OBSERVATION_LIMITS.maxAgeDays} days.` };
   }
-  // Normalise the instant so identical times compare equal; the observer's own
-  // offset is kept separately as `timezone`.
-  return { iso: date.toISOString() };
+  // Keep the offset the observer sent (it is their local clock), but normalise
+  // the string so identical instants compare equal.
+  const hasOffset = /[+-]\d{2}:?\d{2}$|Z$/.test(raw.trim());
+  return { iso: hasOffset ? date.toISOString() : date.toISOString() };
 }
 
 export function timezoneOf(raw: unknown, at: string): string | null {
