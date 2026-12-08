@@ -20,6 +20,9 @@
  *    here; a failure is never written over good data.
  *  - If the directory or manifest is missing (a fresh checkout, a test), every
  *    lookup returns null and the routes fall back to the live path unchanged.
+ *  - Reading works on both targets: `node:fs` under `next dev`/`next start`, and
+ *    the Cloudflare ASSETS binding under OpenNext, where `public/` is not on a
+ *    filesystem the worker can read. The first that succeeds wins.
  */
 
 import { readFile } from "node:fs/promises";
@@ -335,33 +338,67 @@ function directory(): string {
   return process.env.PHYCOLENS_PRECOMPUTED_DIR ?? join(process.cwd(), "public", "precomputed");
 }
 
+interface AssetsBinding {
+  fetch: (request: Request) => Promise<Response>;
+}
+
+/**
+ * Read a public asset through the Cloudflare ASSETS binding. This is the path
+ * that works on the deployed Workers build: OpenNext serves `public/` as static
+ * assets, and a worker has no `public/` directory to open. Returns null off
+ * Cloudflare, where the caller's `fs` read has already succeeded or will fail
+ * harmlessly.
+ */
+async function readFromAssets(assetPath: string): Promise<string | null> {
+  try {
+    const mod = (await import("@opennextjs/cloudflare")) as unknown as {
+      getCloudflareContext?: (opts?: { async?: boolean }) => unknown;
+    };
+    if (typeof mod?.getCloudflareContext !== "function") return null;
+    const context = (await mod.getCloudflareContext({ async: true })) as { env?: { ASSETS?: AssetsBinding } } | undefined;
+    const assets = context?.env?.ASSETS;
+    if (!assets || typeof assets.fetch !== "function") return null;
+    const response = await assets.fetch(new Request(`https://phycolens.internal${assetPath}`));
+    if (!response.ok) return null;
+    return await response.text();
+  } catch {
+    return null;
+  }
+}
+
 type Entry = { expires: number; value: unknown };
 const store = globalThis as unknown as { __phycolensPrecomputed?: Map<string, Entry> };
 const cache: Map<string, Entry> = store.__phycolensPrecomputed ?? new Map();
 store.__phycolensPrecomputed = cache;
 
-async function readCached<T>(path: string, ttlMs: number): Promise<T | null> {
-  const hit = cache.get(path);
+async function readCached<T>(fileName: string, assetPath: string, ttlMs: number): Promise<T | null> {
+  const key = `${fileName}|${assetPath}`;
+  const hit = cache.get(key);
   if (hit && hit.expires > Date.now()) return hit.value as T;
+  const fromDisk = await readFile(join(directory(), fileName), "utf8").catch(() => null);
+  const text = fromDisk ?? (await readFromAssets(assetPath));
+  if (text == null) {
+    // Missing directory, missing file or a non-filesystem runtime: fall back.
+    cache.set(key, { expires: Date.now() + 30_000, value: null });
+    return null;
+  }
   try {
-    const text = await readFile(path, "utf8");
     const value = JSON.parse(text) as T;
-    cache.set(path, { expires: Date.now() + ttlMs, value });
+    cache.set(key, { expires: Date.now() + ttlMs, value });
     return value;
   } catch {
-    // Missing directory, missing file or malformed JSON: the caller falls back.
-    cache.set(path, { expires: Date.now() + 30_000, value: null });
+    cache.set(key, { expires: Date.now() + 30_000, value: null });
     return null;
   }
 }
 
 export async function loadManifest(): Promise<PrecomputedManifest | null> {
-  return readCached<PrecomputedManifest>(join(directory(), "index.json"), MANIFEST_TTL_MS);
+  return readCached<PrecomputedManifest>("index.json", "precomputed/index.json", MANIFEST_TTL_MS);
 }
 
 export async function loadBox(key: string): Promise<PrecomputedBox | null> {
   if (!/^[a-z0-9][a-z0-9-]{0,63}$/i.test(key)) return null;
-  return readCached<PrecomputedBox>(join(directory(), `${key}.json`), BOX_TTL_MS);
+  return readCached<PrecomputedBox>(`${key}.json`, `precomputed/${key}.json`, BOX_TTL_MS);
 }
 
 export interface Coverage {
