@@ -7,8 +7,9 @@
  *   - a profile whose accepted name does not round-trip through GBIF
  *     species/match back to the same key (a renamed or misspelled taxon);
  *   - a data field with no source URL or no retrieval date;
- *   - any retrieval date older than the taxon file's own resolution date, which
- *     would mean the profile was built against a stale taxonomy;
+ *   - any retrieval date older than its own taxon's resolution date (each target
+ *     carries resolvedAt; older targets fall back to the file's generatedAt),
+ *     which would mean the profile was built against a stale taxonomy;
  *   - a biology claim without a citation, or with a citation missing title,
  *     publisher, URL or verbatim quote, or a quote that is suspiciously long
  *     (i.e. not a quotation of a sentence);
@@ -72,6 +73,9 @@ async function main() {
         name: resolved.name,
         scientificName: resolved.match?.scientificName ?? null,
         kingdom: resolved.match?.kingdom ?? null,
+        // A target added later carries its own resolution time; older targets
+        // fall back to the file-level generatedAt.
+        resolvedAt: target.resolvedAt ?? taxaFile.generatedAt ?? null,
       });
     }
   }
@@ -105,6 +109,10 @@ async function main() {
 
     if (profile.gbifKey !== key) fail(path, `gbifKey ${profile.gbifKey} does not match the file name ${key}`);
     if (profile.targetKey !== expected.get(key).targetKey) fail(path, `targetKey ${profile.targetKey} does not match the taxa file (${expected.get(key).targetKey})`);
+
+    // Every date in this profile is checked against its own taxon's resolution
+    // time, not one global timestamp.
+    const resolvedAt = Date.parse(expected.get(key).resolvedAt ?? "") || resolutionDate;
 
     // --- status and review ---
     if (!STATUSES.includes(profile.status)) fail(path, `status "${profile.status}" is not one of ${STATUSES.join(", ")}`);
@@ -146,8 +154,8 @@ async function main() {
           fail(path, `data.${field}.source.retrievedAt is missing or not a date`);
           continue;
         }
-        if (Number.isFinite(resolutionDate) && Date.parse(block.source.retrievedAt) < resolutionDate) {
-          fail(path, `data.${field} was retrieved ${block.source.retrievedAt}, before the taxonomy was resolved at ${taxaFile.generatedAt}`);
+        if (Number.isFinite(resolvedAt) && Date.parse(block.source.retrievedAt) < resolvedAt) {
+          fail(path, `data.${field} was retrieved ${block.source.retrievedAt}, before this taxon was resolved at ${new Date(resolvedAt).toISOString()}`);
         }
       }
       for (const required of ["acceptedScientificName", "canonicalName", "authorship", "rank", "taxonomyPath", "globalGeoreferencedRecords"]) {
@@ -210,8 +218,8 @@ async function main() {
           const where = `${path} biology.${field}[${i}]`;
           if (typeof claim?.statement !== "string" || claim.statement.trim().length < 10) fail(where, "statement is missing or too short");
           checkCitation(where, claim?.citation);
-          if (claim?.citation && isDate(claim.citation.retrievedAt) && Number.isFinite(resolutionDate) && Date.parse(claim.citation.retrievedAt) < resolutionDate) {
-            fail(where, `citation retrieved ${claim.citation.retrievedAt}, before the taxonomy was resolved at ${taxaFile.generatedAt}`);
+          if (claim?.citation && isDate(claim.citation.retrievedAt) && Number.isFinite(resolvedAt) && Date.parse(claim.citation.retrievedAt) < resolvedAt) {
+            fail(where, `citation retrieved ${claim.citation.retrievedAt}, before this taxon was resolved at ${new Date(resolvedAt).toISOString()}`);
           }
         });
       }
