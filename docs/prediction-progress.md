@@ -17,10 +17,10 @@ every batch.
 - [x] `lib/predict/types.ts`
 - [x] `lib/predict/jrc.ts`
 - [x] `lib/predict/waternear.ts` — the 10 km JRC scan that replaced Overpass
+- [x] `lib/predict/water.ts` — point check, OSM polygon, 10 km scan
 
 ## Left
 
-- [ ] `lib/predict/water.ts`
 - [ ] `lib/predict/traits.ts`
 - [ ] `scripts/build-prediction-traits.mjs`
 - [ ] `lib/predict/engine.ts`
