@@ -1,0 +1,85 @@
+# Editorial rules for species profiles
+
+These profiles exist so the site can say something about a genus without making
+it up. The rule that decides every field is one sentence:
+
+> A claim is either a number we fetched from GBIF with the URL and the date, or a
+> sentence someone quoted from a document we can link to. There is no third kind.
+
+An AI did not write the biology prose here, and the format is built so it cannot:
+`summary` is absent or a quotation, biology fields are arrays of quoted claims or
+`null`, and a validator fails the branch when a claim lacks its citation.
+
+## The rules
+
+1. **Every claim carries a source and a date.** Data fields hold
+   `{ value, source: { name, url, retrievedAt } }`. Biology claims hold
+   `{ statement, citation: { title, publisher, url, quote, retrievedAt } }`. A
+   field with neither is a validation failure, not an empty field.
+2. **No source found is a result.** If no document supports a field, the field is
+   `null` and the profile's `notes` say `"<field>: no source found"` and why. Null
+   means "we did not find a citable source", not "this is not true".
+3. **Quotes are verbatim.** Each citation stores the sentence it is supporting,
+   copied from the page, so a reader can check the claim against the document
+   without trusting the summary of it. The statement next to it is a paraphrase
+   and may be species-specific even when the profile is a genus — the statement
+   says so.
+4. **Human review is required before a profile is marked `reviewed`.** The
+   build script writes `status: "draft"` and `reviewed: false`, always. Changing
+   the status requires a person, who must also set `reviewed: true`, a
+   `reviewer` and a `reviewedAt`; the validator fails a profile whose status and
+   review fields disagree.
+5. **Status is one of `draft`, `reviewed`, `disputed`.** `draft` is generated and
+   unchecked. `reviewed` means a person read the citations and stands behind the
+   profile. `disputed` means someone with a reason says a claim is wrong or
+   contested — it stays visible, with the doubt attached, rather than being
+   quietly deleted.
+6. **No AI-written prose in `summary`, at all.** The summary is either absent
+   (`null`) or a verbatim quotation with its own citation. This build never
+   fills it. A profile with no summary is the normal case.
+7. **Provenance is not edited to look tidy.** If a source is species-level and
+   the profile is genus-level, the statement says which species. If a number is
+   an in-situ mean rather than a controlled experiment, the note says that. If a
+   host blocks scripted requests but a browser reaches it, the note says that too.
+8. **The taxonomy is not hand-maintained.** Names, keys, ranks, lineage,
+   vernacular names, record counts, countries and datasets are rebuilt from
+   GBIF; the validator re-checks every name against GBIF `species/match` and
+   fails if it no longer resolves to the same key, or if a profile's retrieval
+   date is older than the taxonomy file it was built from.
+
+## Who does what
+
+| Step | Who | Command / artefact |
+| --- | --- | --- |
+| Fetch GBIF data, keep the citations, rewrite profiles | script | `node scripts/build-species-profiles.mjs` |
+| Add or fix a citation | a person, by hand | the `biology` block of the profile |
+| Check every rule above | script | `node scripts/validate-species.mjs` |
+| Mark a profile reviewed | a person, by hand | set `status`, `reviewed`, `reviewer`, `reviewedAt` |
+| Read a profile | anyone | `GET /api/species/<gbif-key>`, index at `GET /api/species` |
+
+## What is in a profile
+
+- `data.*` — accepted scientific name, authorship, rank, canonical name,
+  taxonomic status, GBIF vernacular names, lineage kingdom→genus, the global
+  count of georeferenced present records with no geospatial issue, the top
+  countries and the top datasets carrying those records. Every one carries its
+  GBIF URL and retrieval timestamp. Facet counts are labelled as lower bounds,
+  because a facet limit is a limit.
+- `biology.*` — `habitat`, `salinityTolerance`, `bloomPotential`, `knownToxins`,
+  `aquacultureUse`. Arrays of cited claims, or `null`. The claims are the only
+  input a rebuild accepts for this half of the file, which is why the build
+  script cannot invent biology: it has no other source of sentences.
+- `status`, `reviewed`, `reviewer`, `reviewedAt` — the review state, carried over
+  by a rebuild rather than reset.
+- `notes` — the honest record of what was not found, and of any caveat that
+  travels with a claim.
+
+## What this deliberately does not do
+
+- It does not decide whether an observation is a bloom. Observations are dated
+  statements by people (`docs/observations.md`); a profile is background about a
+  taxon, not a condition of any water body.
+- It does not publish. The API is read-only and reports `status`, so a caller can
+  treat drafts as drafts.
+- It does not fill a null with something plausible. If there is no citable
+  document, the field stays null until a person finds one.
