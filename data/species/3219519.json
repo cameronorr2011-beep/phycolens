@@ -1,0 +1,238 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 3219519,
+  "targetKey": "nodularia",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Nodularia Mertens ex Bornet & Flahault, 1886",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3219519",
+        "retrievedAt": "2026-12-08T19:59:41.453Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Nodularia",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3219519",
+        "retrievedAt": "2026-12-08T19:59:41.453Z"
+      }
+    },
+    "authorship": {
+      "value": "Mertens ex Bornet & Flahault, 1886",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3219519",
+        "retrievedAt": "2026-12-08T19:59:41.453Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3219519",
+        "retrievedAt": "2026-12-08T19:59:41.453Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3219519",
+        "retrievedAt": "2026-12-08T19:59:41.453Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "ノジュラリア属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "ノデュラリア属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3219519/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:59:41.453Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Bacteria",
+          "key": 3
+        },
+        {
+          "rank": "phylum",
+          "name": "Cyanobacteria",
+          "key": 68
+        },
+        {
+          "rank": "class",
+          "name": "Cyanobacteriia",
+          "key": 10774316
+        },
+        {
+          "rank": "order",
+          "name": "Cyanobacteriales",
+          "key": 10793096
+        },
+        {
+          "rank": "family",
+          "name": "Nostocaceae",
+          "key": 2884
+        },
+        {
+          "rank": "genus",
+          "name": "Nodularia",
+          "key": 3219519
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3219519",
+        "retrievedAt": "2026-12-08T19:59:41.453Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 20238,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3219519&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:41.453Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 6531
+        },
+        {
+          "code": "PL",
+          "name": "Poland",
+          "records": 2743
+        },
+        {
+          "code": "FI",
+          "name": "Finland",
+          "records": 2244
+        },
+        {
+          "code": "DK",
+          "name": "Denmark",
+          "records": 2112
+        },
+        {
+          "code": "DE",
+          "name": "Germany",
+          "records": 2080
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3219519&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:41.453Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "9ba38fd3-e318-4623-bb86-2c5b5131ce9d",
+          "title": "ICES Phytoplankton Community dataset",
+          "records": 9388
+        },
+        {
+          "key": "a28ecb21-884c-4cc1-8e95-f0ec703609bd",
+          "title": "SHARK - Phyto- and Microzooplankton Data Collected by Imaging FlowCytobots (IFCB) in Swedish and Adjacent Waters",
+          "records": 2245
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:59:41.453Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Nodularia is a cyanobacterial genus that forms blooms in brackish waters worldwide; species are also found in benthic, periphytic and soil habitats.",
+        "citation": {
+          "title": "Diversity of Toxic and Nontoxic Nodularia Isolates (Cyanobacteria) and Filaments from the Baltic Sea",
+          "publisher": "Applied and Environmental Microbiology (PubMed Central PMC93214)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC93214/",
+          "quote": "Cyanobacteria of the genus Nodularia form toxic blooms in brackish waters worldwide. In addition, Nodularia spp. are found in benthic, periphytic, and soil habitats.",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "In the Baltic Sea, Nodularia spumigena summer blooms are favoured by a salinity range of 5-13 PSU.",
+        "citation": {
+          "title": "Toxic Nodularia spumigena blooms in the coastal waters of the Gulf of Gdansk: a ten-year survey",
+          "publisher": "Oceanologia (Institute of Oceanology PAS), 2006",
+          "url": "http://iopan.gda.pl/oceanologia/482mazur.pdf",
+          "quote": "are favoured by high P concentrations at low N:P ratios and a salinity range of 5–13 PSU",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ],
+    "bloomPotential": [
+      {
+        "statement": "Nodularia spumigena generally forms toxic blooms in brackish and estuarine environments.",
+        "citation": {
+          "title": "On the Chemistry, Toxicology and Genetics of the Cyanobacterial Toxins, Microcystin, Nodularin, Saxitoxin and Cylindrospermopsin",
+          "publisher": "Marine Drugs (MDPI), 2010",
+          "url": "https://www.mdpi.com/1660-3397/8/5/1650",
+          "quote": "This species generally forms toxic blooms in brackish and estuarine environments.",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      },
+      {
+        "statement": "Toxic Nodularia spumigena blooms occur annually in summer in the Baltic Sea.",
+        "citation": {
+          "title": "On the Chemistry, Toxicology and Genetics of the Cyanobacterial Toxins, Microcystin, Nodularin, Saxitoxin and Cylindrospermopsin",
+          "publisher": "Marine Drugs (MDPI), 2010",
+          "url": "https://www.mdpi.com/1660-3397/8/5/1650",
+          "quote": "Blooms of toxic N. spumigena occur annually during summer months in the Baltic Sea",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ],
+    "knownToxins": [
+      {
+        "statement": "Nodularia spumigena produces nodularin, a cyclic pentapeptide hepatotoxin.",
+        "citation": {
+          "title": "On the Chemistry, Toxicology and Genetics of the Cyanobacterial Toxins, Microcystin, Nodularin, Saxitoxin and Cylindrospermopsin",
+          "publisher": "Marine Drugs (MDPI), 2010",
+          "url": "https://www.mdpi.com/1660-3397/8/5/1650",
+          "quote": "The cyclic pentapeptide nodularin is most commonly isolated from the filamentous, planktonic cyanobacterium, Nodularia spumigena.",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ],
+    "aquacultureUse": null
+  },
+  "notes": [
+    "aquacultureUse: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "Toxicity is strain-dependent: the Baltic study examined both nodularin-producing and nontoxic Nodularia isolates, so the toxin claim describes the species, not every filament in every bloom."
+  ]
+}
