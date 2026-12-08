@@ -6,11 +6,11 @@
  * satellite measured" and neither is allowed to appear without its source.
  *
  * Verified live on 2026-12-08 (statuses in docs/observations.md):
- *   Open-Meteo forecast    200  {"current":{"temperature_2m":-1.2,...}}
- *   Open-Meteo marine      200  {"current":{"sea_surface_temperature":15.9,...}}
- *   ERDDAP (CoastWatch)    200  CSV rows, chlor_a in mg m^-3
- *   NASA GIBS WMTS         200  image/jpeg tile for an available date
- *   NOAA Tides & Currents  200  {"data":[{"t":"2026-12-08 18:30","v":"2.148",...}]}
+ *   Open-Meteo forecast  200  {"current":{"temperature_2m":-1.2,...}}
+ *   Open-Meteo marine    200  {"current":{"sea_surface_temperature":15.9,...}}
+ *   ERDDAP (CoastWatch)  200  CSV rows, chlor_a in mg m^-3
+ *   NASA GIBS WMTS       200  image/jpeg tile for an available date
+ *   NOAA Tides & Currents 200 {"data":[{"t":"2026-12-08 18:30","v":"2.148",...}]}
  *
  * Nothing here needs a key, an account or a card.
  */

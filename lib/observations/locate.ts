@@ -152,7 +152,7 @@ function pointSegmentMetres(lat: number, lon: number, a: [number, number], b: [n
   // Local equirectangular projection is plenty over a few hundred metres.
   const kx = Math.cos((lat * Math.PI) / 180) * 111_320;
   const ky = 110_574;
-  const px = 0;
+  const px = (lon - lon) * kx;
   const py = 0;
   const ax = (a[0] - lon) * kx;
   const ay = (a[1] - lat) * ky;
