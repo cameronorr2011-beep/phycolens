@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 7662144,
+  "targetKey": "karenia",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Karenia G.Hansen & Moestrup, 2000",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7662144",
+        "retrievedAt": "2026-12-08T19:59:44.239Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Karenia",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7662144",
+        "retrievedAt": "2026-12-08T19:59:44.239Z"
+      }
+    },
+    "authorship": {
+      "value": "G.Hansen & Moestrup, 2000",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7662144",
+        "retrievedAt": "2026-12-08T19:59:44.239Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7662144",
+        "retrievedAt": "2026-12-08T19:59:44.239Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7662144",
+        "retrievedAt": "2026-12-08T19:59:44.239Z"
+      }
+    },
+    "commonNames": {
+      "value": [],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7662144/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:59:44.239Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Chromista",
+          "key": 4
+        },
+        {
+          "rank": "phylum",
+          "name": "Myzozoa",
+          "key": 8770992
+        },
+        {
+          "rank": "class",
+          "name": "Dinophyceae",
+          "key": 9049014
+        },
+        {
+          "rank": "order",
+          "name": "Gymnodiniales",
+          "key": 8920583
+        },
+        {
+          "rank": "family",
+          "name": "Brachidiniaceae",
+          "key": 7383167
+        },
+        {
+          "rank": "genus",
+          "name": "Karenia",
+          "key": 7662144
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7662144",
+        "retrievedAt": "2026-12-08T19:59:44.239Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 86065,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=7662144&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:44.239Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 43982
+        },
+        {
+          "code": "FR",
+          "name": "France",
+          "records": 20208
+        },
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 4897
+        },
+        {
+          "code": "ES",
+          "name": "Spain",
+          "records": 3282
+        },
+        {
+          "code": "IE",
+          "name": "Ireland",
+          "records": 3249
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=7662144&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:44.239Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "277b6f51-9e44-47f1-8d88-397ac0245d20",
+          "title": "Physical and biological data collected along the Texas, Louisiana, Mississippi, Alabama, and Florida Gulf coasts in the Gulf of Mexico as part of the Harmful Algal BloomS Observing System",
+          "records": 43798
+        },
+        {
+          "key": "64f0bab7-5fa1-4620-af16-2615669db9cb",
+          "title": "Dataset of French Observation and Monitoring program for Phytoplankton and Hydrology in coastal waters since 1987",
+          "records": 6005
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:59:44.239Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Karenia brevis is most prevalent along the south-west Florida coast, with blooms also recorded across the US and Mexico Gulf coasts and the Atlantic coast as far north as North Carolina.",
+        "citation": {
+          "title": "Harmful algal toxins of the Florida red tide (Karenia brevis): natural chemical stressors in South Florida coastal ecosystems",
+          "publisher": "Ecotoxicology (PubMed Central PMC2683401)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2683401",
+          "quote": "Although most prevalent along the south-west Florida coast, periodic blooms have occurred throughout the entire US and Mexico Gulf coasts and the Atlantic coast to North Carolina.",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "Karenia brevis thrives in high-salinity water but tolerates a wide range of salinities and temperatures.",
+        "citation": {
+          "title": "About Red Tides in Florida",
+          "publisher": "Florida Fish and Wildlife Conservation Commission (FWC)",
+          "url": "https://myfwc.com/research/redtide/general/about",
+          "quote": "In Florida waters, K. brevis thrives in high-salinity (salt content) areas but can tolerate a wide range of salinities and temperatures.",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ],
+    "bloomPotential": [
+      {
+        "statement": "Karenia brevis forms nearly monospecific blooms by outcompeting or excluding other phytoplankton species.",
+        "citation": {
+          "title": "About Red Tides in Florida",
+          "publisher": "Florida Fish and Wildlife Conservation Commission (FWC)",
+          "url": "https://myfwc.com/research/redtide/general/about",
+          "quote": "The species forms nearly monospecific (single species) blooms by outcompeting or excluding other phytoplankton species.",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ],
+    "knownToxins": [
+      {
+        "statement": "Karenia brevis produces brevetoxins that kill fish, birds and other marine animals and can cause neurotoxic shellfish poisoning in people who eat contaminated shellfish.",
+        "citation": {
+          "title": "About Red Tides in Florida",
+          "publisher": "Florida Fish and Wildlife Conservation Commission (FWC)",
+          "url": "https://myfwc.com/research/redtide/general/about",
+          "quote": "K. brevis produces brevetoxins capable of killing fish, birds and other marine animals.",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ],
+    "aquacultureUse": [
+      {
+        "statement": "Karenia blooms cost shellfish-harvesting businesses income when shellfish beds are closed.",
+        "citation": {
+          "title": "About Red Tides in Florida",
+          "publisher": "Florida Fish and Wildlife Conservation Commission (FWC)",
+          "url": "https://myfwc.com/research/redtide/general/about",
+          "quote": "shellfish-harvesting businesses lose income when shellfish beds are closed",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "The Florida statements are about Karenia brevis, the species behind Florida red tides; other species in the genus also produce brevetoxins but are not described by those numbers.",
+    "Brevetoxins also become airborne when wave action breaks cells open, causing respiratory irritation on beaches."
+  ]
+}
