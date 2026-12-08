@@ -61,6 +61,7 @@ export default function BloomPanel({
   const invalid = !from || !to || from > to;
   const loading = state.state === "loading";
   const sampled = Boolean(target.sampled);
+  const dirty = state.state === "ready" && (from !== range.from || to !== range.to);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -70,6 +71,7 @@ export default function BloomPanel({
             <Badge tone="aqua">Sentinel-2 L2A</Badge>
             <Badge tone="neutral">{sampled ? "55 km sample" : "single scene"}</Badge>
             {state.state === "ready" ? <Badge tone="amber">{state.result.scene.datetime.slice(0, 10)}</Badge> : null}
+            {dirty ? <Badge tone="amber">dates changed</Badge> : null}
           </div>
           <h2 className="mt-1 text-sm font-semibold text-foam">
             {sampled ? `Bloom sample near ${target.label}` : `Bloom evidence over ${target.label}`}
@@ -129,7 +131,7 @@ export default function BloomPanel({
             onClick={() => onRun(from, to)}
             className="rounded-md bg-aqua px-2.5 py-1.5 text-[10px] font-semibold text-abyss hover:brightness-110 disabled:opacity-40"
           >
-            {state.state === "ready" ? "Query this range" : "Read scene"}
+            {dirty ? "Query new dates" : state.state === "ready" ? "Query this range" : "Read scene"}
           </button>
           {loading ? (
             <button type="button" onClick={onCancel} className="rounded-md border border-line px-2.5 py-1.5 text-[10px] text-mist hover:border-rose/50 hover:text-rose">
@@ -142,6 +144,12 @@ export default function BloomPanel({
           The query uses a single Sentinel-2 sample box centred on the searched area and your exact dates. A large search is reduced to a 55 km sample because
           one tile cannot cover it; both boxes are shown above. No scene is invented if none qualifies.
         </p>
+        {dirty ? (
+          <p className="mt-1.5 rounded border border-amber/30 bg-amber/10 px-2 py-1 text-[9px] leading-snug text-amber/90">
+            The scene below is still the applied range {range.from} to {range.to}. Press “Query new dates” to replace it; the fields alone do not change the
+            result.
+          </p>
+        ) : null}
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">

@@ -40,9 +40,18 @@ interface Meta {
 
 type Bbox = [number, number, number, number];
 
+type Ring = number[][];
+
+type AreaPolygon = {
+  type: "Polygon" | "MultiPolygon";
+  coordinates: Ring[] | Ring[][];
+};
+
 interface SearchArea {
   label: string;
   bbox: Bbox;
+  /** Present when the reader clicked a real water polygon. */
+  polygon?: AreaPolygon;
 }
 
 function isoDaysAgo(days: number): string {
@@ -65,6 +74,56 @@ function bboxDistanceKm(lat: number, lon: number, bbox: Bbox): number {
   const clampedLat = Math.min(n, Math.max(s, lat));
   const clampedLon = Math.min(e, Math.max(w, lon));
   return haversineKm(lat, lon, clampedLat, clampedLon);
+}
+
+function ringContains(lon: number, lat: number, ring: Ring): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [xi, yi] = ring[i];
+    const [xj, yj] = ring[j];
+    if ((yi > lat) !== (yj > lat) && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+function ringDistanceKm(lat: number, lon: number, ring: Ring): number {
+  const latScale = 110.574;
+  const lonScale = 111.32 * Math.cos((lat * Math.PI) / 180);
+  let best = Infinity;
+  for (let i = 0; i < ring.length; i += 1) {
+    const [x1, y1] = ring[i];
+    const [x2, y2] = ring[(i + 1) % ring.length];
+    const dx = (x2 - x1) * lonScale;
+    const dy = (y2 - y1) * latScale;
+    const px = (lon - x1) * lonScale;
+    const py = (lat - y1) * latScale;
+    const length = dx * dx + dy * dy;
+    const t = length === 0 ? 0 : Math.max(0, Math.min(1, (px * dx + py * dy) / length));
+    const d = Math.hypot(px - t * dx, py - t * dy);
+    if (d < best) best = d;
+  }
+  return best;
+}
+
+function polygons(polygon: AreaPolygon): Ring[][] {
+  return polygon.type === "Polygon" ? [polygon.coordinates as Ring[]] : (polygon.coordinates as Ring[][]);
+}
+
+function polygonDistanceKm(lat: number, lon: number, polygon: AreaPolygon): number {
+  let best = Infinity;
+  for (const rings of polygons(polygon)) {
+    for (const ring of rings) best = Math.min(best, ringDistanceKm(lat, lon, ring));
+  }
+  return best;
+}
+
+function clusterTouchesPolygon(lat: number, lon: number, radiusKm: number, polygon: AreaPolygon): boolean {
+  for (const rings of polygons(polygon)) {
+    const [outer, ...holes] = rings;
+    if (ringContains(lon, lat, outer) && !holes.some((hole) => ringContains(lon, lat, hole))) return true;
+    if (polygonDistanceKm(lat, lon, { type: "Polygon", coordinates: rings }) <= Math.max(1, radiusKm)) return true;
+  }
+  return false;
 }
 
 /**
@@ -155,7 +214,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
   const [searchArea, setSearchArea] = useState<SearchArea | null>(null);
   const [evidenceVisible, setEvidenceVisible] = useState(true);
   const [selectedCluster, setSelectedCluster] = useState<number | null>(null);
-  const [colorByGenus, setColorByGenus] = useState(true);
+  const [colorByGenus, setColorByGenus] = useState(false);
   const [evidenceGenus, setEvidenceGenus] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -193,8 +252,12 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
   const areaEvidence = useMemo(() => {
     if (!searchArea) return null;
     const rows = EVIDENCE.map((cluster, index) => {
-      const distanceKm = bboxDistanceKm(cluster.lat, cluster.lon, searchArea.bbox);
-      const touches = distanceKm <= Math.max(1, cluster.radiusKm);
+      const distanceKm = searchArea.polygon
+        ? polygonDistanceKm(cluster.lat, cluster.lon, searchArea.polygon)
+        : bboxDistanceKm(cluster.lat, cluster.lon, searchArea.bbox);
+      const touches = searchArea.polygon
+        ? clusterTouchesPolygon(cluster.lat, cluster.lon, cluster.radiusKm, searchArea.polygon)
+        : distanceKm <= Math.max(1, cluster.radiusKm);
       return { index, cluster, distanceKm, touches };
     });
     const touching = rows.filter((row) => row.touches).sort((a, b) => b.cluster.records - a.cluster.records);
@@ -386,7 +449,11 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
       // A water-body click is a search area too: the occurrence layer and
       // Sentinel-2 panel follow the polygon the reader actually selected.
       bloomRun.current += 1;
-      setSearchArea({ label: body.name ?? "selected water body", bbox: body.bbox });
+      setSearchArea({
+        label: body.name ?? "selected water body",
+        bbox: body.bbox,
+        polygon: data.geojson as AreaPolygon,
+      });
       setEvidenceVisible(true);
       setEvidenceGenus("");
       setColorByGenus(false);
@@ -479,7 +546,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
     setMode("explore");
     setPanel("evidence");
     setEvidenceVisible(true);
-    setColorByGenus(searchArea ? false : true);
+    setColorByGenus(false);
     setSelectedCluster(null);
   }, [searchArea]);
 
@@ -488,7 +555,8 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
     setSearchArea(null);
     setSelectedCluster(null);
     setEvidenceVisible(true);
-    setColorByGenus(true);
+    setColorByGenus(false);
+    setEvidenceGenus("");
     setBloom({ state: "idle" });
     setBloomTarget(null);
     setBloomVisible(false);
@@ -504,7 +572,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
       setPanel("evidence");
       setEvidenceVisible(true);
       setSelectedCluster(index);
-      setColorByGenus(searchArea ? false : true);
+      setColorByGenus(false);
       setFocus({ lat: cluster.lat, lon: cluster.lon, zoom: 5.2, pitch: 20 });
     },
     [searchArea],
@@ -901,7 +969,15 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
           >
             ● {areaEvidence.indices.length} in {searchArea.label.split(",")[0]}
           </button>
-        ) : null}
+        ) : (
+          <button
+            type="button"
+            onClick={openEvidence}
+            className="shrink-0 rounded-full border border-sky/40 bg-sky/10 px-2.5 py-1 text-[10px] font-medium text-sky backdrop-blur"
+          >
+            ◍ {EVIDENCE.length} evidence
+          </button>
+        )}
         {KINDS.map((k) => (
           <button
             key={k.id}
