@@ -1,0 +1,225 @@
+[
+  {
+    "slug": "lake-natron-tanzania",
+    "name": "Lake Natron · Arthrospira soda lake",
+    "kind": "editorial",
+    "lat": -2.409,
+    "lon": 36.045,
+    "radiusKm": 18,
+    "habitat": "Hypersaline alkaline soda lake (natron/trona brine)",
+    "waterType": "alkaline",
+    "description": "Closed-basin soda lake on the East African Rift floor, fed by alkaline springs and the Ewaso Ngiro. Evaporation concentrates sodium carbonate/bicarbonate brine to pH around 9.5 and conductivity of roughly 52 mS/cm at the sampling stations reported in the cited survey. Phytoplankton is dominated by Arthrospira fusiformis, with Navicula/Nitzschia diatoms and Chlorella, Chlorococcum and Scenedesmus green algae also recorded. The lake is a Ramsar site and the sole regular breeding ground of lesser flamingos, so field access is restricted and any sampling needs permits.",
+    "salinityMinPsu": 25,
+    "salinityMaxPsu": 60,
+    "salinityTypicalPsu": 40,
+    "salinityBasis": "inferred from reported conductivity (52 mS/cm) and soda-brine composition; not a direct PSU measurement",
+    "tempMinC": 20,
+    "tempMaxC": 41,
+    "phMin": 9.2,
+    "phMax": 10.5,
+    "genera": { "arthrospira": 1 },
+    "records": 0,
+    "recordSources": {},
+    "datasetCount": 0,
+    "sources": [
+      {
+        "label": "Cyanobacteria and cyanobacterial toxins in the alkaline-saline Lakes Natron and Momela, Tanzania (Sokoine University of Agriculture repository)",
+        "url": "https://www.suaire.sua.ac.tz/server/api/core/bitstreams/4e4b38e3-2eae-4c81-bda9-6a032dc3b123/content"
+      },
+      { "label": "GBIF — Arthrospira occurrence records (cross-check)", "url": "https://www.gbif.org/species/3218397" }
+    ],
+    "editor": "PhycoLens editorial",
+    "editorialNote": "Coordinates are the lake centre, not a sampling station."
+  },
+  {
+    "slug": "great-salt-lake-north-arm",
+    "name": "Great Salt Lake · north arm brine",
+    "kind": "editorial",
+    "lat": 41.28,
+    "lon": -112.55,
+    "radiusKm": 25,
+    "habitat": "Hypersaline terminal lake, NaCl-dominated, near saturation in the north arm",
+    "waterType": "hypersaline",
+    "description": "The north arm of Great Salt Lake, cut off by the railway causeway, is the classic Dunaliella system: total salt reached roughly 332 g/L in the 2010s and Dunaliella salina was the dominant planktonic alga at 200–1,000 cells/mL (peaks 3,000–10,000), with Dunaliella viridis on shaded shallow margins. The lake is a dynamic, shallow terminal basin — salinity tracks lake level, so historic measurements do not transfer directly to today.",
+    "salinityMinPsu": 250,
+    "salinityMaxPsu": 330,
+    "salinityTypicalPsu": 300,
+    "salinityBasis": "converted from reported total salt ~332 g/L in the north arm",
+    "tempMinC": 0,
+    "tempMaxC": 30,
+    "phMin": 7.5,
+    "phMax": 8.6,
+    "genera": { "dunaliella": 1 },
+    "records": 0,
+    "recordSources": {},
+    "datasetCount": 0,
+    "sources": [
+      {
+        "label": "Oren A. (2014) The ecology of Dunaliella in high-salt environments. J Biol Res-Thessaloniki 21:23",
+        "url": "https://doi.org/10.1186/s40709-014-0023-y"
+      },
+      {
+        "label": "Brock T.D. (1975) Salinity and the ecology of Dunaliella from Great Salt Lake. Microbiology 89:285–294",
+        "url": "https://doi.org/10.1099/00221287-89-2-285"
+      }
+    ],
+    "editor": "PhycoLens editorial",
+    "editorialNote": "Salinity is climatically variable; re-measure before planning a culture."
+  },
+  {
+    "slug": "guerrero-negro-saltworks",
+    "name": "Guerrero Negro saltworks · hypersaline mats",
+    "kind": "editorial",
+    "lat": 27.63,
+    "lon": -113.83,
+    "radiusKm": 20,
+    "habitat": "Industrial solar saltworks and lagoon, thick hypersaline microbial mats",
+    "waterType": "hypersaline",
+    "description": "The world's largest solar saltworks, on the Pacific side of Baja California Sur. Its evaporator ponds and adjacent lagoon carry laminated hypersaline microbial mats that have been a model system for mat ecology and molecular diversity (bacteria dominate; cyanobacteria are the mat builders). Brines progress from seawater to NaCl saturation across the pond series, giving a natural salinity gradient in a few kilometres.",
+    "salinityMinPsu": 35,
+    "salinityMaxPsu": 300,
+    "salinityTypicalPsu": 120,
+    "salinityBasis": "evaporator series spans seawater to saturation; typical value is mid-gradient",
+    "tempMinC": 12,
+    "tempMaxC": 34,
+    "phMin": 7.0,
+    "phMax": 8.8,
+    "genera": { "dunaliella": 1, "porphyridium": 0.5 },
+    "records": 0,
+    "recordSources": {},
+    "datasetCount": 0,
+    "sources": [
+      {
+        "label": "Ley R.E. et al. (2006) Unexpected diversity and complexity of the Guerrero Negro hypersaline microbial mat. Appl Environ Microbiol 72:3685–3695",
+        "url": "https://doi.org/10.1128/AEM.72.5.3685-3695.2006"
+      }
+    ],
+    "editor": "PhycoLens editorial",
+    "editorialNote": "Industrial site — access is by permission from the operating salt company."
+  },
+  {
+    "slug": "mushroom-spring-yellowstone",
+    "name": "Mushroom Spring · thermophilic cyanobacterial mat",
+    "kind": "editorial",
+    "lat": 44.539,
+    "lon": -110.797,
+    "radiusKm": 1,
+    "habitat": "Alkaline siliceous hot spring, 50–72 °C outflow, pH 7–9",
+    "waterType": "hot spring",
+    "description": "A alkaline siliceous spring in Yellowstone's Lower Geyser Basin whose outflow supports one of the best-studied thermophilic cyanobacterial mat communities on Earth. Synechococcus dominates the 52–74 °C green mat zone (NPS figures give pH 7–9 for that genus), with Phormidium and Oscillatoria mats in cooler runoff and Chloroflexus below. The spring is a research site inside a national park; collecting requires a permit.",
+    "salinityMinPsu": 0.3,
+    "salinityMaxPsu": 2,
+    "salinityTypicalPsu": 1,
+    "salinityBasis": "fresh siliceous spring water; low dissolved solids dominated by silica and bicarbonate",
+    "tempMinC": 45,
+    "tempMaxC": 74,
+    "phMin": 7.0,
+    "phMax": 9.0,
+    "genera": { "arthrospira": 0.2 },
+    "records": 0,
+    "recordSources": {},
+    "datasetCount": 0,
+    "sources": [
+      {
+        "label": "Ward D.M. et al. (2006) Cyanobacterial ecotypes in the microbial mat community of Mushroom Spring. Phil Trans R Soc B 361:1997–2008",
+        "url": "https://doi.org/10.1098/rstb.2006.1919"
+      },
+      { "label": "NPS — Thermophilic Bacteria, Yellowstone National Park", "url": "https://www.nps.gov/yell/learn/nature/thermophilic-bacteria.htm" }
+    ],
+    "editor": "PhycoLens editorial",
+    "editorialNote": "Protected research site; the target organisms are cyanobacteria, not the ten production genera, so treat it as an extremophile-enzyme prospect rather than a culture source."
+  },
+  {
+    "slug": "mcMurdo-ice-shelf-meltwater-ponds",
+    "name": "McMurdo Ice Shelf · meltwater ponds",
+    "kind": "editorial",
+    "lat": -78.02,
+    "lon": 165.55,
+    "radiusKm": 25,
+    "habitat": "Ice-based, multiyear meltwater ponds with benthic microbial mats",
+    "waterType": "meltwater",
+    "description": "The undulating McMurdo Ice Shelf (Bratina Island area) holds one of the largest networks of ice-based meltwater ponds in Antarctica. Benthic microbial mats supply most of the biomass and biodiversity; community composition sorts strongly along a salinity gradient, with Proteobacteria and Cyanobacteria dominant and sulfate a major salt constituent in the Bratina ponds. Ponds are long-lasting but physicochemically unstable across years.",
+    "salinityMinPsu": 0.5,
+    "salinityMaxPsu": 60,
+    "salinityTypicalPsu": 12,
+    "salinityBasis": "ponds span fresh meltwater to evaporatively concentrated brine; typical value is a mid-range pond",
+    "tempMinC": -5,
+    "tempMaxC": 8,
+    "phMin": 6.5,
+    "phMax": 9.5,
+    "genera": {},
+    "records": 0,
+    "recordSources": {},
+    "datasetCount": 0,
+    "sources": [
+      {
+        "label": "Jackson E.E., Hawes I., Jungblut A.D. (2021) 16S and 18S rRNA gene diversity in microbial mat communities in meltwater ponds on the McMurdo Ice Shelf. Polar Biology 44:823–836",
+        "url": "https://doi.org/10.1007/s00300-021-02843-2"
+      }
+    ],
+    "editor": "PhycoLens editorial",
+    "editorialNote": "Antarctic access is governed by the Antarctic Treaty permit system (and NZ/US programmes)."
+  },
+  {
+    "slug": "lake-vanda-wright-valley",
+    "name": "Lake Vanda · perennially ice-covered mat lake",
+    "kind": "editorial",
+    "lat": -77.532,
+    "lon": 161.573,
+    "radiusKm": 5,
+    "habitat": "Perennially ice-covered closed-basin lake, Dry Valleys",
+    "waterType": "meltwater",
+    "description": "A permanently ice-covered lake in Wright Valley with laminated photosynthetic microbial mats from below the ice to over 40 m depth. Mats accrete roughly 0.3 mm per year; orange-brown surface laminae are dominated by Leptolyngbya, with Oscillatoria and Phormidium morphotypes beneath. Light, not temperature, is the master variable — irradiance falls off steeply with depth under ice cover.",
+    "salinityMinPsu": 0.2,
+    "salinityMaxPsu": 3,
+    "salinityTypicalPsu": 1,
+    "salinityBasis": "fresh to slightly brackish surface water; deep brine layers excluded",
+    "tempMinC": -2,
+    "tempMaxC": 8,
+    "phMin": 7.0,
+    "phMax": 8.6,
+    "genera": {},
+    "records": 0,
+    "recordSources": {},
+    "datasetCount": 0,
+    "sources": [
+      {
+        "label": "Hawes I. et al. (2013) Timescales of growth response of microbial mats to environmental change in an ice-covered Antarctic lake. Biology 2:151–176",
+        "url": "https://doi.org/10.3390/biology2010151"
+      }
+    ],
+    "editor": "PhycoLens editorial",
+    "editorialNote": "Permit-controlled Antarctic Specially Managed Area."
+  },
+  {
+    "slug": "dead-sea-seeps",
+    "name": "Dead Sea · nearshore freshwater seeps",
+    "kind": "editorial",
+    "lat": 31.5,
+    "lon": 35.5,
+    "radiusKm": 12,
+    "habitat": "Hypersaline lake; phototrophic mats only at diluting freshwater seeps",
+    "waterType": "hypersaline",
+    "description": "One of the most hypersaline lakes on Earth. Cyanobacterial and diatom mats were long thought absent, but mats occur at underwater freshwater seeps where the brine is locally diluted. Diatoms (Navicula-affiliated) grew in culture to 40 % Dead Sea water (14 % TDS) and unicellular Euhalothece cyanobacteria to 70 % Dead Sea water (24.5 % TDS). Organisms there survive salinity swings of minutes to hours, which makes the site interesting for halotolerance traits rather than for biomass.",
+    "salinityMinPsu": 80,
+    "salinityMaxPsu": 340,
+    "salinityTypicalPsu": 280,
+    "salinityBasis": "Dead Sea surface brine is near 28–34 % TDS; seeps locally far lower",
+    "tempMinC": 15,
+    "tempMaxC": 35,
+    "phMin": 5.8,
+    "phMax": 7.2,
+    "genera": {},
+    "records": 0,
+    "recordSources": {},
+    "datasetCount": 0,
+    "sources": [
+      {
+        "label": "Ionescu D. et al. (2015) Spatial distribution of diatom and cyanobacterial mats in the Dead Sea is determined by response to rapid salinity fluctuations. Extremophiles 19:187–199",
+        "url": "https://doi.org/10.1007/s00792-014-0686-1"
+      }
+    ],
+    "editor": "PhycoLens editorial",
+    "editorialNote": "Seeps are patchy and shift; verify on site. Brine is hazardous (density, caustic MgCl2)."
+  }
+]

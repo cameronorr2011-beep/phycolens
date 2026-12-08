@@ -1,0 +1,249 @@
+{
+  "generatedAt": "2026-12-07T23:51:06.389Z",
+  "taxa": [
+    {
+      "key": "arthrospira",
+      "label": "Arthrospira / Spirulina",
+      "resolved": [
+        {
+          "source": "GBIF",
+          "name": "Arthrospira",
+          "usageKey": 3218397,
+          "rank": "GENUS",
+          "total": 1057,
+          "datasetCount": 20
+        },
+        {
+          "source": "GBIF",
+          "name": "Spirulina",
+          "usageKey": 102610822,
+          "rank": "GENUS",
+          "total": 0,
+          "datasetCount": 0
+        },
+        {
+          "source": "OBIS",
+          "name": "Arthrospira",
+          "total": 79,
+          "usageKey": null,
+          "rank": "genus",
+          "datasetCount": 0
+        }
+      ]
+    },
+    {
+      "key": "chlorella",
+      "label": "Chlorella",
+      "resolved": [
+        {
+          "source": "GBIF",
+          "name": "Chlorella",
+          "usageKey": 102979030,
+          "rank": "GENUS",
+          "total": 0,
+          "datasetCount": 0
+        },
+        {
+          "source": "OBIS",
+          "name": "Chlorella",
+          "total": 454,
+          "usageKey": null,
+          "rank": "genus",
+          "datasetCount": 0
+        }
+      ]
+    },
+    {
+      "key": "nannochloropsis",
+      "label": "Nannochloropsis",
+      "resolved": [
+        {
+          "source": "GBIF",
+          "name": "Nannochloropsis",
+          "usageKey": 3201505,
+          "rank": "GENUS",
+          "total": 4798,
+          "datasetCount": 20
+        },
+        {
+          "source": "OBIS",
+          "name": "Nannochloropsis",
+          "total": 4085,
+          "usageKey": null,
+          "rank": "genus",
+          "datasetCount": 0
+        }
+      ]
+    },
+    {
+      "key": "dunaliella",
+      "label": "Dunaliella",
+      "resolved": [
+        {
+          "source": "GBIF",
+          "name": "Dunaliella",
+          "usageKey": 2687976,
+          "rank": "GENUS",
+          "total": 503,
+          "datasetCount": 20
+        },
+        {
+          "source": "OBIS",
+          "name": "Dunaliella",
+          "total": 186,
+          "usageKey": null,
+          "rank": "genus",
+          "datasetCount": 0
+        }
+      ]
+    },
+    {
+      "key": "haematococcus",
+      "label": "Haematococcus",
+      "resolved": [
+        {
+          "source": "GBIF",
+          "name": "Haematococcus",
+          "usageKey": 315581575,
+          "rank": "GENUS",
+          "total": 0,
+          "datasetCount": 0
+        },
+        {
+          "source": "OBIS",
+          "name": "Haematococcus",
+          "total": 3,
+          "usageKey": null,
+          "rank": "genus",
+          "datasetCount": 0
+        }
+      ]
+    },
+    {
+      "key": "porphyridium",
+      "label": "Porphyridium",
+      "resolved": [
+        {
+          "source": "GBIF",
+          "name": "Porphyridium",
+          "usageKey": 7790038,
+          "rank": "GENUS",
+          "total": 1208,
+          "datasetCount": 20
+        },
+        {
+          "source": "OBIS",
+          "name": "Porphyridium",
+          "total": 1193,
+          "usageKey": null,
+          "rank": "genus",
+          "datasetCount": 0
+        }
+      ]
+    },
+    {
+      "key": "tetraselmis",
+      "label": "Tetraselmis",
+      "resolved": [
+        {
+          "source": "GBIF",
+          "name": "Tetraselmis",
+          "usageKey": 2688033,
+          "rank": "GENUS",
+          "total": 18078,
+          "datasetCount": 20
+        },
+        {
+          "source": "OBIS",
+          "name": "Tetraselmis",
+          "total": 16824,
+          "usageKey": null,
+          "rank": "genus",
+          "datasetCount": 0
+        }
+      ]
+    },
+    {
+      "key": "tisochrysis",
+      "label": "Tisochrysis / Isochrysis",
+      "resolved": [
+        {
+          "source": "GBIF",
+          "name": "Tisochrysis",
+          "usageKey": 8378375,
+          "rank": "GENUS",
+          "total": 6,
+          "datasetCount": 2
+        },
+        {
+          "source": "GBIF",
+          "name": "Isochrysis",
+          "usageKey": 3202305,
+          "rank": "GENUS",
+          "total": 1405,
+          "datasetCount": 20
+        },
+        {
+          "source": "OBIS",
+          "name": "Isochrysis",
+          "total": 1313,
+          "usageKey": null,
+          "rank": "genus",
+          "datasetCount": 0
+        },
+        {
+          "source": "OBIS",
+          "name": "Tisochrysis",
+          "total": 1,
+          "usageKey": null,
+          "rank": "genus",
+          "datasetCount": 0
+        }
+      ]
+    },
+    {
+      "key": "botryococcus",
+      "label": "Botryococcus",
+      "resolved": [
+        {
+          "source": "GBIF",
+          "name": "Botryococcus",
+          "usageKey": 2642015,
+          "rank": "GENUS",
+          "total": 7855,
+          "datasetCount": 20
+        },
+        {
+          "source": "OBIS",
+          "name": "Botryococcus",
+          "total": 2727,
+          "usageKey": null,
+          "rank": "genus",
+          "datasetCount": 0
+        }
+      ]
+    },
+    {
+      "key": "scenedesmus",
+      "label": "Scenedesmus",
+      "resolved": [
+        {
+          "source": "GBIF",
+          "name": "Scenedesmus",
+          "usageKey": 2640664,
+          "rank": "GENUS",
+          "total": 44695,
+          "datasetCount": 20
+        },
+        {
+          "source": "OBIS",
+          "name": "Scenedesmus",
+          "total": 11329,
+          "usageKey": null,
+          "rank": "genus",
+          "datasetCount": 0
+        }
+      ]
+    }
+  ]
+}

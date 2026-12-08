@@ -17,3 +17,4 @@ tsconfig.tsbuildinfo
 /.open-next/
 /.wrangler/
 shots/
+public/export/
