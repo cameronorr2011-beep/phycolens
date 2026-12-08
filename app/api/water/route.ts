@@ -2,15 +2,29 @@ import { NextResponse } from "next/server";
 import { fetchUsgsWater, USGS_CAPS } from "@/lib/usgs-water";
 import { validLatLon } from "@/lib/geo";
 import { fingerprint, rateLimit } from "@/lib/api";
+import { cacheControlFor, isFreshRequest, liveFreshness, lookupPrecomputed, precomputedSourceResult } from "@/lib/precomputed";
+import type { PrecomputedHit } from "@/lib/precomputed";
 
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
+const PARAMETER_LABELS: Record<string, string> = {
+  "00010": "Water temperature",
+  "63680": "Turbidity",
+  "00300": "Dissolved oxygen",
+  "00095": "Specific conductance",
+};
 
 /**
- * GET /api/water?lat=&lon=[&radiusKm=]
+ * GET /api/water?lat=&lon=[&radiusKm=][&fresh=1]
  *
  * USGS gauges near a point and their recent water temperature, turbidity,
  * dissolved oxygen and specific conductance. "No gauge within N km" is a normal
- * 200 answer with status "no_gauge", not an error and not a zero.
+ * 200 answer with status "no_gauge", not an error and not a zero — and `why`
+ * repeats that in one sentence a map can print.
+ *
+ * When a precomputed box contains the point, its water section answers first;
+ * `?fresh=1` (or a radius override) forces the live path.
  */
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -33,16 +47,114 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: `radiusKm must be between 1 and ${USGS_CAPS.maxRadiusKm}.` }, { status: 400 });
   }
 
+  const wantsLive = isFreshRequest(url.searchParams) || radiusKm != null;
+
+  if (!wantsLive) {
+    const hit = await lookupPrecomputed({ lat: coords.lat, lon: coords.lon });
+    if (hit) {
+      return NextResponse.json(precomputedPayload(hit), {
+        headers: { "cache-control": cacheControlFor(hit.freshness), "x-phycolens-answer": "precomputed" },
+      });
+    }
+  }
+
   const result = await fetchUsgsWater({ lat: coords.lat, lon: coords.lon, radiusKm });
   if (!result.ok) {
     return NextResponse.json(
-      { error: result.error.message, code: result.error.kind, source: result.error.source, meta: result.meta },
+      { error: result.error.message, code: result.error.kind, source: result.error.source, meta: result.meta, mode: "live" },
       { status: result.error.status, headers: result.error.retryAfterSeconds ? { "retry-after": String(result.error.retryAfterSeconds) } : undefined },
     );
   }
 
   return NextResponse.json(
-    { water: result.data, meta: result.meta, warnings: result.warnings },
-    { headers: { "cache-control": "public, max-age=120, s-maxage=300, stale-while-revalidate=600" } },
+    {
+      water: result.data,
+      meta: result.meta,
+      warnings: result.warnings,
+      mode: "live",
+      /** One sentence the map can print instead of a bare zero. */
+      why:
+        result.data.status === "measurements"
+          ? null
+          : result.data.status === "no_gauge"
+            ? `No USGS gauge within ${result.data.query.radiusKm} km reports any of the four parameters. This is a coverage gap, not a measurement of zero.`
+            : `${result.data.gauges.length} gauge(s) exist within ${result.data.query.radiusKm} km but none reports a current value for the four parameters. Missing, not zero.`,
+      freshness: liveFreshness([{ source: "usgs", fetchedAt: result.meta.fetchedAt, cached: result.meta.cached }], result.meta.fetchedAt),
+      liveCache: {
+        state: result.meta.cached ? "hit" : "miss",
+        note: result.meta.cached ? "Served from this instance's in-memory cache; USGS was not asked again for this point." : "Fetched from USGS for this call.",
+      },
+      precomputedSkipped: wantsLive
+        ? { reason: isFreshRequest(url.searchParams) ? "fresh=1 was requested." : "radiusKm override present." }
+        : { reason: "No precomputed box contains this point." },
+    },
+    { headers: { "cache-control": "public, max-age=120, s-maxage=300, stale-while-revalidate=600", "x-phycolens-answer": "live" } },
   );
+}
+
+/**
+ * The water section of a precomputed box, in the live endpoint's field names.
+ * `missingParameters` is rebuilt from the stored measurements so a client sees the
+ * same "which of the four are missing and why" shape it gets live.
+ */
+function precomputedPayload(hit: PrecomputedHit) {
+  const { box, entry, freshness } = hit;
+  const water = box.summary.water;
+  const measurements = water?.measurements ?? [];
+  const present = new Set(measurements.map((m) => m.parameterCode));
+  const message = water?.message ?? "This box has no water section.";
+  const missingParameters = Object.entries(PARAMETER_LABELS)
+    .filter(([code]) => !present.has(code))
+    .map(([code, label]) => ({ code, label, reason: message }));
+
+  const why =
+    water?.status === "measurements"
+      ? null
+      : water?.status === "no_gauge"
+        ? "No USGS gauge within the precomputed search radius reports any of the four parameters. This is a coverage gap, not a measurement of zero."
+        : `${water?.gauges?.length ?? 0} gauge(s) exist near this box but none reported a current value. Missing, not zero.`;
+
+  return {
+    water: {
+      status: water?.status ?? "no_gauge",
+      query: { lat: box.centroid.lat, lon: box.centroid.lon, radiusKm: 25 },
+      gauges: water?.gauges ?? [],
+      measurements,
+      parametersRequested: Object.entries(PARAMETER_LABELS).map(([code, label]) => ({ code, label, unit: "" })),
+      missingParameters,
+      message,
+      coverage: {
+        inUsgsCoverage: box.summary.missing.some((m) => m.source === "usgs") ? false : undefined,
+        note: box.summary.missing.find((m) => m.source === "usgs")?.reason ?? "USGS answered when this box was built.",
+      },
+      cap: {
+        radiusKm: 25,
+        maxRadiusKm: USGS_CAPS.maxRadiusKm,
+        maxGauges: USGS_CAPS.maxGauges,
+        staleAfterHours: USGS_CAPS.staleAfterHours,
+        ttlSeconds: 0,
+        note: "Precomputed: the nearest gauges within 25 km when the box was built. Nothing is interpolated; add ?fresh=1 to re-read USGS now.",
+      },
+      fetchedAt: water?.fetchedAt ?? null,
+    },
+    meta: precomputedSourceResult("usgs", "USGS Water Data (precomputed)", water ?? null, water?.fetchedAt ?? box.generatedAt, entry.url ?? "").meta,
+    warnings: [
+      "Served from the precomputed box file; USGS was not asked for this call.",
+      ...(freshness.stale ? [`This answer is stale: ${freshness.staleReasons.join(" ")}`] : []),
+      ...(water?.status === "no_gauge" ? ["No gauge covers this box, so a zero here would be meaningless; none is reported."] : []),
+    ],
+    mode: "precomputed" as const,
+    why,
+    freshness,
+    precomputed: {
+      key: box.key,
+      name: box.name,
+      bbox: box.bbox,
+      generatedAt: box.generatedAt,
+      command: box.command,
+      coverage: hit.coverage,
+      servedAt: entry.url ?? "",
+      stale: freshness.stale,
+    },
+  };
 }
