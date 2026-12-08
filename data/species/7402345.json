@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 7402345,
+  "targetKey": "pseudo-nitzschia",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Pseudo-nitzschia H.Peragallo, 1900",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7402345",
+        "retrievedAt": "2026-12-08T19:59:45.617Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Pseudo-nitzschia",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7402345",
+        "retrievedAt": "2026-12-08T19:59:45.617Z"
+      }
+    },
+    "authorship": {
+      "value": "H.Peragallo, 1900",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7402345",
+        "retrievedAt": "2026-12-08T19:59:45.617Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7402345",
+        "retrievedAt": "2026-12-08T19:59:45.617Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7402345",
+        "retrievedAt": "2026-12-08T19:59:45.617Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "プセウドニッチア属",
+          "language": "jpn",
+          "source": "WRiMS"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7402345/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:59:45.617Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Chromista",
+          "key": 4
+        },
+        {
+          "rank": "phylum",
+          "name": "Ochrophyta",
+          "key": 98
+        },
+        {
+          "rank": "class",
+          "name": "Bacillariophyceae",
+          "key": 7947184
+        },
+        {
+          "rank": "order",
+          "name": "Bacillariales",
+          "key": 7489174
+        },
+        {
+          "rank": "family",
+          "name": "Bacillariaceae",
+          "key": 8316869
+        },
+        {
+          "rank": "genus",
+          "name": "Pseudo-nitzschia",
+          "key": 7402345
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7402345",
+        "retrievedAt": "2026-12-08T19:59:45.617Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 412266,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=7402345&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:45.617Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "FR",
+          "name": "France",
+          "records": 164920
+        },
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 58884
+        },
+        {
+          "code": "ES",
+          "name": "Spain",
+          "records": 17507
+        },
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 17173
+        },
+        {
+          "code": "DE",
+          "name": "Germany",
+          "records": 16703
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=7402345&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:45.617Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "64f0bab7-5fa1-4620-af16-2615669db9cb",
+          "title": "Dataset of French Observation and Monitoring program for Phytoplankton and Hydrology in coastal waters since 1987",
+          "records": 66269
+        },
+        {
+          "key": "da6b7fa1-a8c4-4afb-bcfc-2836a1e85f81",
+          "title": "Macrophytes occurrence data within French Mediterranen Lagoon since 2006",
+          "records": 66269
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:59:45.617Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Pseudo-nitzschia is distributed from equatorial to polar regions and comprises more than 57 species, some capable of producing domoic acid.",
+        "citation": {
+          "title": "Spatiotemporal transitions in Pseudo-nitzschia species assemblages and domoic acid along the Alaska coast",
+          "publisher": "PLOS One (PubMed Central PMC10032537)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10032537",
+          "quote": "The toxic diatom genus Pseudo-nitzschia is distributed from equatorial to polar regions and is comprised of >57 species, some capable of producing the neurotoxin domoic acid (DA).",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": null,
+    "bloomPotential": [
+      {
+        "statement": "An unprecedented Pseudo-nitzschia bloom in the Gulf of Maine in 2016 caused the region's first domoic-acid induced shellfishery closures.",
+        "citation": {
+          "title": "Projected effects of climate change on Pseudo-nitzschia bloom dynamics in the Gulf of Maine",
+          "publisher": "Journal of Marine Systems (PubMed Central PMC9495272)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9495272",
+          "quote": "In 2016 in the Gulf of Maine (GOM), an unprecedented Pseudo-nitzschia bloom led to the first domoic-acid induced shellfishery closures in the region.",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ],
+    "knownToxins": [
+      {
+        "statement": "Twenty-six Pseudo-nitzschia species have been confirmed to produce domoic acid, a neurotoxin that can cause amnesic shellfish poisoning.",
+        "citation": {
+          "title": "Projected effects of climate change on Pseudo-nitzschia bloom dynamics in the Gulf of Maine",
+          "publisher": "Journal of Marine Systems (PubMed Central PMC9495272)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9495272",
+          "quote": "Twenty-six species have been confirmed to produce domoic acid (DA), a neurotoxin that can cause amnesic shellfish poisoning.",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ],
+    "aquacultureUse": [
+      {
+        "statement": "Pseudo-nitzschia blooms damage aquaculture farms through domoic acid, not by being farmed.",
+        "citation": {
+          "title": "Changes in the Composition of Bloom-Forming Toxic Pseudo-nitzschia Diatoms in Surface Waters in Ussuri Bay, Northwestern Sea of Japan, during the Autumn Seasons of 2017-2022",
+          "publisher": "Journal of Marine Science and Engineering (MDPI), 2023",
+          "url": "https://www.mdpi.com/2077-1312/11/5/1024",
+          "quote": "Diatoms of the genus Pseudo-nitzschia are producers of the neurotoxin domoic acid that causes serious damage to marine fauna and aquaculture farms.",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "salinityTolerance: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "Not every species is toxic: toxicity varies with species and strain, and the toxin claim states how many species are confirmed producers."
+  ]
+}

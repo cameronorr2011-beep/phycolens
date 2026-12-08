@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 8327141,
+  "targetKey": "dinophysis",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Dinophysis Ehrenberg, 1839",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8327141",
+        "retrievedAt": "2026-12-08T19:59:46.974Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Dinophysis",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8327141",
+        "retrievedAt": "2026-12-08T19:59:46.974Z"
+      }
+    },
+    "authorship": {
+      "value": "Ehrenberg, 1839",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8327141",
+        "retrievedAt": "2026-12-08T19:59:46.974Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8327141",
+        "retrievedAt": "2026-12-08T19:59:46.974Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8327141",
+        "retrievedAt": "2026-12-08T19:59:46.974Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "ディノフィシス属",
+          "language": "jpn",
+          "source": "WRiMS"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8327141/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:59:46.974Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Chromista",
+          "key": 4
+        },
+        {
+          "rank": "phylum",
+          "name": "Myzozoa",
+          "key": 8770992
+        },
+        {
+          "rank": "class",
+          "name": "Dinophyceae",
+          "key": 9049014
+        },
+        {
+          "rank": "order",
+          "name": "Dinophysiales",
+          "key": 8998220
+        },
+        {
+          "rank": "family",
+          "name": "Dinophysaceae",
+          "key": 8184307
+        },
+        {
+          "rank": "genus",
+          "name": "Dinophysis",
+          "key": 8327141
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8327141",
+        "retrievedAt": "2026-12-08T19:59:46.974Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 226116,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=8327141&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:46.974Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "FR",
+          "name": "France",
+          "records": 67841
+        },
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 34858
+        },
+        {
+          "code": "DK",
+          "name": "Denmark",
+          "records": 10410
+        },
+        {
+          "code": "DE",
+          "name": "Germany",
+          "records": 9649
+        },
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 9460
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=8327141&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:46.974Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "9ba38fd3-e318-4623-bb86-2c5b5131ce9d",
+          "title": "ICES Phytoplankton Community dataset",
+          "records": 40699
+        },
+        {
+          "key": "6d56415d-b007-4273-9c74-bcd6b2467434",
+          "title": "The CPR Survey",
+          "records": 18872
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:59:46.974Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Dinophysis acuta is a neritic species of temperate and cold-temperate seas that blooms in stratified water in late summer and early autumn.",
+        "citation": {
+          "title": "Dinophysis Toxins: Causative Organisms, Distribution and Fate in Shellfish",
+          "publisher": "Marine Drugs (PubMed Central PMC3917280)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3917280/",
+          "quote": "D. acuta is a very seasonal neritic species from temperate and cold-temperate seas that blooms in stratified waters in late summer-early autumn",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": null,
+    "bloomPotential": [
+      {
+        "statement": "Blooms of Dinophysis acuminata occur every year in an important mussel cultivation area in Port Underwood, New Zealand.",
+        "citation": {
+          "title": "A Long-Term Time Series of Dinophysis acuminata Blooms and Associated Shellfish Toxin Contamination in Port Underwood, Marlborough Sounds, New Zealand",
+          "publisher": "Toxins (MDPI), 2019",
+          "url": "https://www.mdpi.com/2072-6651/11/2/74",
+          "quote": "Blooms of the dinoflagellate Dinophysis acuminata occur every year in an important mussel cultivation area in Port Underwood, Marlborough Sounds, New Zealand.",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ],
+    "knownToxins": [
+      {
+        "statement": "Several Dinophysis species produce okadaic acid, dinophysistoxins and pectenotoxins, which cause diarrhetic shellfish poisoning even at low cell densities.",
+        "citation": {
+          "title": "Dinophysis Toxins: Causative Organisms, Distribution and Fate in Shellfish",
+          "publisher": "Marine Drugs (PubMed Central PMC3917280)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3917280/",
+          "quote": "Several Dinophysis species produce diarrhoetic toxins (okadaic acid and dinophysistoxins) and pectenotoxins, and cause gastointestinal illness, Diarrhetic Shellfish Poisoning (DSP), even at low cell densities",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ],
+    "aquacultureUse": [
+      {
+        "statement": "Dinophysis is the main threat to aquaculture in Northern Japan, Chile and Europe measured in days of shellfish harvesting bans.",
+        "citation": {
+          "title": "Dinophysis Toxins: Causative Organisms, Distribution and Fate in Shellfish",
+          "publisher": "Marine Drugs (PubMed Central PMC3917280)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3917280/",
+          "quote": "They are the main threat, in terms of days of harvesting bans, to aquaculture in Northern Japan, Chile, and Europe.",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "salinityTolerance: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "Toxin profiles vary more between strains than between species, so a Dinophysis bloom cannot be assumed toxic from its species name alone."
+  ]
+}
