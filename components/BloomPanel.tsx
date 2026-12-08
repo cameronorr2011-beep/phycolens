@@ -15,6 +15,10 @@ export interface BloomTarget {
   label: string;
   bbox: [number, number, number, number];
   sampleNote?: string;
+  /** The full searched area, when this target is a smaller Sentinel-2 sample. */
+  areaBbox?: [number, number, number, number];
+  /** True when bbox is a centre sample of a larger searched area. */
+  sampled?: boolean;
 }
 
 export interface BloomRange {
@@ -56,6 +60,7 @@ export default function BloomPanel({
 
   const invalid = !from || !to || from > to;
   const loading = state.state === "loading";
+  const sampled = Boolean(target.sampled);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -63,11 +68,15 @@ export default function BloomPanel({
         <div>
           <div className="flex flex-wrap items-center gap-1.5">
             <Badge tone="aqua">Sentinel-2 L2A</Badge>
-            <Badge tone="neutral">searched area</Badge>
+            <Badge tone="neutral">{sampled ? "55 km sample" : "single scene"}</Badge>
             {state.state === "ready" ? <Badge tone="amber">{state.result.scene.datetime.slice(0, 10)}</Badge> : null}
           </div>
-          <h2 className="mt-1 text-sm font-semibold text-foam">Bloom evidence over {target.label}</h2>
-          <p className="text-[10px] text-mist/60">NDCI chlorophyll-a proxy · one dated scene inside your date range</p>
+          <h2 className="mt-1 text-sm font-semibold text-foam">
+            {sampled ? `Bloom sample near ${target.label}` : `Bloom evidence over ${target.label}`}
+          </h2>
+          <p className="text-[10px] text-mist/60">
+            NDCI chlorophyll-a proxy · one dated scene {sampled ? "from a 55 km sample box" : "inside your date range"}
+          </p>
         </div>
         <button type="button" onClick={onClose} aria-label="Close bloom panel" className="rounded px-1.5 py-0.5 text-mist/70 hover:bg-line/40 hover:text-foam">
           ✕
@@ -77,8 +86,14 @@ export default function BloomPanel({
       <div className="border-b border-line/70 px-4 py-2.5">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <div className="text-[9px] uppercase tracking-wider text-mist/50">Area</div>
+            <div className="text-[9px] uppercase tracking-wider text-mist/50">Search area</div>
             <div className="truncate text-[11px] text-foam">{target.label}</div>
+            {target.areaBbox ? (
+              <div className="tabular text-[9px] text-mist/45">
+                {target.areaBbox[0].toFixed(3)}, {target.areaBbox[1].toFixed(3)}, {target.areaBbox[2].toFixed(3)}, {target.areaBbox[3].toFixed(3)}
+              </div>
+            ) : null}
+            <div className="mt-1 text-[9px] uppercase tracking-wider text-mist/50">Sentinel-2 sample box</div>
             <div className="tabular text-[9px] text-mist/45">
               {target.bbox[0].toFixed(3)}, {target.bbox[1].toFixed(3)}, {target.bbox[2].toFixed(3)}, {target.bbox[3].toFixed(3)}
               {target.sampleNote ? ` · ${target.sampleNote}` : ""}
@@ -124,8 +139,8 @@ export default function BloomPanel({
           {invalid ? <span className="text-[9px] text-rose/80">Start date must be on or before end date.</span> : null}
         </div>
         <p className="mt-1 text-[9px] leading-snug text-mist/40">
-          The query uses this area&apos;s W,S,E,N box and your exact dates. A single Sentinel-2 scene may not cover a very large search area, so the box is
-          sampled around the centre when needed. No scene is invented if none qualifies.
+          The query uses a single Sentinel-2 sample box centred on the searched area and your exact dates. A large search is reduced to a 55 km sample because
+          one tile cannot cover it; both boxes are shown above. No scene is invented if none qualifies.
         </p>
       </div>
 
@@ -180,7 +195,13 @@ export default function BloomPanel({
                 </Callout>
               </div>
             ) : null}
-            <BloomDetails result={state.result} label={target.label} visible={visible} onToggleVisible={onToggleVisible} />
+            <BloomDetails
+              result={state.result}
+              label={target.label}
+              sampled={sampled}
+              visible={visible}
+              onToggleVisible={onToggleVisible}
+            />
           </>
         ) : null}
       </div>
@@ -191,11 +212,13 @@ export default function BloomPanel({
 function BloomDetails({
   result,
   label,
+  sampled,
   visible,
   onToggleVisible,
 }: {
   result: BloomResult;
   label: string;
+  sampled: boolean;
   visible: boolean;
   onToggleVisible: () => void;
 }) {
@@ -213,7 +236,7 @@ function BloomDetails({
           <dd className="text-right text-foam">{formatStamp(scene.datetime)}</dd>
           <dt className="text-mist/60">Cloud cover</dt>
           <dd className="tabular text-right text-foam">{Number.isFinite(scene.cloudCover) ? `${scene.cloudCover.toFixed(2)}%` : "not reported"}</dd>
-          <dt className="text-mist/60">Box (W,S,E,N)</dt>
+          <dt className="text-mist/60">Sample box (W,S,E,N)</dt>
           <dd className="tabular text-right text-foam">
             {w.toFixed(3)}, {s.toFixed(3)}, {e.toFixed(3)}, {n.toFixed(3)}
           </dd>
@@ -236,7 +259,10 @@ function BloomDetails({
 
       <div className="mx-4 rounded-lg border border-line/70 bg-deep/50 p-2.5">
         <p className="text-[10px] leading-relaxed text-mist/75">
-          <strong className="text-foam">This is one dated scene over {label}</strong>, not a global bloom layer and not a time series. It is the latest
+          <strong className="text-foam">
+            This is one dated scene over {sampled ? `a 55 km sample box near ${label}` : `the ${label} sample box`}
+          </strong>
+          , not a global bloom layer and not a time series. It is the latest
           low-cloud scene found inside the date range you chose. NDCI is a chlorophyll-a proxy; it is not a toxin measurement and does not by itself prove a
           harmful bloom event.
         </p>

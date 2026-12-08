@@ -56,10 +56,12 @@ export default function EvidencePanel({
 }) {
   const selected = selectedIndex != null ? EVIDENCE[selectedIndex] : null;
 
-  const clusters = useMemo(() => {
-    const base = area ? area.indices.map((index) => EVIDENCE[index]).filter(Boolean) : EVIDENCE;
-    const filtered = genusFilter ? base.filter((cluster) => cluster.primaryGenus === genusFilter) : base;
-    return [...filtered].sort((a, b) => b.records - a.records);
+  const rows = useMemo(() => {
+    const base = area
+      ? area.indices.map((index) => ({ cluster: EVIDENCE[index], index })).filter((row) => Boolean(row.cluster))
+      : EVIDENCE.map((cluster, index) => ({ cluster, index }));
+    const filtered = genusFilter ? base.filter((row) => row.cluster.primaryGenus === genusFilter) : base;
+    return [...filtered].sort((a, b) => b.cluster.records - a.cluster.records);
   }, [genusFilter, area]);
 
   return (
@@ -74,11 +76,11 @@ export default function EvidencePanel({
             <Badge tone="neutral">{area ? "no rank cut" : `${EVIDENCE_META.count} clusters`}</Badge>
           </div>
           <h2 className="mt-1 text-sm font-semibold text-foam">
-            {area ? `Every recorded habitat in ${area.label}` : "Where the target genera were recorded"}
+            {area ? `Every recorded habitat touching ${area.label}` : "Where the target genera were recorded"}
           </h2>
           <p className="text-[10px] text-mist/60">
             {area
-              ? `${area.indices.length === 1 ? "The" : "All"} ${area.indices.length} cluster${area.indices.length === 1 ? "" : "s"} within the 55 km footprint · sorted by records, every one listed`
+              ? `${area.indices.length === 1 ? "The" : "All"} ${area.indices.length} cluster${area.indices.length === 1 ? "" : "s"} whose footprint touches this area · sorted by records, every one listed`
               : `Harvested ${EVIDENCE_META.generatedAt.slice(0, 10)} · ${EVIDENCE_META.clusterRadiusKm} km clusters`}
           </p>
           {area && onClearArea ? (
@@ -100,9 +102,9 @@ export default function EvidencePanel({
             <Callout tone="info">
               {area ? (
                 <>
-                  This is {area.indices.length === 1 ? "the one harvested cluster" : `every one of the ${area.indices.length} harvested clusters`} whose documented{" "}
-                  {EVIDENCE_META.clusterRadiusKm} km sampling footprint comes within {EVIDENCE_META.clusterRadiusKm} km of {area.label}. No
-                  top-N cut and no rank threshold: green dots on the map are this exact set. If the count is zero, the nearest cluster is{" "}
+                  This is {area.indices.length === 1 ? "the one harvested cluster" : `every one of the ${area.indices.length} harvested clusters`} whose measured
+                  footprint intersects {area.label}. No top-N cut and no rank threshold: green dots on the map are this exact set. If the count is zero, the
+                  nearest cluster is{" "}
                   {area.nearestKm != null ? `${Math.round(area.nearestKm).toLocaleString("en-US")} km away` : "not available"} — a sampling gap, not proof
                   that nothing lives there.
                 </>
@@ -187,8 +189,7 @@ export default function EvidencePanel({
           </div>
 
           <div className="space-y-1">
-            {clusters.map((cluster) => {
-              const index = EVIDENCE.indexOf(cluster);
+            {rows.map(({ cluster, index }) => {
               return (
                 <button
                   key={`${cluster.lat}-${cluster.lon}-${cluster.primaryGenus}`}
@@ -214,12 +215,12 @@ export default function EvidencePanel({
             })}
           </div>
 
-          {clusters.length === 0 ? (
+          {rows.length === 0 ? (
             <p className="py-2 text-[10px] text-mist/55">
               {area
                 ? genusFilter
                   ? "No cluster in this area has this primary genus. That is a sampling gap, not evidence of absence."
-                  : "No harvested cluster is within 55 km of this search area. That is a sampling gap, not evidence of absence."
+                  : "No harvested cluster footprint touches this search area. That is a sampling gap, not evidence of absence."
                 : "No cluster has this primary genus."}
             </p>
           ) : null}

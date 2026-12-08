@@ -850,10 +850,13 @@ export default function MapCanvas(props: Props) {
     for (const layer of ["area-evidence-halo", "area-evidence-points", "area-evidence-selected"]) {
       if (map.getLayer(layer)) map.setLayoutProperty(layer, "visibility", visibility);
     }
-    if (map.getLayer("area-evidence-selected")) {
-      map.setFilter("area-evidence-selected", ["==", ["get", "ei"], props.selectedClusterIndex ?? -1]);
-    }
-  }, [props.areaClusterIndices, props.selectedClusterIndex, ready]);
+  }, [props.areaClusterIndices, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current || !map.getLayer("area-evidence-selected")) return;
+    map.setFilter("area-evidence-selected", ["==", ["get", "ei"], props.selectedClusterIndex ?? -1]);
+  }, [props.selectedClusterIndex, ready]);
 
   useEffect(() => {
     const map = mapRef.current;
