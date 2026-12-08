@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 3194417,
+  "targetKey": "heterosigma",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Heterosigma Y.Hada ex Y.Hara & M.Chihara, 1987",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3194417",
+        "retrievedAt": "2026-12-08T19:59:51.064Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Heterosigma",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3194417",
+        "retrievedAt": "2026-12-08T19:59:51.064Z"
+      }
+    },
+    "authorship": {
+      "value": "Y.Hada ex Y.Hara & M.Chihara, 1987",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3194417",
+        "retrievedAt": "2026-12-08T19:59:51.064Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3194417",
+        "retrievedAt": "2026-12-08T19:59:51.064Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3194417",
+        "retrievedAt": "2026-12-08T19:59:51.064Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "アカシオモ属",
+          "language": "jpn",
+          "source": "WRiMS"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3194417/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:59:51.064Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Chromista",
+          "key": 4
+        },
+        {
+          "rank": "phylum",
+          "name": "Ochrophyta",
+          "key": 98
+        },
+        {
+          "rank": "class",
+          "name": "Raphidophyceae",
+          "key": 7073554
+        },
+        {
+          "rank": "order",
+          "name": "Chattonellales",
+          "key": 7828894
+        },
+        {
+          "rank": "family",
+          "name": "Chattonellaceae",
+          "key": 4377329
+        },
+        {
+          "rank": "genus",
+          "name": "Heterosigma",
+          "key": 3194417
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3194417",
+        "retrievedAt": "2026-12-08T19:59:51.064Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 12898,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3194417&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:51.064Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 3893
+        },
+        {
+          "code": "FR",
+          "name": "France",
+          "records": 2894
+        },
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 1634
+        },
+        {
+          "code": "CA",
+          "name": "Canada",
+          "records": 1598
+        },
+        {
+          "code": "JP",
+          "name": "Japan",
+          "records": 547
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3194417&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:51.064Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "9fc74265-28a7-4d62-97ea-33eb5588562e",
+          "title": "Australian Microbiome 18S (Eukaryote) Dataset of Aquatic Samples",
+          "records": 2819
+        },
+        {
+          "key": "64f0bab7-5fa1-4620-af16-2615669db9cb",
+          "title": "Dataset of French Observation and Monitoring program for Phytoplankton and Hydrology in coastal waters since 1987",
+          "records": 967
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:59:51.064Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Heterosigma akashiwo occurs in coastal regions worldwide, where it forms harmful algal blooms and kills fish.",
+        "citation": {
+          "title": "Heterosigma akashiwo, a Fish-Killing Flagellate",
+          "publisher": "Microbiology Research (MDPI), 2023",
+          "url": "https://www.mdpi.com/2036-7481/14/1/12",
+          "quote": "Heterosigma akashiwo is a golden-brown unicellular phytoflagellate with a high potential to create harmful algal blooms (HABs) and kill fish in many coastal regions worldwide, resulting in significant economic losses.",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "Heterosigma akashiwo is euryhaline, tolerating a salinity range from 2 to more than 50.",
+        "citation": {
+          "title": "Heterosigma akashiwo, a Fish-Killing Flagellate",
+          "publisher": "Microbiology Research (MDPI), 2023",
+          "url": "https://www.mdpi.com/2036-7481/14/1/12",
+          "quote": "H. akashiwo is a euryhaline and eurythermal cell with the ability to withstand a salinity range from 2 to more than 50 and a temperature range from less than 5 °C to more than 30 °C",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ],
+    "bloomPotential": [
+      {
+        "statement": "Heterosigma akashiwo is a prominent fish-killing raphidophyte whose blooms last for weeks to months.",
+        "citation": {
+          "title": "Heterosigma akashiwo, a Fish-Killing Flagellate",
+          "publisher": "Microbiology Research (MDPI), 2023",
+          "url": "https://www.mdpi.com/2036-7481/14/1/12",
+          "quote": "is a prominent fish-killing raphidophyte with blooms that last for weeks to months",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ],
+    "knownToxins": [
+      {
+        "statement": "No persistent toxin has been demonstrated for Heterosigma; a technical review attributes fish death to gill effects or a labile neurotoxin that is not well characterised.",
+        "citation": {
+          "title": "Fish kills from Heterosigma akashiwo in Puget Sound: recent blooms and review",
+          "publisher": "NOAA CSCOR technical report (Rensel), 2007 — WHOI copy",
+          "url": "https://www.whoi.edu/fileserver.do?id=39383&p=29109&pt=2",
+          "quote": "Heterosigma does not produce any known, persistent toxin but apparently kills fish through an effect on the gills or a labile neurotoxin, both of which could produce blood hypoxia but neither is well-described or understood.",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ],
+    "aquacultureUse": [
+      {
+        "statement": "Heterosigma blooms have killed farmed fish in Puget Sound since 1989, making the genus a cause of aquaculture loss rather than a feed organism.",
+        "citation": {
+          "title": "Fish kills from Heterosigma akashiwo in Puget Sound: recent blooms and review",
+          "publisher": "NOAA CSCOR technical report (Rensel), 2007 — WHOI copy",
+          "url": "https://www.whoi.edu/fileserver.do?id=39383&p=29109&pt=2",
+          "quote": "The first major Heterosigma bloom that killed aquaculture fish in Puget Sound was in 1989 and another bloom followed in 1990",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "Toxin identity is unsettled: one review lists brevetoxin-like neurotoxins as a proposed killing mechanism, while the Puget Sound report finds no persistent toxin. Both positions are recorded rather than merged into a single claim.",
+    "The claims describe Heterosigma akashiwo, the species the sources cover; they are not claims about every species in the genus."
+  ]
+}

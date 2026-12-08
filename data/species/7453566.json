@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 7453566,
+  "targetKey": "tripos",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Tripos Bory de Saint-Vincent, 1823",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7453566",
+        "retrievedAt": "2026-12-08T19:59:53.773Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Tripos",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7453566",
+        "retrievedAt": "2026-12-08T19:59:53.773Z"
+      }
+    },
+    "authorship": {
+      "value": "Bory de Saint-Vincent, 1823",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7453566",
+        "retrievedAt": "2026-12-08T19:59:53.773Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7453566",
+        "retrievedAt": "2026-12-08T19:59:53.773Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7453566",
+        "retrievedAt": "2026-12-08T19:59:53.773Z"
+      }
+    },
+    "commonNames": {
+      "value": [],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7453566/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:59:53.773Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Chromista",
+          "key": 4
+        },
+        {
+          "rank": "phylum",
+          "name": "Myzozoa",
+          "key": 8770992
+        },
+        {
+          "rank": "class",
+          "name": "Dinophyceae",
+          "key": 9049014
+        },
+        {
+          "rank": "order",
+          "name": "Gonyaulacales",
+          "key": 8775728
+        },
+        {
+          "rank": "family",
+          "name": "Ceratiaceae",
+          "key": 7479242
+        },
+        {
+          "rank": "genus",
+          "name": "Tripos",
+          "key": 7453566
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7453566",
+        "retrievedAt": "2026-12-08T19:59:53.773Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 541774,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=7453566&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:53.773Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "GB",
+          "name": "United Kingdom",
+          "records": 78018
+        },
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 45229
+        },
+        {
+          "code": "NO",
+          "name": "Norway",
+          "records": 44585
+        },
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 41231
+        },
+        {
+          "code": "FR",
+          "name": "France",
+          "records": 40733
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=7453566&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:53.773Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "6d56415d-b007-4273-9c74-bcd6b2467434",
+          "title": "The CPR Survey",
+          "records": 280527
+        },
+        {
+          "key": "9ba38fd3-e318-4623-bb86-2c5b5131ce9d",
+          "title": "ICES Phytoplankton Community dataset",
+          "records": 34519
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:59:53.773Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Tripos furca and Tripos fusus, the species most often reported in coastal blooms, are common in marine waters and bloom in coastal areas.",
+        "citation": {
+          "title": "Dinoflagellate Tripos furca and Tripos fusus niches in the South China Sea: Maximum entropy assessment of environmental factors",
+          "publisher": "Regional Studies in Marine Science (Elsevier), 2022",
+          "url": "https://www.sciencedirect.com/science/article/abs/pii/S2352485522002274",
+          "quote": "Two dinoflagellates Tripos furca and T. fusus are common in marine waters and often cause blooms in coastal areas.",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": null,
+    "bloomPotential": [
+      {
+        "statement": "Tripos furca and Tripos fusus often bloom and have been linked to mortalities of wild and cultured marine organisms.",
+        "citation": {
+          "title": "Dinoflagellate Tripos furca and Tripos fusus niches in the South China Sea: Maximum entropy assessment of environmental factors",
+          "publisher": "Regional Studies in Marine Science (Elsevier), 2022",
+          "url": "https://www.sciencedirect.com/science/article/abs/pii/S2352485522002274",
+          "quote": "Both species often bloomed and caused mortalities of natural and culture marine organisms, but T. furca was more often suggested as the causative species.",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ],
+    "knownToxins": [
+      {
+        "statement": "Tripos furca and Tripos fusus do not produce toxin according to the source; their blooms still damaged marine organisms and aquaculture.",
+        "citation": {
+          "title": "Dinoflagellate Tripos furca and Tripos fusus niches in the South China Sea: Maximum entropy assessment of environmental factors",
+          "publisher": "Regional Studies in Marine Science (Elsevier), 2022",
+          "url": "https://www.sciencedirect.com/science/article/abs/pii/S2352485522002274",
+          "quote": "Although neither produces toxin, their blooms damaged natural and cultured marine organisms, and resulted in losses to aquaculture and coastal ecosystems (GEOHAB, 2001).",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ],
+    "aquacultureUse": [
+      {
+        "statement": "A Tripos furca bloom in Ha Long Bay in 2011 killed 10 tons of caged grouper and snapper.",
+        "citation": {
+          "title": "Dinoflagellate Tripos furca and Tripos fusus niches in the South China Sea: Maximum entropy assessment of environmental factors",
+          "publisher": "Regional Studies in Marine Science (Elsevier), 2022",
+          "url": "https://www.sciencedirect.com/science/article/abs/pii/S2352485522002274",
+          "quote": "A bloom of T. furca was recorded in Ha Long Bay in July 2011, killing 10 tons of caged grouper and snapper (Nguyen et al., 2013).",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "salinityTolerance: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "The toxin entry is a negative statement from the source ('neither produces toxin'); it must not be rendered as a taxon that produces a toxin, and the harm it records is mechanical or anoxic, not toxic."
+  ]
+}
