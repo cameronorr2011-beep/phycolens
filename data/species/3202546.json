@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 3202546,
+  "targetKey": "rhodomonas",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Rhodomonas Karsten, 1898",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202546",
+        "retrievedAt": "2026-12-08T20:00:12.016Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Rhodomonas",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202546",
+        "retrievedAt": "2026-12-08T20:00:12.016Z"
+      }
+    },
+    "authorship": {
+      "value": "Karsten, 1898",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202546",
+        "retrievedAt": "2026-12-08T20:00:12.016Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202546",
+        "retrievedAt": "2026-12-08T20:00:12.016Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202546",
+        "retrievedAt": "2026-12-08T20:00:12.016Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "ロドモナス属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202546/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T20:00:12.016Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Chromista",
+          "key": 4
+        },
+        {
+          "rank": "phylum",
+          "name": "Cryptophyta",
+          "key": 69
+        },
+        {
+          "rank": "class",
+          "name": "Cryptophyceae",
+          "key": 257
+        },
+        {
+          "rank": "order",
+          "name": "Pyrenomonadales",
+          "key": 1083
+        },
+        {
+          "rank": "family",
+          "name": "Pyrenomonadaceae",
+          "key": 2902
+        },
+        {
+          "rank": "genus",
+          "name": "Rhodomonas",
+          "key": 3202546
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202546",
+        "retrievedAt": "2026-12-08T20:00:12.016Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 27687,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3202546&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:12.016Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "NL",
+          "name": "Netherlands",
+          "records": 6504
+        },
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 4170
+        },
+        {
+          "code": "DE",
+          "name": "Germany",
+          "records": 3642
+        },
+        {
+          "code": "PL",
+          "name": "Poland",
+          "records": 3213
+        },
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 2404
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3202546&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:12.016Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "9ba38fd3-e318-4623-bb86-2c5b5131ce9d",
+          "title": "ICES Phytoplankton Community dataset",
+          "records": 10526
+        },
+        {
+          "key": "37f48e00-1fe8-11dc-b461-b8a03c50a862",
+          "title": "Dutch Foundation for Applied Water Research (STOWA) - Limnodata Neerlandica",
+          "records": 6517
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T20:00:12.016Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Rhodomonas salina is a marine microalga.",
+        "citation": {
+          "title": "Effect of photosynthetically active radiation on Rhodomonas salina (Wislouch) D.R.A.Hill & R.Wetherbee 1989, growth using a mathematical model under laboratory conditions",
+          "publisher": "AACL Bioflux, 2025",
+          "url": "https://bioflux.com.ro/docs/2025.2458-2466.pdf",
+          "quote": "Rhodomonas salina (Wisłouch) D.R.A.Hill & R.Wetherbee 1989 is a marine microalga of great importance in aquaculture, used as high-quality live feed.",
+          "retrievedAt": "2026-12-08T19:50:58.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "A 2025 cultivation paper states that Rhodomonas salina can adapt to a salinity range of 5 to 50 PSU, citing Jepsen et al. 2019.",
+        "citation": {
+          "title": "Effect of photosynthetically active radiation on Rhodomonas salina (Wislouch) D.R.A.Hill & R.Wetherbee 1989, growth using a mathematical model under laboratory conditions",
+          "publisher": "AACL Bioflux, 2025",
+          "url": "https://bioflux.com.ro/docs/2025.2458-2466.pdf",
+          "quote": "can adapt to a salinity range of 5 to 50 PSU",
+          "retrievedAt": "2026-12-08T19:50:58.000Z"
+        }
+      }
+    ],
+    "bloomPotential": null,
+    "knownToxins": null,
+    "aquacultureUse": [
+      {
+        "statement": "Rhodomonas salina is widely used in aquaculture, chiefly as live feed for copepods, rotifers and molluscs.",
+        "citation": {
+          "title": "Effect of photosynthetically active radiation on Rhodomonas salina (Wislouch) D.R.A.Hill & R.Wetherbee 1989, growth using a mathematical model under laboratory conditions",
+          "publisher": "AACL Bioflux, 2025",
+          "url": "https://bioflux.com.ro/docs/2025.2458-2466.pdf",
+          "quote": "the cultivation of this microalga, widely used in aquaculture, to the production of phycoerythrin",
+          "retrievedAt": "2026-12-08T19:50:58.000Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "bloomPotential: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "knownToxins: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "All three claims are about Rhodomonas salina, the species the cited paper covers, not every species in the genus."
+  ]
+}
