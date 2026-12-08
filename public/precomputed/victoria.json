@@ -14,7 +14,7 @@
     "north": -0.04999999999999999
   },
   "bboxParam": "32.7500,-0.8500,33.5500,-0.0500",
-  "generatedAt": "2026-12-08T18:32:47.149Z",
+  "generatedAt": "2026-12-08T18:49:24.089Z",
   "command": "node scripts/precompute-regions.mjs",
   "refresh": {
     "cadence": "daily",
@@ -138,7 +138,7 @@
         "heightKm": 88.5
       },
       "bboxSource": "supplied by the caller",
-      "searchedAt": "2026-12-08T18:32:43.020Z"
+      "searchedAt": "2026-12-08T18:49:19.649Z"
     },
     "occurrences": {
       "status": "no_records",
@@ -199,14 +199,14 @@
           "matched": 0
         }
       ],
-      "fetchedAt": "2026-12-08T18:32:43.020Z"
+      "fetchedAt": "2026-12-08T18:49:19.649Z"
     },
     "water": {
       "status": "no_gauge",
       "message": "No USGS gauge within 25 km of -0.450, 33.150 reports water temperature, turbidity, dissolved oxygen or specific conductance. This point is outside the approximate USGS coverage box (United States and territories); an empty answer here means the service does not cover this location, not that the water is unmeasured.",
       "gauges": [],
       "measurements": [],
-      "fetchedAt": "2026-12-08T18:32:43.022Z"
+      "fetchedAt": "2026-12-08T18:49:19.651Z"
     },
     "sentinel2": {
       "status": "scene",
@@ -250,7 +250,7 @@
         "width": 279,
         "height": 277
       },
-      "fetchedAt": "2026-12-08T18:32:43.025Z"
+      "fetchedAt": "2026-12-08T18:49:19.652Z"
     }
   }
 }
