@@ -32,6 +32,7 @@ export default function LiveCamerasPanel({
   onClose: () => void;
 }) {
   const live = cameras.filter((camera) => liveness[camera.id]?.state === "live");
+  const snapshots = cameras.filter((camera) => liveness[camera.id]?.state === "snapshot");
   const shown = liveOnly ? live : cameras;
   const sorted = [...shown].sort((a, b) => {
     const order = (ORDER[liveness[a.id]?.state ?? "checking"] ?? 3) - (ORDER[liveness[b.id]?.state ?? "checking"] ?? 3);
@@ -43,10 +44,11 @@ export default function LiveCamerasPanel({
       <div className="flex items-start justify-between border-b border-line/80 px-4 py-3">
         <div>
           <div className="flex items-center gap-1.5">
-            <Badge tone="aqua">{live.length} live now</Badge>
+            <Badge tone="aqua">● {live.length} live now</Badge>
+            <Badge tone="neutral">{snapshots.length} stills</Badge>
             <Badge tone="neutral">of {total}</Badge>
           </div>
-          <h2 className="mt-1 text-sm font-semibold text-foam">Fixed public cameras</h2>
+          <h2 className="mt-1 text-sm font-semibold text-foam">Live road-traffic cameras</h2>
           <p className="text-[10px] text-mist/60">
             TfL JamCams and Caltrans CCTV · checked {checked}/{total}
             {checking ? " · checking…" : ""}
@@ -63,6 +65,11 @@ export default function LiveCamerasPanel({
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5 border-b border-line/70 px-4 py-2">
+        <span className="mr-auto flex items-center gap-1 text-[9px] text-mist/55">
+          <span className="h-1.5 w-1.5 rounded-full bg-[#35e0c4]" /> LIVE updates now
+          <span className="mx-1 h-1 w-px bg-line" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#f4b740]/45" /> snapshot is a still
+        </span>
         <button
           type="button"
           onClick={onToggleLiveOnly}
@@ -104,11 +111,25 @@ export default function LiveCamerasPanel({
               key={camera.id}
               type="button"
               onClick={() => onSelect(camera)}
-              className="block w-full border-b border-line/50 px-4 py-2.5 text-left transition hover:bg-line/25"
+              className={`block w-full border-b border-line/50 px-4 py-2.5 text-left transition hover:bg-line/25 ${
+                state === "live" ? "border-l-2 border-l-[#35e0c4] bg-[#35e0c4]/[0.055]" : state === "snapshot" ? "opacity-70" : "opacity-85"
+              }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="min-w-0 truncate text-[11px] font-medium text-foam">{camera.name}</span>
-                <Badge tone={tone}>{liveStateLabel(state)}</Badge>
+                <span className="flex min-w-0 items-center gap-1.5 truncate text-[11px] font-medium text-foam">
+                  {state === "live" ? <span className="h-1.5 w-1.5 shrink-0 animate-pulse rounded-full bg-[#35e0c4]" /> : null}
+                  {camera.name}
+                </span>
+                <span className="flex shrink-0 items-center gap-1">
+                  {state === "live" && camera.kind === "hls" ? (
+                    <Badge tone="aqua" className="border-[#7dffe7]/60 bg-[#7dffe7]/15 text-[#b9fff1]">
+                      VIDEO
+                    </Badge>
+                  ) : null}
+                  <Badge tone={tone} className={state === "live" ? "border-[#35e0c4]/70 bg-[#35e0c4]/15 text-[#7dffe7]" : ""}>
+                    {liveStateLabel(state)}
+                  </Badge>
+                </span>
               </div>
               <div className="mt-0.5 flex items-center justify-between gap-2 text-[9px] text-mist/55">
                 <span className="truncate">
@@ -127,7 +148,8 @@ export default function LiveCamerasPanel({
       </div>
 
       <p className="border-t border-line/70 px-4 py-2 text-[9px] leading-snug text-mist/40">
-        These are fixed road-traffic cameras. None is aimed at a lake, and LIVE only means the feed is updating now.
+        These are fixed road-traffic cameras, not water coverage. None is aimed at a lake. LIVE means the feed is updating now; SNAPSHOT is one still frame;
+        UNAVAILABLE and NOT CHECKED are failures, never shown as live.
       </p>
     </div>
   );

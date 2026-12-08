@@ -1,13 +1,10 @@
 /**
- * Sentinel-2 L2A NDCI over one bounded western Lake Erie box.
+ * Sentinel-2 L2A NDCI over one supplied bounding box.
  *
- * This is intentionally one dated scene over one small box, read from real COGs
- * through HTTP range requests. It is not a global bloom layer, not a time
- * series, and not a toxin measurement. NDCI = (B05 − B04)/(B05 + B04), a
- * chlorophyll-a proxy.
- *
- * Ported from the standalone habitat atlas. The scene, box and thresholds are
- * unchanged; the panel now sits inside PhycoLens.
+ * The caller decides the box: the search result or the water body the reader
+ * selected. This is still one dated scene, read from real COGs through HTTP
+ * range requests. It is not a global bloom layer, not a time series, and not a
+ * toxin measurement. NDCI = (B05 − B04)/(B05 + B04), a chlorophyll-a proxy.
  */
 import { fromUrl } from "geotiff";
 import proj4 from "proj4";
@@ -57,6 +54,15 @@ export interface BloomResult {
 
 export type BloomStage = "scene" | "red" | "rededge" | "cloud" | "index";
 
+export interface BloomOptions {
+  /** W,S,E,N. Defaults to the historical western Lake Erie box. */
+  bbox?: [number, number, number, number];
+  /** Inclusive first day, YYYY-MM-DD. */
+  from?: string;
+  /** Inclusive last day, YYYY-MM-DD. */
+  to?: string;
+}
+
 function isoDay(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
@@ -95,29 +101,38 @@ function coversBox(feature: StacFeature, box: [number, number, number, number]):
   return b[0] <= box[0] + eps && b[1] <= box[1] + eps && b[2] >= box[2] - eps && b[3] >= box[3] - eps;
 }
 
-async function searchScene(box: [number, number, number, number]): Promise<BloomScene> {
+async function searchScene(
+  box: [number, number, number, number],
+  from?: string,
+  to?: string,
+): Promise<BloomScene> {
   const now = new Date();
-  // Lake Erie's bloom season is late summer. A whole-year search can pick a
-  // clean November scene with no bloom signal; the August–September window is
-  // the reproducible default and the exact date is always shown.
-  const seasonYear = now.getUTCMonth() >= 7 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
-  const windows: [string, string][] = [
-    [`${seasonYear}-08-01`, `${seasonYear}-09-30`],
-    [`${seasonYear - 1}-08-01`, `${seasonYear - 1}-09-30`],
-  ];
-  const start = new Date(now);
-  start.setUTCDate(start.getUTCDate() - 365);
-  windows.push([isoDay(start), isoDay(now)]);
+  const requestedRange = Boolean(from && to);
+  let windows: [string, string][];
+  if (requestedRange) {
+    windows = [[from as string, to as string]];
+  } else {
+    // No explicit date range: prefer late-summer scenes, then fall back to the
+    // last 365 days. The exact date is always shown in the panel.
+    const seasonYear = now.getUTCMonth() >= 7 ? now.getUTCFullYear() : now.getUTCFullYear() - 1;
+    windows = [
+      [`${seasonYear}-08-01`, `${seasonYear}-09-30`],
+      [`${seasonYear - 1}-08-01`, `${seasonYear - 1}-09-30`],
+    ];
+    const start = new Date(now);
+    start.setUTCDate(start.getUTCDate() - 365);
+    windows.push([isoDay(start), isoDay(now)]);
+  }
 
   let lastError = "no scene matched";
-  for (const [from, to] of windows) {
+  for (const [windowFrom, windowTo] of windows) {
     const response = await fetch(EARTH_SEARCH, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
         collections: [BLOOM_COLLECTION],
         bbox: box,
-        datetime: `${from}T00:00:00Z/${to}T23:59:59Z`,
+        datetime: `${windowFrom}T00:00:00Z/${windowTo}T23:59:59Z`,
         query: { "eo:cloud_cover": { lt: 25 } },
         limit: 50,
         sortby: [{ field: "properties.datetime", direction: "desc" }],
@@ -140,13 +155,13 @@ async function searchScene(box: [number, number, number, number]): Promise<Bloom
       });
     const scene = candidates[0];
     if (!scene) {
-      lastError = `No Sentinel-2 scene fully covers this box between ${from} and ${to}`;
+      lastError = `No Sentinel-2 scene fully covers this box between ${windowFrom} and ${windowTo}`;
       continue;
     }
     const stacLink = scene.links?.find((link) => link.rel === "self")?.href;
     return {
       id: scene.id,
-      datetime: scene.properties.datetime ?? `${from}T00:00:00Z`,
+      datetime: scene.properties.datetime ?? `${windowFrom}T00:00:00Z`,
       cloudCover: Number(scene.properties["eo:cloud_cover"] ?? NaN),
       collection: BLOOM_COLLECTION,
       stacItemUrl:
@@ -227,16 +242,21 @@ function palette(ndci: number): [number, number, number, number] {
 export async function loadBloom(
   onStage: (stage: BloomStage, detail?: string) => void,
   signal?: AbortSignal,
+  options: BloomOptions = {},
 ): Promise<BloomResult> {
   if (signal?.aborted) throw new Error("Bloom load cancelled");
-  onStage("scene", "Searching Element84 Earth Search for a clear scene…");
-  const scene = await timeout(searchScene(BLOOM_BBOX), PIPELINE_TIMEOUT_MS / 3, "Scene search");
+  const box = options.bbox ?? BLOOM_BBOX;
+  if (options.from && options.to && options.from > options.to) {
+    throw new Error("The bloom date range is backwards; choose an earlier start date.");
+  }
+  onStage("scene", "Searching Element84 Earth Search for a clear scene in this area…");
+  const scene = await timeout(searchScene(box, options.from, options.to), PIPELINE_TIMEOUT_MS / 3, "Scene search");
   onStage("red", `Reading B04 red from ${scene.id}…`);
-  const red = await timeout(readBand(scene.assets.red, BLOOM_BBOX), PIPELINE_TIMEOUT_MS / 2, "Red band read");
+  const red = await timeout(readBand(scene.assets.red, box), PIPELINE_TIMEOUT_MS / 2, "Red band read");
   onStage("rededge", "Reading B05 red-edge…");
-  const redEdge = await timeout(readBand(scene.assets.redEdge, BLOOM_BBOX), PIPELINE_TIMEOUT_MS / 2, "Red-edge band read");
+  const redEdge = await timeout(readBand(scene.assets.redEdge, box), PIPELINE_TIMEOUT_MS / 2, "Red-edge band read");
   onStage("cloud", "Reading SCL water/cloud mask…");
-  const scl = await timeout(readBand(scene.assets.scl, BLOOM_BBOX), PIPELINE_TIMEOUT_MS / 2, "SCL mask read");
+  const scl = await timeout(readBand(scene.assets.scl, box), PIPELINE_TIMEOUT_MS / 2, "SCL mask read");
 
   onStage("index", "Computing NDCI and masking land/cloud…");
   const size = BLOOM_SIZE;
@@ -282,7 +302,7 @@ export async function loadBloom(
   ctx.putImageData(image, 0, 0);
 
   values.sort((a, b) => a - b);
-  const [w, s, e, n] = BLOOM_BBOX;
+  const [w, s, e, n] = box;
   const meanLat = (s + n) / 2;
   const widthKm = (e - w) * 111.32 * Math.cos((meanLat * Math.PI) / 180);
   const heightKm = (n - s) * 110.574;
@@ -302,7 +322,7 @@ export async function loadBloom(
 
   return {
     scene,
-    bbox: BLOOM_BBOX,
+    bbox: box,
     size,
     imageDataUrl: canvas.toDataURL("image/png"),
     stats,

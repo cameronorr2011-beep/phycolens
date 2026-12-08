@@ -13,12 +13,13 @@ import SearchBox, { type SearchResult } from "./SearchBox";
 import LiveCamerasPanel from "./LiveCamerasPanel";
 import CameraViewer from "./CameraViewer";
 import WaterPanel, { type WaterUiState } from "./WaterPanel";
-import BloomPanel, { type BloomUiState } from "./BloomPanel";
+import BloomPanel, { type BloomRange, type BloomTarget, type BloomUiState } from "./BloomPanel";
 import EvidencePanel from "./EvidencePanel";
 import { CAMERA_BY_ID, LIVE_CAMERAS, type CameraLiveness, type LiveCamera } from "@/lib/live-cameras";
 import { waterBodyFromNominatim } from "@/lib/water";
 import { EVIDENCE } from "@/lib/evidence";
-import { BLOOM_BBOX } from "@/lib/bloom";
+import { BLOOM_BBOX, BLOOM_PLACE } from "@/lib/bloom";
+import { haversineKm } from "@/lib/geo";
 import { Badge } from "./ui";
 
 const MapCanvas = dynamic(() => import("./MapCanvas"), {
@@ -36,6 +37,73 @@ interface Meta {
   evidenceRecords: number;
   evidenceGeneratedAt: string;
 }
+
+type Bbox = [number, number, number, number];
+
+interface SearchArea {
+  label: string;
+  bbox: Bbox;
+}
+
+function isoDaysAgo(days: number): string {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() - days);
+  return date.toISOString().slice(0, 10);
+}
+
+function defaultBloomRange(): BloomRange {
+  return { from: isoDaysAgo(90), to: new Date().toISOString().slice(0, 10) };
+}
+
+function bboxAround(lat: number, lon: number, spanDeg = 0.4): Bbox {
+  return [lon - spanDeg, lat - spanDeg, lon + spanDeg, lat + spanDeg];
+}
+
+/** Distance from a point to the nearest edge/interior of a bbox, in km. */
+function bboxDistanceKm(lat: number, lon: number, bbox: Bbox): number {
+  const [w, s, e, n] = bbox;
+  const clampedLat = Math.min(n, Math.max(s, lat));
+  const clampedLon = Math.min(e, Math.max(w, lon));
+  return haversineKm(lat, lon, clampedLat, clampedLon);
+}
+
+/**
+ * One Sentinel-2 scene cannot cover a whole country or even all of Lake Erie.
+ * Keep the searched area's centre and sample a ~55 km box around it; the panel
+ * states this explicitly rather than pretending the full polygon was read.
+ */
+function sampleBloomBbox(bbox: Bbox): { bbox: Bbox; note: string } {
+  const [w, s, e, n] = bbox;
+  // A Sentinel-2 L2A tile is about 110 km across, but a scene boundary can cut
+  // through a centre. A 0.5° box (~55 km) reliably fits inside one tile at these
+  // latitudes, so the query can require full coverage without inventing data.
+  const maxSpan = 0.5;
+  const width = e - w;
+  const height = n - s;
+  const outWide = width > maxSpan;
+  const outTall = height > maxSpan;
+  const lonSpan = Math.min(Math.max(width, 0.02), maxSpan);
+  const latSpan = Math.min(Math.max(height, 0.02), maxSpan);
+  const cx = (w + e) / 2;
+  const cy = (s + n) / 2;
+  const sample: Bbox = [cx - lonSpan / 2, cy - latSpan / 2, cx + lonSpan / 2, cy + latSpan / 2];
+  if (!outWide && !outTall) {
+    return { bbox: sample, note: "full searched bounding box" };
+  }
+  const km = Math.round(Math.max(lonSpan * 111.32 * Math.cos((cy * Math.PI) / 180), latSpan * 110.574));
+  return { bbox: sample, note: `centred sample, about ${km} km across` };
+}
+
+function bloomTargetForArea(area: SearchArea): BloomTarget {
+  const sample = sampleBloomBbox(area.bbox);
+  return { label: area.label, bbox: sample.bbox, sampleNote: sample.note };
+}
+
+const DEFAULT_BLOOM_TARGET: BloomTarget = {
+  label: BLOOM_PLACE,
+  bbox: BLOOM_BBOX,
+  sampleNote: "default area — search a place to use its boundaries",
+};
 
 const PANEL =
   "fixed inset-x-0 bottom-0 z-30 flex max-h-[78dvh] flex-col overflow-hidden rounded-t-2xl border border-line bg-panel/95 shadow-[0_-20px_60px_rgba(0,0,0,0.5)] backdrop-blur-xl lg:absolute lg:inset-x-auto lg:right-3 lg:bottom-3 lg:top-20 lg:max-h-none lg:w-[440px] lg:rounded-xl";
@@ -72,7 +140,10 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
   const [water, setWater] = useState<WaterUiState>({ state: "idle" });
   const [bloom, setBloom] = useState<BloomUiState>({ state: "idle" });
   const [bloomVisible, setBloomVisible] = useState(true);
+  const [bloomTarget, setBloomTarget] = useState<BloomTarget | null>(null);
+  const [bloomRange, setBloomRange] = useState<BloomRange>(defaultBloomRange);
   const [bloomOverlayError, setBloomOverlayError] = useState<string | null>(null);
+  const [searchArea, setSearchArea] = useState<SearchArea | null>(null);
   const [evidenceVisible, setEvidenceVisible] = useState(false);
   const [selectedCluster, setSelectedCluster] = useState<number | null>(null);
   const [colorByGenus, setColorByGenus] = useState(false);
@@ -104,6 +175,27 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
   const [dialog, setDialog] = useState<{ type: "new" | "edit" | "history"; lat?: number; lon?: number; revision?: number | null } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const initialised = useRef(false);
+
+  // Every harvested cluster whose documented 55 km sampling footprint touches
+  // the searched bbox. The count is deliberately not capped: this is the whole
+  // set, not a top-N. The footprint is the clustering threshold, not the
+  // smaller measured radius, so a near-shore record cluster is not lost just
+  // because its centroid sits outside the polygon.
+  const areaEvidence = useMemo(() => {
+    if (!searchArea) return null;
+    const rows = EVIDENCE.map((cluster, index) => {
+      const distanceKm = bboxDistanceKm(cluster.lat, cluster.lon, searchArea.bbox);
+      const touches = distanceKm <= Math.max(55, cluster.radiusKm);
+      return { index, cluster, distanceKm, touches };
+    });
+    const touching = rows.filter((row) => row.touches).sort((a, b) => b.cluster.records - a.cluster.records);
+    const nearest = rows.reduce<number | null>((best, row) => (best == null || row.distanceKm < best ? row.distanceKm : best), null);
+    return {
+      label: searchArea.label,
+      indices: touching.map((row) => row.index),
+      nearestKm: nearest,
+    };
+  }, [searchArea]);
 
   const reloadSites = useCallback(async () => {
     try {
@@ -281,54 +373,92 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         return;
       }
       setWater({ state: "ready", lat, lon, body });
+      // A water-body click is a search area too: the occurrence layer and
+      // Sentinel-2 panel follow the polygon the reader actually selected.
+      setSearchArea({ label: body.name ?? "selected water body", bbox: body.bbox });
+      setEvidenceVisible(true);
+      setEvidenceGenus("");
+      setColorByGenus(false);
+      setSelectedCluster(null);
+      setBloom({ state: "idle" });
+      setBloomTarget(null);
+      setBloomVisible(false);
     } catch (error) {
       if (run === waterRun.current) setWater({ state: "error", lat, lon, message: (error as Error).message });
     }
   }, []);
 
   const bloomRun = useRef(0);
-  const startBloom = useCallback(async () => {
-    const run = ++bloomRun.current;
-    setFirstPerson(false);
-    setMode("explore");
-    setBloomOverlayError(null);
-    setFocus({
-      lat: (BLOOM_BBOX[1] + BLOOM_BBOX[3]) / 2,
-      lon: (BLOOM_BBOX[0] + BLOOM_BBOX[2]) / 2,
-      zoom: 9.4,
-      pitch: 24,
-      bbox: BLOOM_BBOX,
-    });
-    setPanel("bloom");
-    setBloom({ state: "loading", stage: "scene", detail: "Searching Element84 Earth Search for a clear scene…" });
-    try {
-      const { loadBloom } = await import("@/lib/sentinel2");
-      const result = await loadBloom((stage, detail) => {
-        if (run === bloomRun.current) {
-          setBloom({ state: "loading", stage, detail: detail ?? "Reading the scene…" });
-        }
+  const startBloom = useCallback(
+    async (targetOverride?: BloomTarget, rangeOverride?: BloomRange) => {
+      const run = ++bloomRun.current;
+      const target = targetOverride ?? (searchArea ? bloomTargetForArea(searchArea) : DEFAULT_BLOOM_TARGET);
+      const range = rangeOverride ?? bloomRange;
+      setFirstPerson(false);
+      setMode("explore");
+      setBloomOverlayError(null);
+      setBloomTarget(target);
+      setBloomRange(range);
+      setFocus({
+        lat: (target.bbox[1] + target.bbox[3]) / 2,
+        lon: (target.bbox[0] + target.bbox[2]) / 2,
+        zoom: 9.4,
+        pitch: 24,
+        bbox: target.bbox,
       });
-      if (run !== bloomRun.current) return;
-      setBloom({ state: "ready", result });
-      setBloomVisible(true);
-    } catch (error) {
-      if (run === bloomRun.current) setBloom({ state: "error", message: (error as Error).message });
-    }
-  }, []);
+      setPanel("bloom");
+      setBloom({ state: "loading", stage: "scene", detail: "Searching Element84 Earth Search for a clear scene in this area…" });
+      try {
+        const { loadBloom } = await import("@/lib/sentinel2");
+        const result = await loadBloom(
+          (stage, detail) => {
+            if (run === bloomRun.current) {
+              setBloom({ state: "loading", stage, detail: detail ?? "Reading the scene…" });
+            }
+          },
+          undefined,
+          { bbox: target.bbox, from: range.from, to: range.to },
+        );
+        if (run !== bloomRun.current) return;
+        setBloom({ state: "ready", result });
+        setBloomVisible(true);
+      } catch (error) {
+        if (run === bloomRun.current) setBloom({ state: "error", message: (error as Error).message });
+      }
+    },
+    [searchArea, bloomRange],
+  );
 
   const pickSearch = useCallback((result: SearchResult) => {
     setSearchOpen(false);
     setFirstPerson(false);
     setMode("explore");
     setPanel(null);
+    const bbox: Bbox = result.bbox
+      ? [result.bbox[2], result.bbox[0], result.bbox[3], result.bbox[1]]
+      : bboxAround(result.lat, result.lon);
+    setSearchArea({ label: result.name, bbox });
+    setEvidenceVisible(true);
+    setEvidenceGenus("");
+    setColorByGenus(false);
+    setSelectedCluster(null);
+    setBloom({ state: "idle" });
+    setBloomTarget(null);
+    setBloomVisible(false);
     setFocus({
       lat: result.lat,
       lon: result.lon,
       zoom: 6,
       pitch: 0,
-      bbox: result.bbox ? [result.bbox[2], result.bbox[0], result.bbox[3], result.bbox[1]] : undefined,
+      bbox,
     });
-    setToast(`Flying to ${result.name}.`);
+    setToast(`Flying to ${result.name}. Green dots are every occurrence habitat within 55 km of this area.`);
+  }, []);
+
+  const openBloom = useCallback(() => {
+    setFirstPerson(false);
+    setMode("explore");
+    setPanel("bloom");
   }, []);
 
   const openEvidence = useCallback(() => {
@@ -336,21 +466,24 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
     setMode("explore");
     setPanel("evidence");
     setEvidenceVisible(true);
-    setColorByGenus(true);
+    setColorByGenus(searchArea ? false : true);
     setSelectedCluster(null);
-  }, []);
+  }, [searchArea]);
 
-  const selectCluster = useCallback((index: number) => {
-    const cluster = EVIDENCE[index];
-    if (!cluster) return;
-    setFirstPerson(false);
-    setMode("explore");
-    setPanel("evidence");
-    setEvidenceVisible(true);
-    setSelectedCluster(index);
-    setColorByGenus(true);
-    setFocus({ lat: cluster.lat, lon: cluster.lon, zoom: 5.2, pitch: 20 });
-  }, []);
+  const selectCluster = useCallback(
+    (index: number) => {
+      const cluster = EVIDENCE[index];
+      if (!cluster) return;
+      setFirstPerson(false);
+      setMode("explore");
+      setPanel("evidence");
+      setEvidenceVisible(true);
+      setSelectedCluster(index);
+      setColorByGenus(searchArea ? false : true);
+      setFocus({ lat: cluster.lat, lon: cluster.lon, zoom: 5.2, pitch: 20 });
+    },
+    [searchArea],
+  );
 
   useEffect(() => {
     if (!toast) return;
@@ -592,6 +725,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         selectedCameraId={viewerId}
         evidenceVisible={evidenceVisible}
         evidenceGenus={evidenceGenus}
+        areaClusterIndices={areaEvidence?.indices ?? []}
         selectedClusterIndex={selectedCluster}
         colorByGenus={colorByGenus && evidenceVisible}
         bloom={bloomOverlay}
@@ -734,6 +868,15 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
       <div
         className={`absolute inset-x-0 top-[52px] z-20 flex gap-1.5 overflow-x-auto px-2 pb-1 lg:hidden ${firstPerson ? "hidden" : ""}`}
       >
+        {searchArea && areaEvidence ? (
+          <button
+            type="button"
+            onClick={openEvidence}
+            className="shrink-0 rounded-full border border-[#3ef08a]/40 bg-[#3ef08a]/15 px-2.5 py-1 text-[10px] font-medium text-[#8affc0] backdrop-blur"
+          >
+            ● {areaEvidence.indices.length} in {searchArea.label.split(",")[0]}
+          </button>
+        ) : null}
         {KINDS.map((k) => (
           <button
             key={k.id}
@@ -769,7 +912,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         </button>
         <button
           type="button"
-          onClick={() => void startBloom()}
+          onClick={openBloom}
           className="shrink-0 rounded-full border border-line/60 bg-panel/60 px-2.5 py-1 text-[10px] text-mist/80 backdrop-blur"
         >
           Bloom
@@ -790,6 +933,34 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         <div className="glass rounded-xl p-2">
           <SearchBox onPick={pickSearch} />
         </div>
+
+        {searchArea && areaEvidence ? (
+          <div className="glass rounded-xl border border-[#3ef08a]/25 p-2.5">
+            <div className="flex items-center gap-1.5 text-[9px] uppercase tracking-[0.14em] text-[#8affc0]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#3ef08a] shadow-[0_0_8px_rgba(62,240,138,0.8)]" />
+              Area evidence
+            </div>
+            <div className="mt-0.5 truncate text-[10px] text-foam">{searchArea.label}</div>
+            <div className="text-[9px] text-mist/60">
+              {areaEvidence.indices.length === 0
+                ? `No cluster within 55 km · nearest ${areaEvidence.nearestKm != null ? Math.round(areaEvidence.nearestKm).toLocaleString() : "—"} km`
+                : areaEvidence.indices.length === 1
+                  ? "1 occurrence habitat within 55 km"
+                  : `All ${areaEvidence.indices.length} occurrence habitats within 55 km`}
+            </div>
+            <button
+              type="button"
+              onClick={openEvidence}
+              className="mt-1.5 w-full rounded border border-[#3ef08a]/30 bg-[#3ef08a]/10 px-2 py-1 text-left text-[10px] text-[#8affc0] hover:bg-[#3ef08a]/15"
+            >
+              {areaEvidence.indices.length
+                ? areaEvidence.indices.length === 1
+                  ? "Open the habitat →"
+                  : `Open all ${areaEvidence.indices.length} →`
+                : "Open evidence index →"}
+            </button>
+          </div>
+        ) : null}
 
         <div className="glass rounded-xl p-3">
           <div className="mb-2 text-[10px] uppercase tracking-[0.16em] text-mist/60">Layers</div>
@@ -873,18 +1044,18 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
                 ? `Checking ${checkedCount}/${LIVE_CAMERAS.length} feeds…`
                 : liveError
                   ? "Some feeds could not be checked — open the panel for details."
-                  : `${liveNow} live now · ${checkedCount} checked`}
+                  : `${liveNow} live · ${checkedCount} checked · snapshots are stills`}
             </p>
           </div>
 
           <div className="mt-2 space-y-1 border-t border-line/60 pt-2">
             <button
               type="button"
-              onClick={() => void startBloom()}
+              onClick={openBloom}
               className="flex w-full items-center justify-between rounded-md bg-amber/10 px-2 py-1 text-[10px] text-amber hover:bg-amber/15"
             >
-              <span>Algae blooms</span>
-              <span className="text-[9px] opacity-70">{bloom.state === "ready" ? "loaded" : "one scene"} →</span>
+              <span>Bloom evidence</span>
+              <span className="text-[9px] opacity-70">{bloom.state === "ready" ? "loaded" : "area + dates"} →</span>
             </button>
             <button
               type="button"
@@ -918,8 +1089,16 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
               }`}
             >
               <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${s.kind === "editorial" ? "bg-violet" : s.kind === "community" ? "bg-sky" : "bg-amber"}`} />
-              <span className="min-w-0 flex-1 truncate text-[10px] text-mist">{s.name}</span>
-              <span className="tabular shrink-0 text-[10px] text-aqua">{s.confidence.overall}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[10px] text-mist">{s.name}</span>
+                <span className="block text-[8px] text-mist/45">
+                  {s.records.toLocaleString()} records · {s.primaryGenus ?? "genus not reported"}
+                </span>
+              </span>
+              <span className="tabular shrink-0 text-right text-[10px] text-aqua" title="model + community confidence, not the /10 thrive score">
+                {s.confidence.overall}
+                <span className="block text-[7px] uppercase tracking-wider text-mist/40">conf.</span>
+              </span>
             </button>
           ))}
         </div>
@@ -1001,10 +1180,17 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         <div className={PANEL}>
           <BloomPanel
             state={bloom}
+            target={bloomTarget ?? (searchArea ? bloomTargetForArea(searchArea) : DEFAULT_BLOOM_TARGET)}
+            range={bloomRange}
             visible={bloomVisible}
             overlayError={bloomOverlayError}
+            onRun={(from, to) => {
+              const target = bloomTarget ?? (searchArea ? bloomTargetForArea(searchArea) : DEFAULT_BLOOM_TARGET);
+              setBloomRange({ from, to });
+              void startBloom(target, { from, to });
+            }}
             onClose={() => setPanel(null)}
-            onRetry={() => void startBloom()}
+            onRetry={() => void startBloom(bloomTarget ?? undefined, bloomRange)}
             onCancel={() => {
               bloomRun.current += 1;
               setBloom({ state: "idle" });
@@ -1030,6 +1216,12 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
             genusFilter={evidenceGenus}
             onGenusFilter={(value) => {
               setEvidenceGenus(value);
+              setSelectedCluster(null);
+            }}
+            area={areaEvidence}
+            onClearArea={() => {
+              setSearchArea(null);
+              setEvidenceVisible(false);
               setSelectedCluster(null);
             }}
           />

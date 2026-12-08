@@ -68,9 +68,9 @@ export default function MethodologyPage() {
               ["Community sites", "Anyone can add one. They start unreviewed, with model confidence capped at 30.", "Edit / history / revert, plus moderator hide or approve"],
               ["Environmental conditions", "Open-Meteo forecast, marine and flood APIs. Cached 5 minutes server-side, with the observation and fetch timestamps shown.", "Refresh automatically while a panel is open"],
               ["Live public cameras", `${cameraCount} curated fixed traffic cameras (TfL JamCams and Caltrans CCTV; ${hlsCount} expose HLS). LIVE, SNAPSHOT and UNAVAILABLE are results of real requests; NOT CHECKED means no result was received. The camera list prints the provider and check reason, and the viewer prints the licence and full evidence.`, "Checked on page load and on demand; not continuously monitored"],
-              ["Bloom scene", "One Sentinel-2 L2A scene over a fixed western Lake Erie box, found through Element84 Earth Search. B04, B05 and the SCL mask are read from COGs in the browser; NDCI, date, cloud cover and valid-water coverage are shown.", "Loaded on request; not cached"],
+              ["Bloom scene", "One Sentinel-2 L2A scene for the searched area and chosen date range, found through Element84 Earth Search. B04, B05 and the SCL mask are read from COGs in the browser; NDCI, date, cloud cover, valid-water coverage and the sample box used are shown.", "Loaded on request; not cached"],
               ["Water area", "The enclosing OpenStreetMap water polygon from Nominatim, with area computed from that real geometry. Administrative boundaries are refused.", "Looked up per click, cached 10 minutes"],
-              ["Occurrence evidence layer", `All ${EVIDENCE_META.count} clusters in the occurrence index, coloured by primary genus. This is separate from the 266 data-derived sites because it includes clusters too small to be a site.`, "Shipped with the app; rebuilt by scripts/build-sites.mjs"],
+              ["Occurrence evidence layer", `All ${EVIDENCE_META.count} clusters in the occurrence index. Searching an area draws every cluster whose 55 km footprint touches it as a green dot, with no top-N cut; with no area selected the same clusters are coloured by primary genus. This is separate from the 266 data-derived sites because it includes clusters too small to be a site.`, "Shipped with the app; rebuilt by scripts/build-sites.mjs"],
               ["Score and confidence", "Model-inferred by the formulas below, from the inputs listed. Not measured in the field.", "Recomputed on every request"],
             ]}
           />
@@ -95,10 +95,12 @@ export default function MethodologyPage() {
             cluster, and are displayed with the count of observations behind them.
           </p>
           <p className="text-[12px] leading-relaxed text-mist/80">
-            The map's evidence layer draws all {EVIDENCE_META.count} clusters in this index, colour-coded by primary genus and filterable by genus. Selecting a
-            cluster opens its record count, dataset count, year range, GBIF/OBIS split and any attached salinity or temperature observations. It is titled
-            “Where the target genera were recorded” on purpose: it is not a habitat score and it is not a rarity layer. No IUCN status, abundance estimate or
-            absence survey is connected, and the panel states that a blank area is a sampling gap rather than proof that a genus is absent.
+            Searching a place or clicking a water body makes this the primary evidence story: the map draws every one of the {EVIDENCE_META.count} clusters
+            whose 55 km footprint touches that area as a green dot, and the panel lists that exact set. There is no rank cut and no “top N”; a large count is the
+            whole count. Selecting a cluster opens its record count, dataset count, year range, GBIF/OBIS split and any attached salinity or temperature
+            observations. With no area selected, the same layer is colour-coded by primary genus and filterable by genus. It is titled “Where the target genera
+            were recorded” on purpose: it is not a habitat score and it is not a rarity layer. No IUCN status, abundance estimate or absence survey is connected,
+            and the panel states that a blank area is a sampling gap rather than proof that a genus is absent.
           </p>
         </section>
 
@@ -221,7 +223,7 @@ export default function MethodologyPage() {
             <li>Season length is astronomical day length only; ice cover, stratification and turbidity are not modelled.</li>
             <li>The “Stand here” camera is a terrain-following pitch/zoom approximation in a tilted aerial view, not a true 3D eyepoint with collision.</li>
             <li>Live-camera state is a point-in-time check, not continuous monitoring. A feed can change state after the sweep; the timestamp and reason are the evidence. Nothing is recorded, and the 21 curated traffic feeds say nothing about water quality at those sites.</li>
-            <li>The bloom layer is one 256 × 256 NDCI scene over one small western Lake Erie box. It is not a global or historical bloom record, not a toxin measurement, and not proof that a clear scene has no bloom.</li>
+            <li>The bloom layer is one 256 × 256 NDCI scene for the searched area and date range. A search wider than roughly 0.5° (55 km) is sampled around its centre and the panel says so, because one Sentinel-2 tile cannot cover a continent. It is not a global or historical bloom record, not a toxin measurement, and not proof that a clear scene has no bloom.</li>
             <li>Water-body area comes from a crowd-sourced OSM polygon. It is mapped geometry, not a surveyed boundary, watershed, volume or habitat assessment; rivers and seasonal waters are especially approximate.</li>
             <li>Place search is Nominatim, submit-only and rate-limited; it returns OSM places, not validated sample sites, and ambiguous names require the region shown in each result.</li>
           </ul>
@@ -261,17 +263,18 @@ export default function MethodologyPage() {
 
           <h3 className="pt-1 text-[12px] font-semibold text-foam">Bloom scene</h3>
           <p className="text-[12px] leading-relaxed text-mist/80">
-            The bloom panel loads exactly one Sentinel-2 L2A scene over the fixed box −83.40, 41.72 to −83.25, 41.84 in western Lake Erie (Maumee Bay). Earth
-            Search is asked for scenes that fully cover the box with under 25% cloud, preferring the latest August–September scene and falling back to the last
-            365 days. B04 red, B05 red-edge and the SCL scene-classification band are read from Cloud-Optimised GeoTIFFs with HTTP range requests, resampled to a
-            256 × 256 grid, and NDCI = (B05 − B04) / (B05 + B04) is computed in the browser. SCL class 6 is water; cloud, land and invalid retrievals are left
-            transparent.
+            The bloom panel loads one Sentinel-2 L2A scene for the area the reader searched and the date range they chose. A large search is reduced to a sample
+            box of at most about 0.5° (55 km) around its centre — one Sentinel-2 tile cannot cover a continent — and the panel names that sample box. Earth Search is asked
+            for scenes that cover the sample box with under 25% cloud, newest first, inside the chosen dates. The default dates are the last 90 days; before that
+            they are the reader's choice, not a hidden Lake Erie season. B04 red, B05 red-edge and the SCL scene-classification band are read from Cloud-Optimised
+            GeoTIFFs with HTTP range requests, resampled to a 256 × 256 grid, and NDCI = (B05 − B04) / (B05 + B04) is computed in the browser. SCL class 6 is
+            water; cloud, land and invalid retrievals are left transparent.
           </p>
           <p className="text-[11px] leading-relaxed text-mist/60">
-            The panel prints the scene id, acquisition time, cloud cover, box, approximate water area analysed, valid-pixel coverage and NDCI statistics. NDCI is
-            a chlorophyll-a proxy, not a chlorophyll concentration, toxin measurement, species identification or confirmed bloom event. This is one dated scene,
-            not a time series or a climatology; a clear-water result is not evidence that no bloom exists. Coverage is limited to this one box, and the 20 m
-            red-edge band is resampled, so small patches are smoothed.
+            The panel prints the scene id, acquisition time, cloud cover, sample box, approximate water area analysed, valid-pixel coverage and NDCI statistics.
+            NDCI is a chlorophyll-a proxy, not a chlorophyll concentration, toxin measurement, species identification or confirmed bloom event. This is one dated
+            scene, not a time series or a climatology; a clear-water result is not evidence that no bloom exists. If no scene covers the area in the chosen dates,
+            the panel reports that; it does not fall back to a Lake Erie scene. The 20 m red-edge band is resampled, so small patches are smoothed.
           </p>
 
           <h3 className="pt-1 text-[12px] font-semibold text-foam">Water-body area</h3>

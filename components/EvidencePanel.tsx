@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { EVIDENCE, EVIDENCE_META } from "@/lib/evidence";
 import { GENERA, genusLabel } from "@/lib/genera";
 import taxaFile from "@/data/target-taxa.json";
@@ -41,6 +41,8 @@ export default function EvidencePanel({
   onToggleColors,
   genusFilter,
   onGenusFilter,
+  area,
+  onClearArea,
 }: {
   selectedIndex: number | null;
   onSelect: (index: number) => void;
@@ -49,30 +51,41 @@ export default function EvidencePanel({
   onToggleColors: () => void;
   genusFilter: string;
   onGenusFilter: (value: string) => void;
+  area?: { label: string; indices: number[]; nearestKm?: number | null } | null;
+  onClearArea?: () => void;
 }) {
-  const [showAll, setShowAll] = useState(false);
   const selected = selectedIndex != null ? EVIDENCE[selectedIndex] : null;
 
   const clusters = useMemo(() => {
-    const filtered = genusFilter ? EVIDENCE.filter((cluster) => cluster.primaryGenus === genusFilter) : EVIDENCE;
+    const base = area ? area.indices.map((index) => EVIDENCE[index]).filter(Boolean) : EVIDENCE;
+    const filtered = genusFilter ? base.filter((cluster) => cluster.primaryGenus === genusFilter) : base;
     return [...filtered].sort((a, b) => b.records - a.records);
-  }, [genusFilter]);
-
-  const shown = showAll ? clusters : clusters.slice(0, 50);
+  }, [genusFilter, area]);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-start justify-between border-b border-line/80 px-4 py-3">
         <div>
           <div className="flex flex-wrap items-center gap-1.5">
-            <Badge tone="aqua">GBIF + OBIS</Badge>
-            <Badge tone="amber">{formatCount(EVIDENCE_META.totalRecords)} records</Badge>
-            <Badge tone="neutral">{EVIDENCE_META.count} clusters</Badge>
+            <Badge tone="aqua">{area ? "search area" : "GBIF + OBIS"}</Badge>
+            <Badge tone="amber">
+              {area ? `${area.indices.length} habitat${area.indices.length === 1 ? "" : "s"}` : `${formatCount(EVIDENCE_META.totalRecords)} records`}
+            </Badge>
+            <Badge tone="neutral">{area ? "no rank cut" : `${EVIDENCE_META.count} clusters`}</Badge>
           </div>
-          <h2 className="mt-1 text-sm font-semibold text-foam">Where the target genera were recorded</h2>
+          <h2 className="mt-1 text-sm font-semibold text-foam">
+            {area ? `Every recorded habitat in ${area.label}` : "Where the target genera were recorded"}
+          </h2>
           <p className="text-[10px] text-mist/60">
-            Harvested {EVIDENCE_META.generatedAt.slice(0, 10)} · {EVIDENCE_META.clusterRadiusKm} km clusters
+            {area
+              ? `${area.indices.length === 1 ? "The" : "All"} ${area.indices.length} cluster${area.indices.length === 1 ? "" : "s"} within the 55 km footprint · sorted by records, every one listed`
+              : `Harvested ${EVIDENCE_META.generatedAt.slice(0, 10)} · ${EVIDENCE_META.clusterRadiusKm} km clusters`}
           </p>
+          {area && onClearArea ? (
+            <button type="button" onClick={onClearArea} className="mt-1 text-[9px] text-sky/70 underline decoration-sky/30 hover:text-sky">
+              Clear area filter · show all {EVIDENCE_META.count}
+            </button>
+          ) : null}
         </div>
         <button type="button" onClick={onClose} aria-label="Close evidence panel" className="rounded px-1.5 py-0.5 text-mist/70 hover:bg-line/40 hover:text-foam">
           ✕
@@ -85,8 +98,20 @@ export default function EvidencePanel({
         ) : (
           <div className="px-4 py-3">
             <Callout tone="info">
-              This layer is real occurrence evidence, not a habitat score. It shows where ten target genera have been recorded; the absence of a pin is a
-              sampling gap, not proof that a genus is absent.
+              {area ? (
+                <>
+                  This is {area.indices.length === 1 ? "the one harvested cluster" : `every one of the ${area.indices.length} harvested clusters`} whose documented{" "}
+                  {EVIDENCE_META.clusterRadiusKm} km sampling footprint comes within {EVIDENCE_META.clusterRadiusKm} km of {area.label}. No
+                  top-N cut and no rank threshold: green dots on the map are this exact set. If the count is zero, the nearest cluster is{" "}
+                  {area.nearestKm != null ? `${Math.round(area.nearestKm).toLocaleString("en-US")} km away` : "not available"} — a sampling gap, not proof
+                  that nothing lives there.
+                </>
+              ) : (
+                <>
+                  This layer is real occurrence evidence, not a habitat score. It shows where ten target genera have been recorded; the absence of a pin is a
+                  sampling gap, not proof that a genus is absent.
+                </>
+              )}
             </Callout>
           </div>
         )}
@@ -162,7 +187,7 @@ export default function EvidencePanel({
           </div>
 
           <div className="space-y-1">
-            {shown.map((cluster) => {
+            {clusters.map((cluster) => {
               const index = EVIDENCE.indexOf(cluster);
               return (
                 <button
@@ -173,6 +198,7 @@ export default function EvidencePanel({
                     selectedIndex === index ? "border-aqua/50 bg-aqua/10" : "border-line/50 bg-deep/30 hover:border-aqua/40"
                   }`}
                 >
+                  {area ? <span className="h-2 w-2 shrink-0 rounded-full bg-[#3ef08a] shadow-[0_0_8px_rgba(62,240,138,0.6)]" aria-hidden /> : null}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[10px] text-foam">
                       {[cluster.region, cluster.country].filter(Boolean).join(", ") || "Open water"} · {genusLabel(cluster.primaryGenus)}
@@ -188,12 +214,15 @@ export default function EvidencePanel({
             })}
           </div>
 
-          {clusters.length > shown.length ? (
-            <button type="button" onClick={() => setShowAll(true)} className="mt-2 w-full rounded border border-line px-2 py-1 text-[10px] text-mist hover:border-aqua/50 hover:text-foam">
-              Show all {formatCount(clusters.length)} clusters
-            </button>
+          {clusters.length === 0 ? (
+            <p className="py-2 text-[10px] text-mist/55">
+              {area
+                ? genusFilter
+                  ? "No cluster in this area has this primary genus. That is a sampling gap, not evidence of absence."
+                  : "No harvested cluster is within 55 km of this search area. That is a sampling gap, not evidence of absence."
+                : "No cluster has this primary genus."}
+            </p>
           ) : null}
-          {clusters.length === 0 ? <p className="py-2 text-[10px] text-mist/55">No cluster has this primary genus.</p> : null}
         </section>
 
         <section className="border-t border-line/70 px-4 py-3">
