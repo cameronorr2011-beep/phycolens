@@ -1,0 +1,240 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 3192923,
+  "targetKey": "chaetoceros",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Chaetoceros Ehrenberg",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3192923",
+        "retrievedAt": "2026-12-08T20:00:05.153Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Chaetoceros",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3192923",
+        "retrievedAt": "2026-12-08T20:00:05.153Z"
+      }
+    },
+    "authorship": {
+      "value": "Ehrenberg",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3192923",
+        "retrievedAt": "2026-12-08T20:00:05.153Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3192923",
+        "retrievedAt": "2026-12-08T20:00:05.153Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3192923",
+        "retrievedAt": "2026-12-08T20:00:05.153Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "角毛藻屬",
+          "language": "zho",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "キートケロス属",
+          "language": "jpn",
+          "source": "WRiMS"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3192923/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T20:00:05.153Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Chromista",
+          "key": 4
+        },
+        {
+          "rank": "phylum",
+          "name": "Ochrophyta",
+          "key": 98
+        },
+        {
+          "rank": "class",
+          "name": "Bacillariophyceae",
+          "key": 7947184
+        },
+        {
+          "rank": "order",
+          "name": "Chaetocerotales",
+          "key": 1096
+        },
+        {
+          "rank": "family",
+          "name": "Chaetocerotaceae",
+          "key": 7144
+        },
+        {
+          "rank": "genus",
+          "name": "Chaetoceros",
+          "key": 3192923
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3192923",
+        "retrievedAt": "2026-12-08T20:00:05.153Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 757548,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3192923&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:05.153Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 125706
+        },
+        {
+          "code": "FR",
+          "name": "France",
+          "records": 104422
+        },
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 92001
+        },
+        {
+          "code": "DE",
+          "name": "Germany",
+          "records": 64382
+        },
+        {
+          "code": "DK",
+          "name": "Denmark",
+          "records": 33163
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3192923&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:05.153Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "9ba38fd3-e318-4623-bb86-2c5b5131ce9d",
+          "title": "ICES Phytoplankton Community dataset",
+          "records": 144100
+        },
+        {
+          "key": "9fc74265-28a7-4d62-97ea-33eb5588562e",
+          "title": "Australian Microbiome 18S (Eukaryote) Dataset of Aquatic Samples",
+          "records": 108078
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T20:00:05.153Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Chaetoceros belongs to the Chaetocerotaceae, planktonic diatoms that form an important component of coastal phytoplankton and are often among bloom-forming taxa.",
+        "citation": {
+          "title": "Dynamics of the marine planktonic diatom family Chaetocerotaceae in a Mediterranean coastal zone",
+          "publisher": "Estuarine, Coastal and Shelf Science, 2016",
+          "url": "https://sciencedirect.com/science/article/pii/S0272771416302001",
+          "quote": "are ecologically important as they represent an important component of the phytoplankton in the coastal regions and are often among bloom-forming taxa",
+          "retrievedAt": "2026-12-08T19:52:34Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "In hatchery culture guidance compiled by the Southern Regional Aquaculture Center, Chaetoceros muelleri is grown at 20-35 ppt salinity and 25-30 °C; this is a culture range for one species, not a genus-wide tolerance.",
+        "citation": {
+          "title": "Phytoplankton Culture for Aquaculture Feed (SRAC Publication No. 5004), Table 2 after Hoff and Snell 2008",
+          "publisher": "Southern Regional Aquaculture Center, Texas A&M AgriLife Extension",
+          "url": "https://extension.rwfm.tamu.edu/wp-content/uploads/sites/8/2013/09/SRAC-Publication-No.-5004-Phytoplankton-Culture-for-Aquaculture-Feed.pdf",
+          "quote": "Chaetoceros muelleri 25 – 30 8,000 – 10,000 20 - 35",
+          "retrievedAt": "2026-12-08T19:52:34Z"
+        }
+      }
+    ],
+    "bloomPotential": [
+      {
+        "statement": "A meta-analysis of 86 estuarine and coastal sites lists Chaetoceros among the frequent and globally distributed bloom-forming diatoms.",
+        "citation": {
+          "title": "Phytoplankton Blooms in Estuarine and Coastal Waters: Seasonal Patterns and Key Species",
+          "publisher": "Estuarine, Coastal and Shelf Science (Carstensen et al. 2015), Zenodo copy",
+          "url": "https://zenodo.org/records/30181/files/Carstensen_et_al_2015_ECSS.pdf",
+          "quote": "Other frequent and globally distributed bloom-forming diatoms were chain-forming taxa (Thalassiosira spp., Chaetoceros spp.)",
+          "retrievedAt": "2026-12-08T19:52:34Z"
+        }
+      }
+    ],
+    "knownToxins": [
+      {
+        "statement": "A Bizerte Lagoon bloom study classifies Chaetoceros spp. as non-toxic harmful-algal-bloom species.",
+        "citation": {
+          "title": "Physicochemical Factors Influencing Blooms of the non-toxic HABs species Chaetoceros spp. and Neoceratium lineatum in the Bizerte Lagoon (SW Mediterranean)",
+          "publisher": "Bulletin de l'Institut National des Sciences et Technologies de la Mer, 2026",
+          "url": "https://www.instm-bulletin.tn/index.php/bulletin/article/download/1781/1185/3166",
+          "quote": "Physicochemical Factors Influencing Blooms of the non-toxic HABs species Chaetoceros spp. and Neoceratium lineatum in the Bizerte Lagoon",
+          "retrievedAt": "2026-12-08T19:52:34Z"
+        }
+      }
+    ],
+    "aquacultureUse": [
+      {
+        "statement": "FAO names Chaetoceros gracilis and C. calcitrans among the diatoms most frequently used in commercial mariculture operations, and C. gracilis among the algae most used for penaeid shrimp larvae.",
+        "citation": {
+          "title": "Manual on the production and use of live food for aquaculture (FAO Fisheries Technical Paper 361), section 2.2",
+          "publisher": "FAO",
+          "url": "https://www.fao.org/4/w3732e/w3732e05.htm",
+          "quote": "The most frequently used species in commercial mariculture operations are the diatoms Skeletonema costatum, Thalassiosira pseudonana, Chaetoceros gracilis, C. calcitrans",
+          "retrievedAt": "2026-12-08T19:52:34Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "The non-toxic statement is taken from the title of the Bizerte Lagoon study, which classifies Chaetoceros spp. as non-toxic HAB species; it is a statement about those bloom species, not proof that every Chaetoceros species is harmless.",
+    "The salinity figure is a single-species hatchery culture range (C. muelleri) and the statement says so.",
+    "The aquaculture quote names C. gracilis and C. calcitrans; the statement does not generalise it to the whole genus beyond FAO's own wording."
+  ]
+}

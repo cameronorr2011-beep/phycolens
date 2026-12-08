@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 7781533,
+  "targetKey": "phaeodactylum",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Phaeodactylum K.von Bohlin, 1897",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7781533",
+        "retrievedAt": "2026-12-08T20:00:02.407Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Phaeodactylum",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7781533",
+        "retrievedAt": "2026-12-08T20:00:02.407Z"
+      }
+    },
+    "authorship": {
+      "value": "K.von Bohlin, 1897",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7781533",
+        "retrievedAt": "2026-12-08T20:00:02.407Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7781533",
+        "retrievedAt": "2026-12-08T20:00:02.407Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7781533",
+        "retrievedAt": "2026-12-08T20:00:02.407Z"
+      }
+    },
+    "commonNames": {
+      "value": [],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7781533/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T20:00:02.407Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Chromista",
+          "key": 4
+        },
+        {
+          "rank": "phylum",
+          "name": "Ochrophyta",
+          "key": 98
+        },
+        {
+          "rank": "class",
+          "name": "Bacillariophyceae",
+          "key": 7947184
+        },
+        {
+          "rank": "order",
+          "name": "Naviculales",
+          "key": 7763029
+        },
+        {
+          "rank": "family",
+          "name": "Phaeodactylaceae",
+          "key": 7428022
+        },
+        {
+          "rank": "genus",
+          "name": "Phaeodactylum",
+          "key": 7781533
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7781533",
+        "retrievedAt": "2026-12-08T20:00:02.407Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 1902,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=7781533&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:02.407Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 508
+        },
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 272
+        },
+        {
+          "code": "DE",
+          "name": "Germany",
+          "records": 265
+        },
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 193
+        },
+        {
+          "code": "SA",
+          "name": "Saudi Arabia",
+          "records": 84
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=7781533&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:02.407Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "b1e452b1-afa0-44d9-b20e-a432e933db63",
+          "title": "SHARK - Regional marine environmental monitoring, recipient control and monitoring projects of Phytoplankton in Sweden since 1985",
+          "records": 278
+        },
+        {
+          "key": "9ba38fd3-e318-4623-bb86-2c5b5131ce9d",
+          "title": "ICES Phytoplankton Community dataset",
+          "records": 233
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T20:00:02.407Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Phaeodactylum tricornutum is typically found in brackish-water habitats such as rock pools and estuaries, living both in the plankton and in phototrophic biofilms.",
+        "citation": {
+          "title": "Bacteria may induce the secretion of mucin-like proteins by the diatom Phaeodactylum tricornutum",
+          "publisher": "Journal of Phycology (Buhmann et al.), Konstanz repository copy",
+          "url": "https://kops.uni-konstanz.de/server/api/core/bitstreams/831d8242-85a6-4c28-89e9-5bedcb0c83b1/content",
+          "quote": "The typical habitats of P. tricornutum are brackish water environments like rock pools or estuaries, where it lives both planktonically or adherent in phototrophic biofilms",
+          "retrievedAt": "2026-12-08T19:52:34Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "In hatchery culture guidance compiled by the Southern Regional Aquaculture Center, Phaeodactylum tricornutum is grown at 25-32 ppt salinity and 18-22 °C; this is a culture range, not a measured ecological limit.",
+        "citation": {
+          "title": "Phytoplankton Culture for Aquaculture Feed (SRAC Publication No. 5004), Table 2 after Hoff and Snell 2008",
+          "publisher": "Southern Regional Aquaculture Center, Texas A&M AgriLife Extension",
+          "url": "https://extension.rwfm.tamu.edu/wp-content/uploads/sites/8/2013/09/SRAC-Publication-No.-5004-Phytoplankton-Culture-for-Aquaculture-Feed.pdf",
+          "quote": "Phaeodactylum tricornutum 18 – 22 3,000 – 5,000 25 – 32",
+          "retrievedAt": "2026-12-08T19:52:34Z"
+        }
+      }
+    ],
+    "bloomPotential": null,
+    "knownToxins": null,
+    "aquacultureUse": [
+      {
+        "statement": "A CMFRI hatchery manual lists Phaeodactylum tricornutum among the diatoms most frequently used in commercial mariculture operations.",
+        "citation": {
+          "title": "Microalgae Culture for Hatcheries (International Workshop-cum-Training on Fisheries Management and Aquaculture)",
+          "publisher": "ICAR-Central Marine Fisheries Research Institute, 2023",
+          "url": "http://eprints.cmfri.org.in/17858/1/AARDO_2023_Shoji%20Joseph.pdf",
+          "quote": "The most frequently used species in commercial operations are the diatoms Skeletonema costatum, Thalassiosira pseudonana, Phaeodactylum tricornutum, Chaetoceros calcitrans",
+          "retrievedAt": "2026-12-08T19:52:34Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "bloomPotential: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "knownToxins: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "The salinity figure is a hatchery culture range from a table, so the statement says so rather than presenting it as a tolerance limit."
+  ]
+}

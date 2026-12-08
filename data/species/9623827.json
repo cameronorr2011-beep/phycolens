@@ -1,0 +1,234 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 9623827,
+  "targetKey": "thalassiosira",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Thalassiosira P.T.Cleve, 1873",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/9623827",
+        "retrievedAt": "2026-12-08T20:00:03.802Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Thalassiosira",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/9623827",
+        "retrievedAt": "2026-12-08T20:00:03.802Z"
+      }
+    },
+    "authorship": {
+      "value": "P.T.Cleve, 1873",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/9623827",
+        "retrievedAt": "2026-12-08T20:00:03.802Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/9623827",
+        "retrievedAt": "2026-12-08T20:00:03.802Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/9623827",
+        "retrievedAt": "2026-12-08T20:00:03.802Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "タラシオシーラ属",
+          "language": "jpn",
+          "source": "WRiMS"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/9623827/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T20:00:03.802Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Chromista",
+          "key": 4
+        },
+        {
+          "rank": "phylum",
+          "name": "Ochrophyta",
+          "key": 98
+        },
+        {
+          "rank": "class",
+          "name": "Bacillariophyceae",
+          "key": 7947184
+        },
+        {
+          "rank": "order",
+          "name": "Thalassiosirales",
+          "key": 508
+        },
+        {
+          "rank": "family",
+          "name": "Thalassiosiraceae",
+          "key": 7704294
+        },
+        {
+          "rank": "genus",
+          "name": "Thalassiosira",
+          "key": 9623827
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/9623827",
+        "retrievedAt": "2026-12-08T20:00:03.802Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 355243,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=9623827&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:03.802Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 44153
+        },
+        {
+          "code": "DE",
+          "name": "Germany",
+          "records": 39013
+        },
+        {
+          "code": "FR",
+          "name": "France",
+          "records": 35996
+        },
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 29331
+        },
+        {
+          "code": "NL",
+          "name": "Netherlands",
+          "records": 23225
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=9623827&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:03.802Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "9ba38fd3-e318-4623-bb86-2c5b5131ce9d",
+          "title": "ICES Phytoplankton Community dataset",
+          "records": 67207
+        },
+        {
+          "key": "6d56415d-b007-4273-9c74-bcd6b2467434",
+          "title": "The CPR Survey",
+          "records": 61816
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T20:00:03.802Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Thalassiosira pseudonana is a cosmopolitan diatom typically found in freshwater and coastal brackish habitats.",
+        "citation": {
+          "title": "Species Profile - Thalassiosira pseudonana",
+          "publisher": "USGS Nonindigenous Aquatic Species database / NOAA GLANSIS",
+          "url": "https://nas.er.usgs.gov/queries/GreatLakes/FactSheet.aspx?SpeciesID=1692",
+          "quote": "Thalassiosira pseudonana is a cosmopolitan species typically found in freshwater and coastal brackish habitats.",
+          "retrievedAt": "2026-12-08T19:52:34Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "Three clones of Thalassiosira pseudonana kept high growth rates across 0.5-37‰ salinity, which the authors read as a single species tolerating a wide salinity range.",
+        "citation": {
+          "title": "The model marine diatom Thalassiosira pseudonana likely descended from a freshwater ancestor in the genus Cyclotella",
+          "publisher": "BMC Evolutionary Biology (PMC3121624)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3121624",
+          "quote": "that three different T. pseudonana clones (3H, 5A and e.p.) maintained high growth rates from 0.5-37‰ salinity",
+          "retrievedAt": "2026-12-08T19:52:34Z"
+        }
+      }
+    ],
+    "bloomPotential": [
+      {
+        "statement": "A meta-analysis of 86 estuarine and coastal sites found Thalassiosira among the frequent and globally distributed bloom-forming diatoms.",
+        "citation": {
+          "title": "Phytoplankton Blooms in Estuarine and Coastal Waters: Seasonal Patterns and Key Species",
+          "publisher": "Estuarine, Coastal and Shelf Science (Carstensen et al. 2015), Zenodo copy",
+          "url": "https://zenodo.org/records/30181/files/Carstensen_et_al_2015_ECSS.pdf",
+          "quote": "Other frequent and globally distributed bloom-forming diatoms were chain-forming taxa (Thalassiosira spp., Chaetoceros spp.)",
+          "retrievedAt": "2026-12-08T19:52:34Z"
+        }
+      }
+    ],
+    "knownToxins": [
+      {
+        "statement": "USGS describes Thalassiosira pseudonana as non-toxic itself, while noting it is often found in polluted, nutrient-rich water and in waters experiencing red tides.",
+        "citation": {
+          "title": "Species Profile - Thalassiosira pseudonana",
+          "publisher": "USGS Nonindigenous Aquatic Species database / NOAA GLANSIS",
+          "url": "https://nas.er.usgs.gov/queries/GreatLakes/FactSheet.aspx?SpeciesID=1692",
+          "quote": "Although non-toxic itself, this species is often associated with relatively polluted regions",
+          "retrievedAt": "2026-12-08T19:52:34Z"
+        }
+      }
+    ],
+    "aquacultureUse": [
+      {
+        "statement": "FAO names Thalassiosira pseudonana among the diatoms most frequently used in commercial mariculture operations.",
+        "citation": {
+          "title": "Manual on the production and use of live food for aquaculture (FAO Fisheries Technical Paper 361), section 2.2",
+          "publisher": "FAO",
+          "url": "https://www.fao.org/4/w3732e/w3732e05.htm",
+          "quote": "The most frequently used species in commercial mariculture operations are the diatoms Skeletonema costatum, Thalassiosira pseudonana, Chaetoceros gracilis, C. calcitrans",
+          "retrievedAt": "2026-12-08T19:52:34Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "Habitat, salinity and toxicity statements are about Thalassiosira pseudonana, the species the documents cover; the profile is genus-level.",
+    "The toxin entry is a documented negative (\"non-toxic itself\"), not a claim that no Thalassiosira species could be toxic."
+  ]
+}
