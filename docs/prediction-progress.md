@@ -12,26 +12,23 @@ Branch: `buffy/click-panel`, based on `buffy/map-live-cameras` at `fe2b86d`.
 - [x] `lib/predict/terrain.ts`
 - [x] `lib/predict/types.ts`
 - [x] `lib/predict/jrc.ts`
-- [x] `lib/predict/waternear.ts` — the 10 km JRC scan that replaced Overpass
-- [x] `lib/predict/water.ts` — point check, OSM polygon, 10 km scan
-- [x] `lib/predict/traits.ts` — reads the generated traits file
+- [x] `lib/predict/waternear.ts`
+- [x] `lib/predict/water.ts`
+- [x] `lib/predict/traits.ts`
+- [x] `lib/predict/engine.ts`
+- [x] `scripts/build-prediction-traits.mjs`
 
 ## Left
 
-- [ ] `scripts/build-prediction-traits.mjs`
-- [ ] `data/prediction-traits.json`
-- [ ] `lib/predict/engine.ts`
+- [ ] `data/prediction-traits.json` — 30 KB of generated traits. Must land before
+  the branch builds, because `traits.ts` imports it.
 - [ ] `components/PredictPanel.tsx`
-- [ ] `components/MapApp.tsx`
+- [ ] `components/MapApp.tsx` (the click wiring)
 
-## Notes
+## Verified
 
-- Build order that keeps the branch green: `data/prediction-traits.json` then
-  `engine.ts`. The predict route already imports the engine, so the branch builds
-  as soon as those two land.
-- Overpass is gone for good. The neighbourhood check is the JRC raster at zoom
-  10, three by three tiles, about 95-150 m per pixel.
-- The 45 species profiles live on `buffy/integration`. Traits are generated from
-  them by `scripts/build-prediction-traits.mjs`.
-- The sparse occurrence prior is known and is a separate piece; the panel keeps
-  saying that it is a gap.
+- `npx tsc --noEmit` and `npm run build` pass on the local tree that matches the
+  committed files plus the three left above.
+- Endpoint responses, production build, real points: Great Lakes on water
+  5.4/10; London land 200 m from the Thames near water 200 m, score 4.1/10;
+  Sahara no water within 10 km, no score.
