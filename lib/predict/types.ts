@@ -1,0 +1,164 @@
+/**
+ * The prediction payload served by /api/predict and rendered by PredictPanel.
+ *
+ * Every number here traces to one input, and every input carries its own
+ * freshness and state. Nothing in this shape is a free-floating confidence: the
+ * available weight is shown, the missing weight is shown, and the score is
+ * computed only from what exists.
+ */
+
+export type InputState = "measured" | "derived" | "proxy" | "inferred" | "missing";
+
+export type WaterStatus = "on-water" | "near-water" | "no-water" | "incomplete";
+
+export interface WaterCheck {
+  id: "jrc" | "osm-reverse" | "water-near";
+  label: string;
+  /** What the check found, in one line, with a real number when it has one. */
+  status: "water" | "no-water" | "no-coverage" | "failed" | "not-run";
+  detail: string;
+  /** ISO time of the underlying reading, or null when the check did not run. */
+  observedAt: string | null;
+  source: string | null;
+  url: string | null;
+}
+
+export interface NearestWater {
+  name: string | null;
+  kind: string;
+  distanceKm: number;
+  lat: number;
+  lon: number;
+  osmUrl: string;
+  source: string;
+}
+
+export interface WaterSection {
+  status: WaterStatus;
+  /** "on water" | "near water (2.4 km)" | "no water found" | "water check incomplete" */
+  label: string;
+  summary: string;
+  checks: WaterCheck[];
+  nearest: NearestWater | null;
+  /** JRC occurrence percentage at the point, or null. */
+  occurrencePct: number | null;
+  /** JRC months of water, or null. */
+  months: number | null;
+  waterClass: "permanent" | "seasonal" | "rare" | "not-water" | "unknown";
+  jumpLink: string | null;
+}
+
+export interface HabitatInput {
+  key: string;
+  label: string;
+  /** Human-readable value, e.g. "18.4 °C" or "not available". */
+  display: string;
+  /** Machine value used in the score, or null when missing. */
+  value: number | string | null;
+  unit: string | null;
+  weight: number;
+  state: InputState;
+  source: string;
+  url: string | null;
+  observedAt: string | null;
+  note: string;
+  /** 0..1 normalised sub-score, or null when this input has no sub-score. */
+  sub: number | null;
+}
+
+export interface MissingInput {
+  key: string;
+  label: string;
+  weight: number;
+  /** Why it is missing — a fact about the lookup, never a guess. */
+  reason: string;
+}
+
+export interface PriorTaxonRecord {
+  name: string;
+  records: number;
+  nearestKm: number | null;
+}
+
+export interface PriorSection {
+  radiusKm: number;
+  totalRecords: number;
+  taxa: PriorTaxonRecord[];
+  clusters: number;
+  generatedAt: string;
+  source: string;
+  fraction: { within25Km: number; within100Km: number; within250Km: number };
+  note: string;
+}
+
+export interface TaxaPrediction {
+  name: string;
+  gbifKey: number | null;
+  targetKey: string | null;
+  /** profiled = a written, cited profile exists; catalogue-only = scored without one. */
+  status: "profiled" | "catalogue-only";
+  score10: number;
+  score100: number;
+  reasons: string[];
+  /** Which inputs fed this taxon's score, and their weights. */
+  basis: { prior: number | null; salinity: number | null; temperature: number | null; habitat: number | null };
+  /** Why a component was unavailable for this taxon, if it was. */
+  gaps: string[];
+}
+
+export interface HabitatScore {
+  score10: number | null;
+  score100: number | null;
+  band: "exceptional" | "high" | "moderate" | "low" | "none";
+  /** "8.1/10 — very likely to support dense microalgae" */
+  sentence: string;
+  /** Sum of weights that had a real value. */
+  availableWeight: number;
+  totalWeight: number;
+  confidence: "high" | "medium" | "low" | "none";
+  confidenceNote: string;
+}
+
+export interface TaxaSection {
+  ranked: TaxaPrediction[];
+  profiledCount: number;
+  catalogueOnlyCount: number;
+  note: string;
+}
+
+export interface Prediction {
+  ok: true;
+  point: { lat: number; lon: number; checkedAt: string; label: string | null };
+  water: WaterSection;
+  habitat: HabitatScore;
+  inputs: HabitatInput[];
+  missing: MissingInput[];
+  prior: PriorSection | null;
+  taxa: TaxaSection;
+  notes: string[];
+  methodology: { version: string; weights: { key: string; label: string; weight: number }[]; docUrl: string };
+}
+
+export interface PredictionError {
+  ok: false;
+  error: string;
+  point: { lat: number; lon: number };
+  checks?: WaterCheck[];
+}
+
+export interface ResolvedTaxon {
+  query: string;
+  status: "profiled" | "catalogue-only" | "unresolvable";
+  match: {
+    scientificName: string | null;
+    canonicalName: string | null;
+    rank: string | null;
+    key: number | null;
+    kingdom: string | null;
+    phylum: string | null;
+    confidence: number | null;
+    note: string | null;
+    url: string | null;
+  } | null;
+  message: string;
+}
