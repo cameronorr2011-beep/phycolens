@@ -36,6 +36,11 @@ async function nominatim<T>(pathname: string, params: Record<string, string>): P
   return run as Promise<T>;
 }
 
+export interface GeocodePolygon {
+  type: "Polygon" | "MultiPolygon";
+  coordinates: number[][][] | number[][][][];
+}
+
 export interface GeocodeResult {
   id: number;
   name: string;
@@ -45,6 +50,8 @@ export interface GeocodeResult {
   category: string;
   type: string;
   bbox: [number, number, number, number] | null;
+  /** The place boundary when Nominatim has one; null for point-only results. */
+  geojson: GeocodePolygon | null;
 }
 
 interface RawGeocode {
@@ -56,6 +63,7 @@ interface RawGeocode {
   category: string;
   type: string;
   boundingbox?: [string, string, string, string];
+  geojson?: { type?: string; coordinates?: unknown };
 }
 
 export async function geocode(query: string): Promise<GeocodeResult[]> {
@@ -65,6 +73,8 @@ export async function geocode(query: string): Promise<GeocodeResult[]> {
     limit: "6",
     addressdetails: "1",
     "accept-language": "en",
+    polygon_geojson: "1",
+    polygon_threshold: "0.01",
   });
   return (Array.isArray(results) ? results : []).map((result) => ({
     id: result.place_id,
@@ -75,6 +85,12 @@ export async function geocode(query: string): Promise<GeocodeResult[]> {
     category: result.category,
     type: result.type,
     bbox: result.boundingbox?.map(Number) as [number, number, number, number] | undefined ?? null,
+    geojson:
+      result.geojson &&
+      (result.geojson.type === "Polygon" || result.geojson.type === "MultiPolygon") &&
+      Array.isArray(result.geojson.coordinates)
+        ? (result.geojson as GeocodePolygon)
+        : null,
   }));
 }
 

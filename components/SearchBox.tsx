@@ -11,6 +11,7 @@ export interface SearchResult {
   category: string;
   type: string;
   bbox: [number, number, number, number] | null;
+  geojson?: { type: "Polygon" | "MultiPolygon"; coordinates: number[][][] | number[][][][] } | null;
 }
 
 /**

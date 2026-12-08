@@ -266,6 +266,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
       label: searchArea.label,
       indices: touching.map((row) => row.index),
       nearestKm: nearest,
+      approximate: !searchArea.polygon,
     };
   }, [searchArea]);
 
@@ -517,7 +518,8 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
       ? [result.bbox[2], result.bbox[0], result.bbox[3], result.bbox[1]]
       : bboxAround(result.lat, result.lon);
     bloomRun.current += 1;
-    setSearchArea({ label: result.name, bbox });
+    waterRun.current += 1;
+    setSearchArea({ label: result.name, bbox, polygon: result.geojson ?? undefined });
     setEvidenceVisible(true);
     setEvidenceGenus("");
     setColorByGenus(false);
@@ -532,7 +534,11 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
       pitch: 0,
       bbox,
     });
-    setToast(`Flying to ${result.name}. Green dots are every occurrence habitat whose footprint touches this area.`);
+    setToast(
+      result.geojson
+        ? `Flying to ${result.name}. Green dots are every occurrence habitat whose footprint touches this boundary.`
+        : `Flying to ${result.name}. Green dots are every occurrence habitat touching this search box (Nominatim bounding box).`,
+    );
   }, []);
 
   const openBloom = useCallback(() => {
@@ -552,6 +558,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
 
   const clearArea = useCallback(() => {
     bloomRun.current += 1;
+    waterRun.current += 1;
     setSearchArea(null);
     setSelectedCluster(null);
     setEvidenceVisible(true);
@@ -975,7 +982,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
             onClick={openEvidence}
             className="shrink-0 rounded-full border border-sky/40 bg-sky/10 px-2.5 py-1 text-[10px] font-medium text-sky backdrop-blur"
           >
-            ◍ {EVIDENCE.length} evidence
+            ◍ {EVIDENCE.length} habitats
           </button>
         )}
         {KINDS.map((k) => (
@@ -1044,10 +1051,10 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
             <div className="mt-0.5 truncate text-[10px] text-foam">{searchArea.label}</div>
             <div className="text-[9px] text-mist/60">
               {areaEvidence.indices.length === 0
-                ? `No cluster footprint touches this area · nearest ${areaEvidence.nearestKm != null ? Math.round(areaEvidence.nearestKm).toLocaleString() : "—"} km`
+                ? `No cluster footprint touches this ${areaEvidence.approximate ? "search box" : "area"} · nearest ${areaEvidence.nearestKm != null ? Math.round(areaEvidence.nearestKm).toLocaleString() : "—"} km`
                 : areaEvidence.indices.length === 1
-                  ? "1 occurrence habitat touching this area"
-                  : `All ${areaEvidence.indices.length} occurrence habitats touching this area`}
+                  ? `1 occurrence habitat touching this ${areaEvidence.approximate ? "search box" : "area"}`
+                  : `All ${areaEvidence.indices.length} occurrence habitats touching this ${areaEvidence.approximate ? "search box" : "area"}`}
             </div>
             <button
               type="button"
@@ -1215,6 +1222,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
               <span className="tabular shrink-0 text-right text-[10px] text-aqua" title="model + community confidence, not the /10 thrive score">
                 {s.confidence.overall}
                 <span className="block text-[7px] uppercase tracking-wider text-mist/40">conf.</span>
+                <span className="block text-[7px] tracking-wide text-mist/35">open /10</span>
               </span>
             </button>
           ))}

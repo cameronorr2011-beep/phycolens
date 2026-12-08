@@ -51,7 +51,7 @@ export default function EvidencePanel({
   onToggleColors: () => void;
   genusFilter: string;
   onGenusFilter: (value: string) => void;
-  area?: { label: string; indices: number[]; nearestKm?: number | null } | null;
+  area?: { label: string; indices: number[]; nearestKm?: number | null; approximate?: boolean } | null;
   onClearArea?: () => void;
 }) {
   const selected = selectedIndex != null ? EVIDENCE[selectedIndex] : null;
@@ -80,7 +80,7 @@ export default function EvidencePanel({
           </h2>
           <p className="text-[10px] text-mist/60">
             {area
-              ? `${area.indices.length === 1 ? "The" : "All"} ${area.indices.length} cluster${area.indices.length === 1 ? "" : "s"} whose footprint touches this area · sorted by records, every one listed`
+              ? `${area.indices.length === 1 ? "The" : "All"} ${area.indices.length} cluster${area.indices.length === 1 ? "" : "s"} whose footprint touches this ${area.approximate ? "search box (bbox approximation)" : "area"} · sorted by records, every one listed`
               : `Harvested ${EVIDENCE_META.generatedAt.slice(0, 10)} · ${EVIDENCE_META.clusterRadiusKm} km clusters`}
           </p>
           {area && onClearArea ? (
@@ -103,7 +103,8 @@ export default function EvidencePanel({
               {area ? (
                 <>
                   This is {area.indices.length === 1 ? "the one harvested cluster" : `every one of the ${area.indices.length} harvested clusters`} whose measured
-                  footprint intersects {area.label}. No top-N cut and no rank threshold: green dots on the map are this exact set. If the count is zero, the
+                  footprint intersects {area.label}
+                  {area.approximate ? "'s search box (Nominatim bounding box, not the place boundary)" : ""}. No top-N cut and no rank threshold: green dots on the map are this exact set. If the count is zero, the
                   nearest cluster is{" "}
                   {area.nearestKm != null ? `${Math.round(area.nearestKm).toLocaleString("en-US")} km away` : "not available"} — a sampling gap, not proof
                   that nothing lives there.

@@ -461,7 +461,7 @@ export default function MapCanvas(props: Props) {
         paint: {
           "circle-radius": ["+", ["get", "r"], 7],
           "circle-color": KIND_COLOR,
-          "circle-opacity": 0.16,
+          "circle-opacity": 0.1,
           "circle-blur": 1,
         },
       });
@@ -471,10 +471,10 @@ export default function MapCanvas(props: Props) {
         source: "sites",
         paint: {
           "circle-radius": ["get", "r"],
-          "circle-color": KIND_COLOR,
-          "circle-stroke-color": "#04070c",
-          "circle-stroke-width": 1.1,
-          "circle-opacity": 0.92,
+          "circle-color": "rgba(4,7,12,0.55)",
+          "circle-stroke-color": KIND_COLOR,
+          "circle-stroke-width": 1.6,
+          "circle-opacity": 0.95,
         },
       });
       map.addLayer({
@@ -862,8 +862,10 @@ export default function MapCanvas(props: Props) {
     const map = mapRef.current;
     if (!map || !loadedRef.current) return;
     const color = props.colorByGenus ? GENUS_COLOR : KIND_COLOR;
-    for (const layer of ["sites-halo", "sites-circle"]) {
-      if (map.getLayer(layer)) map.setPaintProperty(layer, "circle-color", color);
+    if (map.getLayer("sites-halo")) map.setPaintProperty("sites-halo", "circle-color", color);
+    if (map.getLayer("sites-circle")) {
+      map.setPaintProperty("sites-circle", "circle-stroke-color", color);
+      map.setPaintProperty("sites-circle", "circle-color", "rgba(4,7,12,0.55)");
     }
   }, [props.colorByGenus, ready]);
 
