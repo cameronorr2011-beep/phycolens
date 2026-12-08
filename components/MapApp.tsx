@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import type { MapMode, FocusTarget } from "./MapCanvas";
+import type { MapMode, FocusTarget, ImageryOverlay } from "./MapCanvas";
 import type { AssessmentResponse, EnvironmentSnapshot, Site, SiteListItem } from "@/lib/types";
 import SitePanel from "./SitePanel";
 import SiteDialog from "./SiteDialog";
@@ -15,6 +15,18 @@ const MapCanvas = dynamic(() => import("./MapCanvas"), {
   ssr: false,
   loading: () => <div className="absolute inset-0 bg-abyss" />,
 });
+
+/** What the Sentinel-2 layer badge says, and why the layer may be absent. */
+interface ImageryState {
+  status: "loading" | "scene" | "no_scene";
+  date?: string;
+  cloudPct?: number | null;
+  clearPct?: number | null;
+  stale?: boolean;
+  ageDays?: number | null;
+  sceneId?: string;
+  message?: string;
+}
 
 interface Meta {
   total: number;
@@ -70,6 +82,8 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
   const [personEnvError, setPersonEnvError] = useState<string | null>(null);
 
   const [projection, setProjection] = useState<"globe" | "mercator">("globe");
+  const [imagery, setImagery] = useState<ImageryOverlay | null>(null);
+  const [imageryState, setImageryState] = useState<ImageryState | null>(null);
   const [dialog, setDialog] = useState<{ type: "new" | "edit" | "history"; lat?: number; lon?: number; revision?: number | null } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const initialised = useRef(false);
@@ -171,6 +185,62 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
     const id = setInterval(() => void refreshSite(), 10 * 60 * 1000);
     return () => clearInterval(id);
   }, [panel, selectedSlug, refreshSite]);
+
+  // --- keyless Sentinel-2 true colour over the searched area ---------------
+  // Every site or picked point becomes a ~3 km box; the newest Sentinel-2 scene
+  // that is actually clear over that box is rendered server-side and pinned to
+  // the map. "No clear scene" turns the layer off instead of showing old pixels.
+  const imageryPoint = selectedSlug && site ? { lat: site.lat, lon: site.lon } : finderPoint;
+  useEffect(() => {
+    if (!imageryPoint) {
+      setImagery(null);
+      setImageryState(null);
+      return;
+    }
+    const pad = 0.03;
+    const bbox = [imageryPoint.lon - pad, imageryPoint.lat - pad, imageryPoint.lon + pad, imageryPoint.lat + pad]
+      .map((n) => n.toFixed(4))
+      .join(",");
+    let cancelled = false;
+    setImageryState({ status: "loading" });
+    const load = async () => {
+      try {
+        const res = await fetch(`/api/sentinel/imagery?bbox=${bbox}`);
+        const data = await res.json();
+        if (cancelled) return;
+        if (!res.ok) throw new Error(data.error || "Imagery lookup failed");
+        const im = data.imagery;
+        if (im?.status === "scene") {
+          setImagery({
+            url: im.image.url,
+            bounds: im.image.bounds as [number, number, number, number],
+            date: im.scene.date,
+            attribution: im.image.attribution,
+          });
+          setImageryState({
+            status: "scene",
+            date: im.scene.date,
+            cloudPct: im.scene.cloudPct,
+            clearPct: im.scene.clearPctOverArea,
+            stale: Boolean(data.freshness?.stale),
+            ageDays: data.freshness?.ageDays ?? null,
+            sceneId: im.scene.id,
+          });
+        } else {
+          setImagery(null);
+          setImageryState({ status: "no_scene", message: im?.message ?? "No recent clear Sentinel-2 scene for this area." });
+        }
+      } catch (err) {
+        if (cancelled) return;
+        setImagery(null);
+        setImageryState({ status: "no_scene", message: err instanceof Error ? err.message : "Imagery lookup failed" });
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [imageryPoint?.lat, imageryPoint?.lon]);
 
   const runPointAssessment = useCallback(async (lat: number, lon: number, elevation: number | null) => {
     setFinderPoint({ lat, lon });
@@ -296,6 +366,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         person={person}
         firstPerson={firstPerson}
         projection={projection}
+        imagery={firstPerson ? null : imagery}
         personEnvironment={personEnv}
         personEnvLoading={personEnvLoading}
         personEnvError={personEnvError}
@@ -310,6 +381,35 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         onExitFirstPerson={exitFirstPerson}
         onCamera={(c) => setCamera(c)}
       />
+
+      {/* Sentinel-2 true-colour badge: the acquisition date is always on screen
+          when the layer is, and its absence is explained rather than hidden. */}
+      {imageryState && !firstPerson ? (
+        <div className="pointer-events-none absolute inset-x-0 bottom-24 z-20 flex justify-center px-3 md:bottom-4 md:justify-end md:pr-16">
+          <div
+            className="glass pointer-events-auto flex max-w-[92vw] flex-wrap items-center gap-x-2 gap-y-0.5 rounded-full px-3 py-1.5 text-[10px] text-mist md:max-w-sm"
+            title={imageryState.message ?? imageryState.sceneId ?? undefined}
+          >
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-aqua" />
+            {imageryState.status === "loading" ? (
+              <span>Sentinel-2 true colour · finding the newest clear scene…</span>
+            ) : imageryState.status === "no_scene" ? (
+              <span className="text-mist/80">No cloud-free Sentinel-2 scene here — layer off</span>
+            ) : (
+              <>
+                <span className="text-foam">Sentinel-2 true colour</span>
+                <span className="tabular">{imageryState.date}</span>
+                <span className="text-mist/60">{imageryState.clearPct != null ? `${imageryState.clearPct}% clear here` : `${imageryState.cloudPct ?? "?"}% cloud`}</span>
+                {imageryState.stale ? (
+                  <span className="rounded-full border border-amber/60 px-1.5 py-0.5 text-[9px] text-amber">
+                    not current · {imageryState.ageDays}d old
+                  </span>
+                ) : null}
+              </>
+            )}
+          </div>
+        </div>
+      ) : null}
 
       {/* header */}
       <header className="pointer-events-none absolute inset-x-0 top-0 z-40 flex items-start gap-2 px-2 pt-2 md:px-4 md:pt-3">
@@ -504,7 +604,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
             <Badge tone="aqua">real data</Badge>
             <span>{(meta?.evidenceRecords ?? 0).toLocaleString()} GBIF/OBIS records in the evidence index</span>
           </div>
-          Imagery © Esri, Maxar, Earthstar Geographics · Elevation AWS Terrain Tiles · Weather Open-Meteo (CC BY 4.0) · Occurrences GBIF & OBIS.
+          Imagery © Esri, Maxar, Earthstar Geographics · Sentinel-2 Copernicus (ESA) via Element 84 Earth Search, keyless · Elevation AWS Terrain Tiles · Weather Open-Meteo (CC BY 4.0) · Occurrences GBIF & OBIS.
           <div className="mt-1">Data generated {new Date(dataGeneratedAt).toISOString().slice(0, 10)}.</div>
         </div>
       </aside>
