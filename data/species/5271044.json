@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 5271044,
+  "targetKey": "chlamydomonas",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Chlamydomonas Ehrenberg, 1833",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/5271044",
+        "retrievedAt": "2026-12-08T19:59:55.121Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Chlamydomonas",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/5271044",
+        "retrievedAt": "2026-12-08T19:59:55.121Z"
+      }
+    },
+    "authorship": {
+      "value": "Ehrenberg, 1833",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/5271044",
+        "retrievedAt": "2026-12-08T19:59:55.121Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/5271044",
+        "retrievedAt": "2026-12-08T19:59:55.121Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/5271044",
+        "retrievedAt": "2026-12-08T19:59:55.121Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "Klamidomonas",
+          "language": "tur",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "Koppvetikas",
+          "language": "est",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "Valkčiadumblis",
+          "language": "lit",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "Zawłotnia",
+          "language": "pol",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/5271044/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:59:55.121Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Plantae",
+          "key": 6
+        },
+        {
+          "rank": "phylum",
+          "name": "Chlorophyta",
+          "key": 36
+        },
+        {
+          "rank": "class",
+          "name": "Chlorophyceae",
+          "key": 329
+        },
+        {
+          "rank": "order",
+          "name": "Volvocales",
+          "key": 632
+        },
+        {
+          "rank": "family",
+          "name": "Chlamydomonadaceae",
+          "key": 8816
+        },
+        {
+          "rank": "genus",
+          "name": "Chlamydomonas",
+          "key": 5271044
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/5271044",
+        "retrievedAt": "2026-12-08T19:59:55.121Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 55581,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=5271044&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:55.121Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 18242
+        },
+        {
+          "code": "NL",
+          "name": "Netherlands",
+          "records": 12026
+        },
+        {
+          "code": "DE",
+          "name": "Germany",
+          "records": 2756
+        },
+        {
+          "code": "EE",
+          "name": "Estonia",
+          "records": 2606
+        },
+        {
+          "code": "BR",
+          "name": "Brazil",
+          "records": 2177
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=5271044&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:55.121Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "37f48e00-1fe8-11dc-b461-b8a03c50a862",
+          "title": "Dutch Foundation for Applied Water Research (STOWA) - Limnodata Neerlandica",
+          "records": 12074
+        },
+        {
+          "key": "2cc3887f-73f3-4466-97f8-c85011314c2b",
+          "title": "River Murray Phytoplankton Monitoring",
+          "records": 10906
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:59:55.121Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Chlamydomonas species are commonly found in freshwater and saltwater habitats, as well as in soil and snow.",
+        "citation": {
+          "title": "The Microalgae Chlamydomonas for Bioremediation and Bioproduct Production",
+          "publisher": "PubMed Central (US National Library of Medicine)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11240456/",
+          "quote": "Chlamydomonas is a microalga that is commonly found in freshwater and saltwater habitats, as well as in soil and snow.",
+          "retrievedAt": "2026-12-08T19:51:43.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": null,
+    "bloomPotential": [
+      {
+        "statement": "A study of snow-algal blooms reports a recurring bloom of Chlamydomonas sp. on snow over Upper Bagley Lake, Washington, observed each year since 2017.",
+        "citation": {
+          "title": "Patchy and Pink: Dynamics of a Chlainomonas sp. (Chlamydomonadales, chlorophyta) algal bloom on Bagley Lake, North Cascades, WA",
+          "publisher": "PubMed Central (US National Library of Medicine)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10580270/",
+          "quote": "We have been observing a recurring bloom of Chlamydomonas sp. since 2017",
+          "retrievedAt": "2026-12-08T19:51:43.000Z"
+        }
+      }
+    ],
+    "knownToxins": null,
+    "aquacultureUse": null
+  },
+  "notes": [
+    "salinityTolerance: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "knownToxins: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "aquacultureUse: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "The bloom claim is a field observation reported inside a study of a Chlainomonas bloom, not a controlled result. Red-snow algae long called 'Chlamydomonas nivalis' are now referred to Sanguina, so that older literature was not used for the genus."
+  ]
+}
