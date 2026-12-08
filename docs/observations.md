@@ -89,7 +89,7 @@ No accounts, no captcha service. Every guard is server-side:
 `processPhoto()` never trusts the extension or the `Content-Type`:
 
 - sniff the magic bytes; anything that is not JPEG, PNG or WebP is refused
-  ("Renaming a file does not make it an image");
+  ("Renaming a file does not make it one");
 - walk the container and **rebuild it without metadata** — JPEG APP1 (EXIF/XMP),
   APP13 (IPTC), APP0, comments; PNG text/EXIF chunks; WebP `EXIF`/`XMP ` chunks;
 - read the real dimensions from the frame headers, reject under 64 px and over
