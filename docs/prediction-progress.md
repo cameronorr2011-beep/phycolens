@@ -13,11 +13,11 @@ every batch.
 - [x] `app/api/predict/route.ts` — the endpoint
 - [x] `app/api/taxon/route.ts` — name resolution and genus listing
 - [x] `lib/predict/prior.ts` — cached occurrence prior
+- [x] `lib/predict/resolve.ts` — GBIF name resolution and labels
+- [x] `lib/predict/terrain.ts` — elevation and slope from the DEM tile
 
 ## Left
 
-- [ ] `lib/predict/resolve.ts`
-- [ ] `lib/predict/terrain.ts`
 - [ ] `lib/predict/types.ts`
 - [ ] `lib/predict/traits.ts`
 - [ ] `scripts/build-prediction-traits.mjs`
@@ -30,8 +30,11 @@ every batch.
 - [ ] `data/prediction-traits.json`
 - [ ] `components/MapApp.tsx`
 
-## Not in this branch on purpose
+## Notes
 
+- `lib/predict/types.ts` must go up before `engine.ts` and `PredictPanel.tsx`, and
+  `jrc.ts` must go up before `terrain.ts` compiles (it imports `decodePng`). The
+  branch builds again once the batch that contains `jrc.ts` lands.
 - Overpass is being removed: it is blocked from the build machine, so it cannot
   answer "is there water nearby". `lib/predict/waternear.ts` replaces it with a
   static search over the JRC raster plus keyless OSM water data.
