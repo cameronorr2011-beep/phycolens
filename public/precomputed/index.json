@@ -1,0 +1,175 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-08T18:33:07.584Z",
+  "command": "node scripts/precompute-regions.mjs",
+  "regionsSource": "scripts/regions.mjs",
+  "refresh": {
+    "cadence": "daily",
+    "why": "Sentinel-2 adds a scene per tile roughly every 5 days; USGS latest-continuous values update every 15–60 minutes.",
+    "minimum": "weekly; older than 10 days should be labelled stale in the UI",
+    "budget": "one run ≈ 10 GBIF queries, 2 USGS queries and ~5 COG windows per box, paid once per refresh instead of once per visitor"
+  },
+  "servedAt": "/precomputed/<key>.json",
+  "boxCount": 6,
+  "boxes": [
+    {
+      "key": "mendota",
+      "name": "Lake Mendota, Wisconsin, USA",
+      "url": "/precomputed/mendota.json",
+      "generatedAt": "2026-12-08T18:32:35.597Z",
+      "bboxParam": "-89.5153,42.9855,-89.2753,43.2255",
+      "confidence": 70,
+      "answered": [
+        "gbif",
+        "usgs",
+        "sentinel2"
+      ],
+      "missing": [
+        "gbif"
+      ],
+      "occurrenceRecords": 0,
+      "waterMeasurements": 9,
+      "sentinelScene": {
+        "id": "S2B_15TYH_20261128_0_L2A",
+        "datetime": "2026-11-28T17:01:48.744000Z",
+        "date": "2026-11-28",
+        "cloudPct": 9.6,
+        "epsg": 32615,
+        "coveragePctOfSearchBox": 100
+      }
+    },
+    {
+      "key": "taihu",
+      "name": "Lake Taihu, Jiangsu, China",
+      "url": "/precomputed/taihu.json",
+      "generatedAt": "2026-12-08T18:32:41.518Z",
+      "bboxParam": "119.8500,30.8500,120.5500,31.5500",
+      "confidence": 65,
+      "answered": [
+        "gbif",
+        "usgs",
+        "sentinel2"
+      ],
+      "missing": [
+        "usgs"
+      ],
+      "occurrenceRecords": 5,
+      "waterMeasurements": 0,
+      "sentinelScene": {
+        "id": "S2A_50RQV_20261130_0_L2A",
+        "datetime": "2026-11-30T02:49:15.322000Z",
+        "date": "2026-11-30",
+        "cloudPct": 0.1,
+        "epsg": 32650,
+        "coveragePctOfSearchBox": 59.2
+      }
+    },
+    {
+      "key": "victoria",
+      "name": "Lake Victoria, Kenya/Uganda/Tanzania",
+      "url": "/precomputed/victoria.json",
+      "generatedAt": "2026-12-08T18:32:47.149Z",
+      "bboxParam": "32.7500,-0.8500,33.5500,-0.0500",
+      "confidence": 35,
+      "answered": [
+        "gbif",
+        "usgs",
+        "sentinel2"
+      ],
+      "missing": [
+        "gbif",
+        "usgs"
+      ],
+      "occurrenceRecords": 0,
+      "waterMeasurements": 0,
+      "sentinelScene": {
+        "id": "S2C_36MWE_20261104_0_L2A",
+        "datetime": "2026-11-04T08:20:07.947000Z",
+        "date": "2026-11-04",
+        "cloudPct": 4.4,
+        "epsg": 32736,
+        "coveragePctOfSearchBox": 68.8
+      }
+    },
+    {
+      "key": "greatsalt",
+      "name": "Great Salt Lake, Utah, USA",
+      "url": "/precomputed/greatsalt.json",
+      "generatedAt": "2026-12-08T18:32:53.282Z",
+      "bboxParam": "-112.8500,40.7500,-112.1500,41.4500",
+      "confidence": 100,
+      "answered": [
+        "gbif",
+        "usgs",
+        "sentinel2"
+      ],
+      "missing": [],
+      "occurrenceRecords": 1,
+      "waterMeasurements": 7,
+      "sentinelScene": {
+        "id": "S2B_12TUL_20261115_0_L2A",
+        "datetime": "2026-11-15T18:32:53.466000Z",
+        "date": "2026-11-15",
+        "cloudPct": 16.1,
+        "epsg": 32612,
+        "coveragePctOfSearchBox": 100
+      }
+    },
+    {
+      "key": "wadden",
+      "name": "Wadden Sea, Netherlands/Germany",
+      "url": "/precomputed/wadden.json",
+      "generatedAt": "2026-12-08T18:32:59.788Z",
+      "bboxParam": "4.6000,53.0000,5.4000,53.8000",
+      "confidence": 65,
+      "answered": [
+        "gbif",
+        "usgs",
+        "sentinel2"
+      ],
+      "missing": [
+        "usgs"
+      ],
+      "occurrenceRecords": 105,
+      "waterMeasurements": 0,
+      "sentinelScene": {
+        "id": "S2B_31UFV_20261203_0_L2A",
+        "datetime": "2026-12-03T11:06:07.511000Z",
+        "date": "2026-12-03",
+        "cloudPct": 12.3,
+        "epsg": 32631,
+        "coveragePctOfSearchBox": 74.2
+      }
+    },
+    {
+      "key": "baltic",
+      "name": "Gulf of Finland, Baltic Sea",
+      "url": "/precomputed/baltic.json",
+      "generatedAt": "2026-12-08T18:33:06.081Z",
+      "bboxParam": "24.5000,59.3500,25.5000,60.3500",
+      "confidence": 65,
+      "answered": [
+        "gbif",
+        "usgs",
+        "sentinel2"
+      ],
+      "missing": [
+        "usgs"
+      ],
+      "occurrenceRecords": 443,
+      "waterMeasurements": 0,
+      "sentinelScene": {
+        "id": "S2A_34VFM_20261206_0_L2A",
+        "datetime": "2026-12-06T09:43:59.553000Z",
+        "date": "2026-12-06",
+        "cloudPct": 8.9,
+        "epsg": 32634,
+        "coveragePctOfSearchBox": 29.2
+      }
+    }
+  ],
+  "notes": [
+    "Each box file keeps the source timestamps it was built from; nothing is refreshed at request time.",
+    "A missing key in the boxes array means the box was never precomputed, not that the water has no evidence."
+  ]
+}
