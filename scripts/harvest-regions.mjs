@@ -19,7 +19,7 @@
  *   node scripts/harvest-regions.mjs
  *   node scripts/harvest-regions.mjs --records 25     # tighter per-cell cap
  *
- * Re-run after `npm run resolve:taxa` if the taxon keys changed.
+ * Re-run after `node scripts/resolve-target-taxa.mjs` if the taxon keys changed.
  */
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { REGIONS, regionBbox } from "./regions.mjs";
@@ -161,7 +161,7 @@ async function main() {
 
   await writeFile(
     OUT_DATA,
-    `${JSON.stringify({ generatedAt, regionCount: REGIONS.length, taxonCount: taxa.length, count: records.length, records }, null, 0)}\n`,
+    `${JSON.stringify({ generatedAt, regionCount: REGIONS.length, taxonCount: taxa.length, count: records.length, records }, null, 2)}\n`,
   );
 
   await writeFile(
