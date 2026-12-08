@@ -8,6 +8,8 @@
     "build": "next build",
     "start": "next start",
     "fetch:data": "node scripts/fetch-occurrences.mjs",
+    "precompute": "node scripts/precompute-regions.mjs",
+    "refresh:precomputed": "node scripts/refresh-precomputed.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
