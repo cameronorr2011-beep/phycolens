@@ -1,7 +1,9 @@
 name: Import PhycoLens update
 
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - buffy/map-live-cameras
 
 permissions:
   contents: write
@@ -23,5 +25,9 @@ jobs:
           git config user.name "PhycoLens import"
           git config user.email "noreply@github.com"
           git add -A
+          if git diff --cached --quiet; then
+            echo "Nothing to import; already applied."
+            exit 0
+          fi
           git commit -m "Make area evidence, live cameras and bloom follow the search"
           git push origin HEAD:buffy/map-live-cameras
