@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 3193372,
+  "targetKey": "skeletonema",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Skeletonema R.K.Greville, 1865",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3193372",
+        "retrievedAt": "2026-12-08T20:00:06.528Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Skeletonema",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3193372",
+        "retrievedAt": "2026-12-08T20:00:06.528Z"
+      }
+    },
+    "authorship": {
+      "value": "R.K.Greville, 1865",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3193372",
+        "retrievedAt": "2026-12-08T20:00:06.528Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3193372",
+        "retrievedAt": "2026-12-08T20:00:06.528Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3193372",
+        "retrievedAt": "2026-12-08T20:00:06.528Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "골편돌말속",
+          "language": "kor",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "スケレトネマ属",
+          "language": "jpn",
+          "source": "WRiMS"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3193372/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T20:00:06.528Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Chromista",
+          "key": 4
+        },
+        {
+          "rank": "phylum",
+          "name": "Ochrophyta",
+          "key": 98
+        },
+        {
+          "rank": "class",
+          "name": "Bacillariophyceae",
+          "key": 7947184
+        },
+        {
+          "rank": "order",
+          "name": "Thalassiosirales",
+          "key": 508
+        },
+        {
+          "rank": "family",
+          "name": "Skeletonemaceae",
+          "key": 7207
+        },
+        {
+          "rank": "genus",
+          "name": "Skeletonema",
+          "key": 3193372
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3193372",
+        "retrievedAt": "2026-12-08T20:00:06.528Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 216954,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3193372&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:06.528Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "FR",
+          "name": "France",
+          "records": 44358
+        },
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 27819
+        },
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 26515
+        },
+        {
+          "code": "DE",
+          "name": "Germany",
+          "records": 16106
+        },
+        {
+          "code": "NL",
+          "name": "Netherlands",
+          "records": 13400
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3193372&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:06.528Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "9ba38fd3-e318-4623-bb86-2c5b5131ce9d",
+          "title": "ICES Phytoplankton Community dataset",
+          "records": 50699
+        },
+        {
+          "key": "9fc74265-28a7-4d62-97ea-33eb5588562e",
+          "title": "Australian Microbiome 18S (Eukaryote) Dataset of Aquatic Samples",
+          "records": 22643
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T20:00:06.528Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Skeletonema costatum is cosmopolitan in coastal regions around the world, except polar seas.",
+        "citation": {
+          "title": "Skeletonema costatum (Greville) Cleve, 1873 — DiatomBase via World Register of Marine Species",
+          "publisher": "WoRMS / DiatomBase",
+          "url": "https://www.marinespecies.org/aphia.php?id=149074&p=taxdetails",
+          "quote": "cosmopolitan in coastal regions around World except polar seas. May form extensive blooms in spring",
+          "retrievedAt": "2026-12-08T19:52:34Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "In hatchery culture guidance compiled by the Southern Regional Aquaculture Center, Skeletonema costatum is grown at 15-30 ppt salinity and 10-27 °C; this is a culture range, not a measured ecological limit.",
+        "citation": {
+          "title": "Phytoplankton Culture for Aquaculture Feed (SRAC Publication No. 5004), Table 2 after Hoff and Snell 2008",
+          "publisher": "Southern Regional Aquaculture Center, Texas A&M AgriLife Extension",
+          "url": "https://extension.rwfm.tamu.edu/wp-content/uploads/sites/8/2013/09/SRAC-Publication-No.-5004-Phytoplankton-Culture-for-Aquaculture-Feed.pdf",
+          "quote": "Skeletonema costatum 10 – 27 2,500 – 5,000 15 – 30",
+          "retrievedAt": "2026-12-08T19:52:34Z"
+        }
+      }
+    ],
+    "bloomPotential": [
+      {
+        "statement": "Skeletonema costatum may form extensive blooms in spring.",
+        "citation": {
+          "title": "Skeletonema costatum (Greville) Cleve, 1873 — DiatomBase via World Register of Marine Species",
+          "publisher": "WoRMS / DiatomBase",
+          "url": "https://www.marinespecies.org/aphia.php?id=149074&p=taxdetails",
+          "quote": "May form extensive blooms in spring",
+          "retrievedAt": "2026-12-08T19:52:34Z"
+        }
+      },
+      {
+        "statement": "Across 86 estuarine and coastal sites, blooms dominated by Skeletonema costatum s.l. were most common at salinities of 14-28 and at low temperatures.",
+        "citation": {
+          "title": "Phytoplankton Blooms in Estuarine and Coastal Waters: Seasonal Patterns and Key Species",
+          "publisher": "Estuarine, Coastal and Shelf Science (Carstensen et al. 2015), Zenodo copy",
+          "url": "https://zenodo.org/records/30181/files/Carstensen_et_al_2015_ECSS.pdf",
+          "quote": "Blooms dominated by S. costatum s.l. were most common at salinities between 14 and 28",
+          "retrievedAt": "2026-12-08T19:52:34Z"
+        }
+      }
+    ],
+    "knownToxins": null,
+    "aquacultureUse": [
+      {
+        "statement": "FAO names Skeletonema costatum among the diatoms most frequently used in commercial mariculture operations, and among the algae most used for penaeid shrimp larvae.",
+        "citation": {
+          "title": "Manual on the production and use of live food for aquaculture (FAO Fisheries Technical Paper 361), section 2.2",
+          "publisher": "FAO",
+          "url": "https://www.fao.org/4/w3732e/w3732e05.htm",
+          "quote": "The most frequently used species in commercial mariculture operations are the diatoms Skeletonema costatum, Thalassiosira pseudonana, Chaetoceros gracilis, C. calcitrans",
+          "retrievedAt": "2026-12-08T19:52:34Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "knownToxins: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "Skeletonema costatum in current taxonomy is a species complex (s.l.); the WoRMS record and the meta-analysis both treat the name that way, and the statements keep that wording.",
+    "The salinity figure is a hatchery culture range from a table, not a field tolerance measurement."
+  ]
+}

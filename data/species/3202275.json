@@ -1,0 +1,213 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 3202275,
+  "targetKey": "pavlova",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Pavlova Butcher, 1952",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202275",
+        "retrievedAt": "2026-12-08T20:00:07.906Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Pavlova",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202275",
+        "retrievedAt": "2026-12-08T20:00:07.906Z"
+      }
+    },
+    "authorship": {
+      "value": "Butcher, 1952",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202275",
+        "retrievedAt": "2026-12-08T20:00:07.906Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202275",
+        "retrievedAt": "2026-12-08T20:00:07.906Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202275",
+        "retrievedAt": "2026-12-08T20:00:07.906Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "パブロバ属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202275/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T20:00:07.906Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Chromista",
+          "key": 4
+        },
+        {
+          "rank": "phylum",
+          "name": "Haptophyta",
+          "key": 70
+        },
+        {
+          "rank": "class",
+          "name": "Pavlovophyceae",
+          "key": 7773832
+        },
+        {
+          "rank": "order",
+          "name": "Pavlovales",
+          "key": 477
+        },
+        {
+          "rank": "family",
+          "name": "Pavlovaceae",
+          "key": 7121
+        },
+        {
+          "rank": "genus",
+          "name": "Pavlova",
+          "key": 3202275
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202275",
+        "retrievedAt": "2026-12-08T20:00:07.906Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 3332,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3202275&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:07.906Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 1842
+        },
+        {
+          "code": "SA",
+          "name": "Saudi Arabia",
+          "records": 273
+        },
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 138
+        },
+        {
+          "code": "GR",
+          "name": "Greece",
+          "records": 66
+        },
+        {
+          "code": "PF",
+          "name": "French Polynesia",
+          "records": 49
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3202275&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:07.906Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "9fc74265-28a7-4d62-97ea-33eb5588562e",
+          "title": "Australian Microbiome 18S (Eukaryote) Dataset of Aquatic Samples",
+          "records": 1454
+        },
+        {
+          "key": "d596fccb-2319-42eb-b13b-986c932780ad",
+          "title": "Amplicon sequencing of Tara Oceans DNA samples corresponding to size fractions for protists.",
+          "records": 555
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T20:00:07.906Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Pavlova belongs to the Pavlovophyceae, a class whose described species inhabit littoral and brackish water, and sometimes freshwater.",
+        "citation": {
+          "title": "Integrative Taxonomy of the Pavlovophyceae (Haptophyta): A Reassessment",
+          "publisher": "Protist 162 (Bendif et al. 2011), Roscoff Culture Collection copy",
+          "url": "http://roscoff-culture-collection.org/sites/default/files/rcc-papers/Bendif%20et%20al_2011_Integrative%20taxonomy%20of%20the%20pavlovophyceae%20%28haptophyta%29.pdf",
+          "quote": "the Pavlovophyceae contains only 13 described species that inhabit littoral, brackish water and sometimes freshwater environments",
+          "retrievedAt": "2026-12-08T19:52:34Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "In hatchery culture guidance compiled by the Southern Regional Aquaculture Center, Pavlova viridis is grown at 10-40 ppt salinity and 15-30 °C; this is a culture range for one species, not a genus-wide tolerance.",
+        "citation": {
+          "title": "Phytoplankton Culture for Aquaculture Feed (SRAC Publication No. 5004), Table 2 after Hoff and Snell 2008",
+          "publisher": "Southern Regional Aquaculture Center, Texas A&M AgriLife Extension",
+          "url": "https://extension.rwfm.tamu.edu/wp-content/uploads/sites/8/2013/09/SRAC-Publication-No.-5004-Phytoplankton-Culture-for-Aquaculture-Feed.pdf",
+          "quote": "Pavlova viridis 15 – 30 4,000 – 8,000 10 – 40",
+          "retrievedAt": "2026-12-08T19:52:34Z"
+        }
+      }
+    ],
+    "bloomPotential": null,
+    "knownToxins": null,
+    "aquacultureUse": [
+      {
+        "statement": "Pavlova lutheri and P. gyrans are extensively used as feedstocks in the aquaculture of bivalves, crustaceans and fish.",
+        "citation": {
+          "title": "Integrative Taxonomy of the Pavlovophyceae (Haptophyta): A Reassessment",
+          "publisher": "Protist 162 (Bendif et al. 2011), Roscoff Culture Collection copy",
+          "url": "http://roscoff-culture-collection.org/sites/default/files/rcc-papers/Bendif%20et%20al_2011_Integrative%20taxonomy%20of%20the%20pavlovophyceae%20%28haptophyta%29.pdf",
+          "quote": "certain species, notably Pavlova lutheri and P. gyrans, are extensively used as feedstocks in the aquaculture of bivalves, crustaceans and fish",
+          "retrievedAt": "2026-12-08T19:52:34Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "bloomPotential: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "knownToxins: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "The salinity figure is a single-species hatchery culture range (P. viridis) and the statement says so."
+  ]
+}
