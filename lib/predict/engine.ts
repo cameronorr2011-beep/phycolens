@@ -23,6 +23,7 @@ import { readTerrain, type TerrainResult } from "./terrain";
 import { priorFor } from "./prior";
 import { PROFILED_TAXA, TRAITS, type TaxonTrait, type WaterClass } from "./traits";
 import { densityReadout } from "./density";
+import { createBudget, remaining, withBudget, type SubrequestBudget } from "./budget";
 import type { HabitatInput, HabitatScore, MissingInput, Prediction, TaxaPrediction } from "./types";
 
 export const METHODOLOGY_VERSION = "1.0.0";
@@ -85,15 +86,34 @@ const BAND_WORDS: Record<HabitatScore["band"], string> = {
   none: "no prediction",
 };
 
-export async function predictPoint(lat: number, lon: number): Promise<Prediction> {
-  const checkedAt = new Date().toISOString();
-  // Water first. The 10 km JRC scan is the only part of this pipeline that can
-  // exhaust the Worker's subrequest cap, so it runs before the environment and
-  // terrain calls rather than after them. The order of the displayed inputs is
-  // unchanged; only the fetch order moved.
-  const water = await lookupWater(lat, lon, { marineSstAvailable: false });
+/** The 10 km scan's own ceiling for one click, so it cannot starve the rest. */
+const NEAR_SCAN_TILES = 8;
 
-  const envResult = await fetchEnvironment(lat, lon).catch(() => ({ snapshot: null, error: "environment lookup failed" }));
+/**
+ * One click, one answer, inside one subrequest budget.
+ *
+ * The budget covers every outbound request this engine makes (16 of them, below
+ * the Worker cap). A request past it is refused, and each check reports the
+ * refusal in its own words. Terrain is dispatched first because it is one
+ * request and it used to be the check that lost when a dry click ran out.
+ */
+export async function predictPoint(lat: number, lon: number): Promise<Prediction> {
+  const budget = createBudget();
+  return withBudget(budget, () => runPrediction(lat, lon, budget));
+}
+
+async function runPrediction(lat: number, lon: number, budget: SubrequestBudget): Promise<Prediction> {
+  const checkedAt = new Date().toISOString();
+  // Terrain first, always, even on a dry click: one request, and it must not be
+  // the one that starves behind the 10 km JRC scan.
+  const terrainPromise = readTerrain(lat, lon);
+
+  // The water lookup (point tiles, the 3 s Nominatim reverse, then a bounded
+  // 10 km scan) and the environment run beside terrain.
+  const [water, envResult] = await Promise.all([
+    lookupWater(lat, lon, { marineSstAvailable: false, nearTileBudget: Math.min(NEAR_SCAN_TILES, remaining(budget)) }),
+    fetchEnvironment(lat, lon).catch(() => ({ snapshot: null, error: "environment lookup failed" })),
+  ]);
   const env = envResult.snapshot;
 
   // The salinity regime needs to know whether the ocean grid answered, so it is
@@ -106,12 +126,8 @@ export async function predictPoint(lat: number, lon: number): Promise<Prediction
     });
   }
 
-  // A dry click produces no score, so elevation cannot change its answer. Skip
-  // that subrequest and say why in the input note.
-  const terrain: TerrainResult =
-    water.section.status === "no-water" || water.section.status === "incomplete"
-      ? { ok: false, reason: "not read: a dry click has no score for elevation to change" }
-      : await readTerrain(lat, lon);
+  // Read even on a dry click, so the panel always has the elevation it shows.
+  const terrain: TerrainResult = await terrainPromise;
 
   const waterTempC = env?.current.waterTempC ?? null;
   const airTempC = env?.current.airTempC ?? null;
@@ -220,8 +236,10 @@ export async function predictPoint(lat: number, lon: number): Promise<Prediction
     url: terrain.ok ? terrain.url : null,
     observedAt: null,
     note: terrain.ok
-      ? "Elevation from the DEM pixel under the point; slope from its immediate neighbours. Catchment size and shape are not available keylessly and are not scored."
+      ? "Elevation from the DEM pixel under the point; slope from its immediate neighbours. Catchment size and shape are not available keylessly and are not scored." +
+        (water.section.status === "no-water" ? " A dry click has no score for elevation to change, but the elevation is still shown." : "")
       : `Terrain lookup failed: ${terrain.reason}`,
+
     sub: elevSub,
   });
 

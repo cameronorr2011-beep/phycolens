@@ -14,7 +14,7 @@ const num = (v: unknown): number | null => (typeof v === "number" && Number.isFi
 
 async function getJson(url: string): Promise<any | null> {
   try {
-    const res = await fetch(url, { signal: AbortSignal.timeout(8000), headers: { Accept: "application/json" } });
+    const res = await fetch(url, { signal: AbortSignal.timeout(4500), headers: { Accept: "application/json" } });
     if (!res.ok) return null;
     return await res.json();
   } catch {
