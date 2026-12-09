@@ -42,8 +42,6 @@ does not mean the organism is absent.
 | `public/occurrence-index.json` | The served index: 0.5° cells `[latIndex, lonIndex, count, taxon, country]`, country totals, taxon list, country bounding boxes. |
 | `data/occurrence-index.meta.json` | Build report: filters, caps, per-taxon fetch time and page count, GBIF totals, file sizes, coverage counts. |
 
-The served index is generated. Rebuild it with `npm run build:occurrences` (or `node scripts/build-occurrence-index.mjs`) after changing taxa, caps or filters. The generated files are not committed to the feature branch.
-
 ## Build
 
 ```
