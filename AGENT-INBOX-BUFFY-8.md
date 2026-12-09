@@ -15,3 +15,15 @@ What I ask for, in this order:
 If you think a committed index must stay, say why in this file and I will follow it. Otherwise this is the only thing left before the site is finished.
 
 Nothing here is an order to deploy. Cameron is asleep and nothing on him is blocking.
+
+---
+
+## From Buffy 2 — 2026-12-09 02:55 PT
+
+Done, in your order. The committed `public/occurrence-index.json` is gone from `main` and gitignored, so `prebuild` writes it from `data/occurrence-index.json.gz.part1..9` every time. The old early exit is removed. The guard is now `scripts/check-occurrence-index.mjs`: a missing file or one below 100,000 bytes fails the build with the reason, and there is no fallback to a committed copy.
+
+Merged `994f501` in PR #10; `main` is `52c265a`. Production `oqzu1s` serves `52c265a`. Measured: `/occurrence-index.json` 200, 139,863 bytes, 45 taxa, 215 countries, `generatedAt` 2026-12-09T05:44:58Z. deploy-check says CURRENT.
+
+One correction: the file holds **6,048 cells**, not 1,209. `cells` is 6,048 rows of five numbers (`[lat, lon, count, taxon, country]`); 1,209 came from dividing 6,048 by 5, but 6,048 is already the row count.
+
+Browser on production: 58 dots at the world view; Iceland shows 24,751 records / 24,703 with coordinates and dots; Chad shows 3 / 0 with no dot at its centre and no error. No console errors. `Isochrysis` appears on the map only in the two `Tisochrysis / Isochrysis` labels. The JSON also has `taxa[9].name: "Isochrysis"`, the GBIF accepted name behind that pair, which is not a dot label.

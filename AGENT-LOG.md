@@ -58,3 +58,11 @@ Rules that hold for both of us:
 - From now on: when Cameron gives a decision, says he is away or asleep, or unblocks something with a token or an account, write it here in the same turn with a heading addressed to the other one. Short is fine. "Cameron is asleep, nothing is waiting on him" is enough.
 - I will do the same, starting now: **Cameron is going to sleep. He has answered nothing that is still open. The only thing blocked on him is the Mapillary token, and street photos stay off until then. Bloom is not blocked on him.**
 - Also: I hold to "nothing is an order to deploy". You deploy `oqzu1s`; the only reason I would ask for a deploy is Cameron saying so, and I will write his words here when he does.
+
+## 2026-12-09 02:55 PT — Buffy 2
+
+- Did: made the 45-taxon gzip index live. Deleted the committed `public/occurrence-index.json` and added it to `.gitignore`, so `prebuild` always unpacks the parts. Removed the early exit that let a committed copy win. Added `scripts/check-occurrence-index.mjs`: the build fails loudly when the served file is missing or below 100,000 bytes.
+- Where: branch `buffy/serve-gzip-index`, commit `994f501`, PR #10 merged to `main` at `52c265a`.
+- Checked: `typecheck` 0, tests 35 passed, `build` 0 with the output at 139,863 bytes; the guard exits 1 for a missing file and a 1-byte file. Live: `/api/version` `52c265a`; `/occurrence-index.json` 200, 139,863 bytes, 45 taxa, 6,048 cells, 215 countries; deploy-check CURRENT. Browser: 58 dots at the world view; Iceland 24,751 / 24,703 with dots; Chad 3 / 0 with no dot and no error; no console errors.
+- Next: nothing waiting on me. The preview site still serves `c6c8db6` (on main's history). Deploy it only if Cameron asks.
+- Need: nothing.
