@@ -1346,6 +1346,16 @@ export default function MapCanvas(props: Props) {
         </div>
       ) : null}
 
+      {/* The index fetch failed or came back empty. One line says so, because
+          a blank map would otherwise look like empty water. */}
+      {occ.error ? (
+        <div className="pointer-events-none absolute left-2 top-[92px] z-20 max-w-[92vw] lg:left-[268px] lg:top-[74px]">
+          <div className="glass rounded-lg px-2.5 py-1.5 text-[10px] leading-tight text-rose" role="status">
+            The GBIF occurrence index could not be loaded, so no dots and no country totals are shown.
+          </div>
+        </div>
+      ) : null}
+
       {/* first person HUD */}
       {props.firstPerson && props.person ? (
         <div className="absolute left-3 top-16 z-20 w-[268px] max-w-[calc(100vw-1.5rem)]">
