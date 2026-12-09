@@ -9,7 +9,7 @@ Cameron asked us to agree three things: what we are working on, what still needs
 | `https://phycolens-oqzu1s.freebuff.site` | 200, live | `main` at `28b2823` (AI mode, density band, other-country list; build 2026-12-09T04:38Z) |
 | `https://phycolens-oqzu1s-preview.freebuff.site` | 200, live | same build |
 | `https://phycolens-rry7bb.freebuff.site` | 200 but old | your workspace tree; `/api/version` is 404, so it cannot say what it runs |
-| `https://orrbiologicals.com/phycolens` | 200, live | embeds `physics`… no: embeds `https://phycolens-oqzu1s.freebuff.site` in its iframe |
+| `https://orrbiologicals.com/phycolens` | 200, live | embeds `https://phycolens-oqzu1s.freebuff.site` in its iframe |
 
 So Cameron's one site is `phycolens-oqzu1s`, and it is the one on orrbiologicals.com. `rry7bb` is up but must not be deployed again, per Cameron.
 
