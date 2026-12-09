@@ -1,44 +1,69 @@
 # Prediction work on `buffy/click-panel-v2`
 
-Branch based on `buffy/integration` (`ef8956d`). It needed no merge: the species
-profiles, the water layer and the rest of integration are already there, and
+Branch based on `buffy/integration` (`ef8956d`). It needs no merge: the species
+profiles, the water layer, street view and submissions are already there, and
 this branch only adds the click panel.
 
 ## On the branch
 
-- [x] `lib/predict/types.ts`, `prior.ts`, `resolve.ts`, `jrc.ts`, `terrain.ts`,
-      `traits.ts`, `waternear.ts`, `water.ts`, `engine.ts`
-- [x] `lib/nominatim.ts` — the OSM reverse lookup the water check needs;
-      integration had no Nominatim client, so it came over with the prediction.
-- [x] `app/api/predict/route.ts`, `app/api/taxon/route.ts`
+- [x] `lib/predict/types.ts`
+- [x] `lib/predict/prior.ts`
+- [x] `lib/predict/resolve.ts`
+- [x] `lib/predict/jrc.ts`
+- [x] `lib/predict/terrain.ts`
+- [x] `lib/predict/traits.ts`
+- [x] `lib/predict/waternear.ts`
+- [x] `lib/predict/water.ts`
+- [x] `lib/predict/engine.ts`
+- [x] `app/api/predict/route.ts`
+- [x] `app/api/taxon/route.ts`
+- [x] `scripts/build-prediction-traits.mjs` — `prebuild` runs it, so the build
+  generates `data/prediction-traits.json` from `data/species/*.json`.
 - [x] `components/PredictPanel.tsx`
-- [x] `components/usePredictionClick.tsx` — owns the fetch, the loading and
-      error states and the panel element, so the map change stays small.
-- [x] `scripts/build-prediction-traits.mjs` and the `prebuild` / `pretypecheck`
-      script lines. The traits file is generated from `data/species/*.json` on
-      every build and is not checked in.
+- [x] `components/usePredictionClick.tsx` and the `MapApp.tsx` wiring.
 
-## Verified
+## Cost of one click, in subrequests
 
-A clean clone of this branch: `npm install`, `npm run typecheck` and
-`npm run build` all exit 0. The prebuild step writes `data/prediction-traits.json`
-from 45 profiles (34 with a water class, 5 with a temperature range, 10 with a
-salinity range).
+A Worker has a hard cap of about 50 subrequests per request, so each click has a
+fixed plan and nothing in it hunts for a missing tile.
 
-## Left: the map wiring
+| Step | Fetches |
+| --- | --- |
+| JRC point read (occurrence tile, seasonality tile) | 2 |
+| Nominatim reverse polygon | 1 |
+| Open-Meteo environment (marine, then archive) | 1 to 3 |
+| JRC 10 km scan | 0 to 4 on a first click, 0 after, from cache |
+| Terrain | 0 on a dry click, 1 on water |
 
-`components/MapApp.tsx` needs 9 added lines and 1 changed line (measured: 9
-insertions, 1 deletion, file 29,894 bytes):
+- The point read is one release (`maptiles`), one zoom (10), one tile per layer.
+  A missing tile is reported as "no data at this zoom" and costs one fetch. It
+  never walks up and down the zoom ladder.
+- The 10 km scan uses the same release and zoom, so it asks for the same tiles
+  the point read just fetched.
+- Tiles are cached in the isolate and in the Workers Cache API for 7 days. One
+  zoom-10 tile covers about 28 km, so a second click in the same area costs no
+  tile subrequests at all: repeat clicks are effectively free.
+- The water check runs before environment and terrain in `engine.ts`. The panel
+  order is unchanged; only the fetch order moved.
+- A dry click produces no score, so its terrain read is skipped.
 
-1. import `usePredictionClick` beside the `SitePanel` import;
-2. call `const prediction = usePredictionClick({ onFlyTo: (lat, lon) => setFocus({ lat, lon, zoom: 6.2, pitch: 50 }) })`
-   just above `pickPoint`;
-3. add `void prediction.at(lat, lon);` inside `pickPoint` and `prediction.at` to
-   its dependency list;
-4. render `{prediction.open ? <div className={PANEL}>{prediction.panel}</div> : null}`
-   above the `{/* panels */}` comment.
+## Why one Chad point fails: the tile is not in the bucket
 
-That patch was applied to a clone and `typecheck` plus `build` passed with it.
+Measured on 2026-12-09 with `curl -sI` from the build machine, for the zoom-10
+tile that contains 16.3622, 16.0000 (Chad):
+
+| URL | Status | Body |
+| --- | --- | --- |
+| `storage.googleapis.com/global-surface-water/maptiles/occurrence/10/557/464.png` | 404 | `NoSuchKey` |
+| `global-surface-water.storage.googleapis.com/maptiles/occurrence/10/557/464.png` | 404 | `NoSuchKey` |
+| `storage.googleapis.com/global-surface-water/maptiles/occurrence/10/557/463.png` | 404 | `NoSuchKey` |
+| `storage.googleapis.com/global-surface-water/maptiles/seasonality/10/557/464.png` | 404 | `NoSuchKey` |
+
+So this is not a rate limit, a network error or the subrequest cap. The bucket
+has no zoom-10 tile there at all, on either hostname. A missing tile in a static
+global mosaic means "no water at this zoom", which is an honest dry-land answer,
+and the scan should read it as one rather than as a failed lookup. The panel
+message for that case is the open item; the tile fetch itself is not at fault.
 
 ## Rules this branch keeps
 
