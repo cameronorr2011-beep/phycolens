@@ -1125,7 +1125,7 @@ export default function MapCanvas(props: Props) {
     markerRef.current.getElement().style.display = props.firstPerson ? "none" : "";
   }, [props.person, props.firstPerson]);
 
-  const walk = useCallback((meters: number, strafe = 0) => {
+  const walk = useCallback((meters: number, strafe = 0, duration = 420) => {
     const map = mapRef.current;
     if (!map) return;
     const c = map.getCenter();
@@ -1133,7 +1133,7 @@ export default function MapCanvas(props: Props) {
     const north = meters * Math.cos(bearing) - strafe * Math.sin(bearing);
     const east = meters * Math.sin(bearing) + strafe * Math.cos(bearing);
     const [lat, lon] = offsetPoint(c.lat, c.lng, north, east);
-    map.easeTo({ center: [lon, lat], duration: 420, essential: true });
+    map.easeTo({ center: [lon, lat], duration, essential: true });
     cb.current.onPersonMove(lat, lon, elevAt(map, lat, lon));
   }, []);
 
@@ -1180,23 +1180,44 @@ export default function MapCanvas(props: Props) {
 
   useEffect(() => {
     if (!props.firstPerson) return;
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.tagName === "INPUT" || (e.target as HTMLElement)?.tagName === "TEXTAREA") return;
+    // Held keys walk at a steady 12.5 m/s, independent of the OS key-repeat
+    // rate. A quick tap still moves once, so short presses are not lost.
+    const held = new Set<string>();
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
       const k = e.key.toLowerCase();
-      if (k === "w" || k === "arrowup") {
-        e.preventDefault();
-        walk(8);
-      } else if (k === "s" || k === "arrowdown") {
-        e.preventDefault();
-        walk(-8);
-      } else if (k === "a") walk(0, -6);
-      else if (k === "d") walk(0, 6);
-      else if (k === "q" || k === "arrowleft") look(0, -18);
-      else if (k === "e" || k === "arrowright") look(0, 18);
-      else if (k === "escape") cb.current.onExitFirstPerson();
+      if (k === "escape") {
+        cb.current.onExitFirstPerson();
+        return;
+      }
+      if (["w", "a", "s", "d", "arrowup", "arrowdown"].includes(k)) e.preventDefault();
+      if (!held.has(k)) {
+        if (k === "w" || k === "arrowup") walk(2);
+        else if (k === "s" || k === "arrowdown") walk(-2);
+        else if (k === "a") walk(0, -2);
+        else if (k === "d") walk(0, 2);
+        else if (k === "q" || k === "arrowleft") look(0, -18);
+        else if (k === "e" || k === "arrowright") look(0, 18);
+      }
+      held.add(k);
     };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const onKeyUp = (e: KeyboardEvent) => held.delete(e.key.toLowerCase());
+    const onBlur = () => held.clear();
+    const timer = window.setInterval(() => {
+      const forward = (held.has("w") || held.has("arrowup") ? 1 : 0) - (held.has("s") || held.has("arrowdown") ? 1 : 0);
+      const strafe = (held.has("d") ? 1 : 0) - (held.has("a") ? 1 : 0);
+      if (forward || strafe) walk(forward * 1.5, strafe * 1.5, 150);
+    }, 120);
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("keyup", onKeyUp);
+    window.addEventListener("blur", onBlur);
+    return () => {
+      window.clearInterval(timer);
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("keyup", onKeyUp);
+      window.removeEventListener("blur", onBlur);
+    };
   }, [props.firstPerson, walk, look]);
 
   // --- first person HUD ----------------------------------------------------

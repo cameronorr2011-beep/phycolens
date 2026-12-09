@@ -3,6 +3,7 @@ import { ensureDb, getDb, type Db, type RevisionRow, type SiteRow } from "@/lib/
 import { moderatorConfigured, moderatorKeyMatches } from "@/lib/api";
 import type { SitePayload } from "@/lib/types";
 import { getEditReview, parseReview, recentEditReviews, setReviewDecision, type EditReviewRow } from "@/lib/edits/store";
+import { groqEnabled } from "@/lib/groq";
 import type { EditReview } from "@/lib/edits/review";
 
 export const dynamic = "force-dynamic";
@@ -83,7 +84,7 @@ async function queue() {
 
   return {
     enabled: moderatorConfigured(),
-    groqEnabled: Boolean(process.env.GROQ_API_KEY),
+    groqEnabled: groqEnabled(),
     pending,
     hidden: hidden.map((s) => ({ slug: s.slug, name: s.name, kind: s.kind, updatedAt: s.updated_at })),
     unreviewed: unreviewed.map((s) => ({ slug: s.slug, name: s.name, updatedAt: s.updated_at })),
