@@ -1,17 +1,19 @@
 # Prediction panel: habitat score and BLOOM NOW
 
-Two routes answer two different questions for one click:
+Three routes answer three kinds of question for one click:
 
 1. **`/api/predict` — habitat score**: could microalgae grow here? Six weighted
    inputs, 10-point scale, published weights. Missing inputs lower the score.
-2. **`/api/bloom` — BLOOM NOW**: is there a bloom signal at this water body now?
+2. **`/api/sources` — keyless science checks**: chlorophyll-a, water depth and
+   nearby observations, each with its own source, date and response time.
+3. **`/api/bloom` — BLOOM NOW**: is there a bloom signal at this water body now?
    Sentinel-2 NDCI, last 20 days, with a four-week trend.
 
-The panel calls `/api/predict` first and then `/api/bloom`, so the score appears
-without waiting for the imagery. They are separate Worker invocations because
-this deployment allows **18 subrequests per invocation** and the habitat checks
-already spend most of them on a cold click. Combining the two would exceed the
-cap on real lakes.
+The panel calls `/api/predict` first, then `/api/sources` and `/api/bloom` in
+parallel, so the score appears without waiting for the slower reads. They are
+separate Worker invocations because this deployment allows **18 subrequests per
+invocation** and the habitat checks already spend most of them on a cold click.
+Combining them would exceed the cap on real lakes.
 
 Every NDCI threshold below is a **draft** and must be reviewed by a human
 against local chlorophyll and toxin records before anyone acts on it.
@@ -123,9 +125,10 @@ trend is evidence that water is safe for drinking, swimming, pets or livestock.
 
 ## Cache and subrequest cost per click
 
-A click makes three calls, each in its own Worker invocation: `/api/predict` for
-the habitat score, `/api/bloom` for the current band, then `/api/bloom` again
-with `&trend=<scene date>&ndci=<current NDCI>` for the four-week trend. The
+A click makes four calls, each in its own Worker invocation: `/api/predict` for
+the habitat score, `/api/sources` for the three keyless science checks,
+`/api/bloom` for the current band, then `/api/bloom` again with
+`&trend=<scene date>&ndci=<current NDCI>` for the four-week trend. The
 deployment's cap is 18 subrequests per invocation, and two scene reads plus the
 search in one invocation passed it on cold clicks, so the trend has its own
 invocation. The panel shows the score, then the current band, then the trend.
@@ -137,6 +140,8 @@ invocation. The panel shows the score, then the current band, then the trend.
 | COG tile ranges | 1 per band after the window is fitted to one tile | Memory, 1 h per scene band + window |
 | JRC occurrence mask | 0–2 tiles | Shared with the water check: memory + Cache API |
 | Scene statistics | 0 | Memory + Cache API, 30 min per scene and 0.01° cell |
+| Chlorophyll (ERDDAP) | 1–2 | Memory, 10 min per 0.001° cell |
+| Depth and iNaturalist | 2 | Memory, 10 min per 0.001° cell |
 
 Typical cold click: **7–10** subrequests for the current band and **7–10** for
 the trend, in two invocations. Cached band tiles make a repeat click on the
@@ -148,6 +153,49 @@ dry click costs nothing here.
 `/api/predict` stays at roughly **8–12** subrequests for the habitat score. The
 bloom look-up has a 25 s overall budget and a 12 s timeout per fetch. A timeout
 is reported as `incomplete`, never as "no bloom".
+
+## Keyless science sources (`/api/sources`)
+
+A click also asks three public science sources. They run in their own Worker
+invocation, after the score, so a slow or dead source cannot delay the click.
+
+| Check | Source | Value | Timeout |
+| --- | --- | --- | --- |
+| Chlorophyll-a | NOAA CoastWatch ERDDAP, VIIRS daily NRT, 4 km (`nesdisVHNchlaDaily_Lon0360`) | mg m⁻³, nearest valid cell in a 0.2° box | 4.5 s per request, 5.5 s total |
+| Water depth | GEBCO 2020, 15 arc-second (`GEBCO_2020`), same ERDDAP | m below sea level | 4.5 s |
+| Nearby life | iNaturalist `observations/species_counts`, 25 km, research grade | species count, top five | 4.5 s |
+
+No key, token, account or billing is used. Each check returns the exact request
+URL, the source name, the observation time (or "no timestamp" for a static
+grid) and the measured response time.
+
+Chlorophyll is a **proxy for algal biomass**, not a nutrient measurement. The
+VIIRS NRT product has cloud gaps; when the newest pass is all NaN, the reader
+asks once for the 8 days before it and reports the date of the value it found.
+If that window is empty, the check says "no value" and shows no number. GEBCO
+depth is the seabed, not the water column. iNaturalist counts observations,
+which measure observer effort as much as abundance.
+
+Statuses are the same honest states as the water checks:
+
+| Status | Meaning |
+| --- | --- |
+| `read` | The source answered with a number or a list. |
+| `no-value` | The source answered but has nothing here (land, cloud, no observations). No number is shown. |
+| `not-read` | The source did not answer within its timeout, or the click is dry land and no water body was sampled. |
+| `failed` | The request itself failed (HTTP error or unreadable answer). |
+
+### Sources tested and dropped
+
+| Source | Why it was dropped |
+| --- | --- |
+| Copernicus Marine | Free, but needs an account and credentials. |
+| NASA Ocean Color / OB.DAAC | Needs Earthdata login even for OPeNDAP. Chlorophyll comes from the CoastWatch ERDDAP mirror instead. |
+| WoRMS REST | Keyless and tested, but taxonomy only. The app's names are already curated, so it adds no local fact to a click. |
+| Wikipedia / Wikidata | Keyless and tested, but prose and identifiers are not measurements. |
+| NOAA HABSOS (ArcGIS REST) | Keyless and tested, but US coastal waters only and sparse. Most clicks would read "no coverage". |
+| ERDDAP nutrient bottle data (`erdGlobecBottle`) | Keyless, but a research-cruise bottle collection. No global near-real-time nutrient field exists keyless, so chlorophyll is the productivity proxy and the panel says so. |
+| ERDDAP MUR sea-surface temperature (`jplMURSST41`) | Keyless and tested, but the app already reads Open-Meteo Marine SST. A second SST would duplicate an input instead of adding one. |
 
 ## Honesty rules
 
