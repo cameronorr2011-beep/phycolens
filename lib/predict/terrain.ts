@@ -64,7 +64,7 @@ export async function readTerrain(lat: number, lon: number): Promise<TerrainResu
 
   let value: TerrainResult;
   try {
-    const response = await fetch(url, { signal: AbortSignal.timeout(7000), headers: { accept: "image/png" } });
+    const response = await fetch(url, { signal: AbortSignal.timeout(4000), headers: { accept: "image/png" } });
     if (!response.ok) {
       value = { ok: false, reason: `Terrain tile answered HTTP ${response.status}` };
     } else {

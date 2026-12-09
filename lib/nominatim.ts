@@ -13,7 +13,7 @@ let lastCall = 0;
 
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
-async function nominatim<T>(pathname: string, params: Record<string, string>): Promise<T> {
+async function nominatim<T>(pathname: string, params: Record<string, string>, timeoutMs = 12_000): Promise<T> {
   const task = async () => {
     const wait = Math.max(0, 1100 - (Date.now() - lastCall));
     if (wait > 0) await sleep(wait);
@@ -22,11 +22,31 @@ async function nominatim<T>(pathname: string, params: Record<string, string>): P
     const url = new URL(pathname, "https://nominatim.openstreetmap.org");
     for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
 
-    const response = await fetch(url, {
-      headers: { "user-agent": USER_AGENT, accept: "application/json", "accept-language": "en" },
-      signal: AbortSignal.timeout(12_000),
-      cache: "no-store",
+    // A timeout is a plain, soft failure for the caller to report. It must not
+    // hold the whole click or become a 500. The race matters as well as the
+    // abort: nothing here may wait on an answer that never comes.
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const expired = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        controller.abort();
+        reject(new Error(`Nominatim did not answer within ${timeoutMs / 1000} s`));
+      }, timeoutMs);
     });
+    expired.catch(() => undefined);
+    let response: Response;
+    try {
+      response = await Promise.race([
+        fetch(url, {
+          headers: { "user-agent": USER_AGENT, accept: "application/json", "accept-language": "en" },
+          signal: controller.signal,
+          cache: "no-store",
+        }),
+        expired,
+      ]);
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
     if (!response.ok) throw new Error(`Nominatim answered HTTP ${response.status}`);
     return (await response.json()) as T;
   };
@@ -106,16 +126,21 @@ export interface RawWaterReverse {
   geojson?: { type?: string; coordinates?: unknown };
 }
 
-export async function reverseWater(lat: number, lon: number): Promise<RawWaterReverse> {
-  return nominatim<RawWaterReverse>("/reverse", {
-    format: "jsonv2",
-    lat: String(lat),
-    lon: String(lon),
-    layer: "natural",
-    zoom: "14",
-    polygon_geojson: "1",
-    extratags: "1",
-    addressdetails: "0",
-    "accept-language": "en",
-  });
+/** The reverse water lookup, with a 3 s cap so one slow answer cannot hold a click. */
+export async function reverseWater(lat: number, lon: number, timeoutMs = 3000): Promise<RawWaterReverse> {
+  return nominatim<RawWaterReverse>(
+    "/reverse",
+    {
+      format: "jsonv2",
+      lat: String(lat),
+      lon: String(lon),
+      layer: "natural",
+      zoom: "14",
+      polygon_geojson: "1",
+      extratags: "1",
+      addressdetails: "0",
+      "accept-language": "en",
+    },
+    timeoutMs,
+  );
 }

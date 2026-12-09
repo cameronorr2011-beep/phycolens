@@ -33,7 +33,7 @@ const RELEASE = "maptiles";
 const ZOOMS = [10, 8] as const;
 /** Alpha at or above this counts as water at some point in the record. */
 const WATER_ALPHA = 40;
-const TILE_TIMEOUT_MS = 12_000;
+const TILE_TIMEOUT_MS = 3000;
 /** Tile calls the whole scan may make, so the request stays under the Worker cap. */
 const SUBREQUEST_BUDGET = 28;
 const CACHE_TTL_MS = 30 * 60 * 1000;
@@ -161,8 +161,10 @@ async function fetchBlock(lat: number, lon: number, radiusKm: number, zoom: numb
 
   const first = await Promise.all(
     coords.map(async (c) => {
-      spent += 1;
       const call = await fetchTileOnce(HOSTS[0], zoom, c.x, c.y);
+      // A tile the point reader already fetched is reused from its cache and
+      // costs no request, so it must not count against the scan budget.
+      if (!call.cached) spent += 1;
       return { ...c, call };
     }),
   );
@@ -185,8 +187,8 @@ async function fetchBlock(lat: number, lon: number, radiusKm: number, zoom: numb
   const retries = retryHostOnly ? retryable.slice(0, spare) : retryable.slice(0, spare);
 
   for (const tile of retries) {
-    spent += 1;
     const call = await fetchTileOnce(HOSTS[1], zoom, tile.x, tile.y);
+    if (!call.cached) spent += 1;
     if (call.ok) {
       tile.bytes = call.bytes;
       tile.host = call.host;
@@ -250,19 +252,37 @@ function scanBlock(lat: number, lon: number, radiusKm: number, scan: Scan): { ne
   return { nearest: best, pixelsWet, failures };
 }
 
-export async function findNearestWater(lat: number, lon: number, radiusKm = 10): Promise<NearWaterResult> {
+export async function findNearestWater(
+  lat: number,
+  lon: number,
+  radiusKm = 10,
+  options: { maxTileRequests?: number } = {},
+): Promise<NearWaterResult> {
   const key = `${lat.toFixed(3)},${lon.toFixed(3)},${radiusKm}`;
   const hit = cache.get(key);
   if (hit && hit.expires > Date.now()) return hit.value;
 
+  // The caller can hand a smaller block budget than the scan's own ceiling, so
+  // the rest of the click keeps its requests. A tile read from cache is free.
+  const totalBudget = Math.max(0, Math.min(SUBREQUEST_BUDGET, options.maxTileRequests ?? SUBREQUEST_BUDGET));
   const fetchedAt = new Date().toISOString();
+  if (totalBudget < 1) {
+    return {
+      ok: false,
+      radiusKm,
+      reason: "not read: the subrequest budget for this click was used, so the 10 km scan was not run",
+      tiles: [],
+      fetchedAt,
+      tileRequests: 0,
+    };
+  }
   const notes: string[] = [];
   const tilesSeen: string[] = [];
   let spentTotal = 0;
 
   for (let index = 0; index < ZOOMS.length; index += 1) {
     const zoom = ZOOMS[index];
-    const budgetLeft = SUBREQUEST_BUDGET - spentTotal;
+    const budgetLeft = totalBudget - spentTotal;
     if (budgetLeft < 4) {
       notes.push(`zoom ${zoom}: not attempted, the tile budget was spent`);
       break;
@@ -310,6 +330,8 @@ export async function findNearestWater(lat: number, lon: number, radiusKm = 10):
     fetchedAt,
     tileRequests: spentTotal,
   };
-  cache.set(key, { expires: Date.now() + CACHE_TTL_MS, value });
+  // A failure under a squeezed budget is not cached: the next click with room
+  // should try again instead of inheriting "not read" for 30 minutes.
+  if (totalBudget >= 6) cache.set(key, { expires: Date.now() + CACHE_TTL_MS, value });
   return value;
 }

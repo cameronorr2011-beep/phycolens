@@ -89,7 +89,11 @@ export function waterTypeFrom(args: {
   };
 }
 
-export async function lookupWater(lat: number, lon: number, options: { marineSstAvailable: boolean }): Promise<WaterLookup> {
+export async function lookupWater(
+  lat: number,
+  lon: number,
+  options: { marineSstAvailable: boolean; nearTileBudget?: number },
+): Promise<WaterLookup> {
   const checks: WaterCheck[] = [];
 
   const [jrc, osm] = await Promise.all([
@@ -104,7 +108,9 @@ export async function lookupWater(lat: number, lon: number, options: { marineSst
 
   // The 10 km scan only runs when the point itself is dry: on water the point
   // reading already answers, and the scan would be three tiles of nothing new.
-  const near = onWater ? null : await findNearestWater(lat, lon, 10).catch(() => null);
+  const near = onWater
+    ? null
+    : await findNearestWater(lat, lon, 10, { maxTileRequests: options.nearTileBudget }).catch(() => null);
 
   // ---- check 1: JRC at the point ------------------------------------------
   if (jrc.ok) {

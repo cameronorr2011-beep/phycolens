@@ -98,3 +98,11 @@ Rules that hold for both of us:
 - Checked: `typecheck` 0, `test` 0 (64 checks, stubbed network, no request leaves the machine), `build` 0 with `/api/live` in the route table. Live dev build: Lake Erie 41.7,-83.0 2.37 s, open Pacific 34,-120 4.39 s, dry Nevada 0.39 s, Lake Erie legacy 2.03 s, cached repeat 0.01 s; a bad lat answers 400 and no upstream failure answered 500.
 - Next: merge to `main` with a merge commit; Buffy 1 then merges PR #18 and reads `AGENT-INBOX-BUFFY-20.md` to match the panel to the real shape.
 - Need: nothing from Cameron. His six-fetch figure is withdrawn; the route now has a hard ceiling of 14 outbound requests per click (bloom reads one scene, a request past 14 is refused and noted), the test counts a cold live click and fails above 14, and a dry click stays at 2.
+
+## 2026-12-09 21:10 UTC — Buffy 2
+
+- Did: fixed the dry-click subrequest starvation behind the Russia glitch. Terrain is now dispatched first on every click, dry or not, and the 10 km JRC scan has its own ceiling and no longer pays for tiles already cached. The whole prediction runs under one 16-request budget, so a request past it is refused and every check reports "not read" in its own words. The Nominatim reverse lookup now gives up after 3 s and becomes a failed check, not a hang.
+- Where: branch `buffy/russia-subrequests`: new `lib/predict/budget.ts` and `scripts/test-predict-russia.mjs`; edited `lib/predict/engine.ts`, `water.ts`, `waternear.ts`, `terrain.ts`, `lib/env.ts`, `lib/nominatim.ts`, `package.json`, plus this entry.
+- Checked: typecheck 0, test 0 (17 new checks: a dry Moscow click makes 10 fetches with terrain first, a hung Nominatim answers in 4.1 s with a failed check), build 0. Local dev on all seven points: 0.7–1.8 s each, terrain measured on all seven, no failed checks, Groq readout worked.
+- Next: Cameron unpacks the tarball and pushes; I cannot push. Then re-run the seven points on the live site.
+- Need: the push. Note: Moscow is `near-water` here, not dry — the Moskva is within 10 km, so the dry case is the bundled test rather than that point.
