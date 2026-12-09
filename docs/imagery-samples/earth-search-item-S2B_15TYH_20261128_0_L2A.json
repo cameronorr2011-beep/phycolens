@@ -1,0 +1,33 @@
+{
+  "type": "Feature",
+  "id": "S2B_15TYH_20261128_0_L2A",
+  "collection": "sentinel-2-l2a",
+  "bbox": [
+    -90.572692,
+    42.302461,
+    -89.181889,
+    43.326248
+  ],
+  "properties": {
+    "datetime": "2026-11-28T17:01:48.744000Z",
+    "platform": "sentinel-2b",
+    "eo:cloud_cover": 9.600205,
+    "proj:epsg": 32615,
+    "earthsearch:boa_offset_applied": true,
+    "s2:degraded_msi_data_percentage": 0.0044
+  },
+  "assets": {
+    "visual": {
+      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/15/T/YH/2026/11/S2B_15TYH_20261128_0_L2A/TCI.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized",
+      "proj:shape": [
+        10980,
+        10980
+      ]
+    },
+    "scl": {
+      "href": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/15/T/YH/2026/11/S2B_15TYH_20261128_0_L2A/SCL.tif",
+      "type": "image/tiff; application=geotiff; profile=cloud-optimized"
+    }
+  }
+}

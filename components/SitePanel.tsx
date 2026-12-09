@@ -106,9 +106,18 @@ export default function SitePanel({
               {site.lat.toFixed(3)}, {site.lon.toFixed(3)} · {String(site.waterType ?? "unknown")}
             </p>
           </div>
-          <div className="shrink-0 text-right">
-            <div className="tabular text-xl font-semibold text-aqua">{site.confidence.overall}</div>
-            <div className="text-[9px] uppercase tracking-wider text-mist/60">confidence</div>
+          <div className="flex shrink-0 items-end gap-2.5 text-right">
+            <div>
+              <div className="tabular text-xl font-semibold leading-none text-foam">
+                {assessment ? assessment.score.toFixed(1) : "—"}
+                <span className="text-[10px] font-normal text-mist/55">/10</span>
+              </div>
+              <div className="text-[9px] uppercase tracking-wider text-mist/60">thrive</div>
+            </div>
+            <div>
+              <div className="tabular text-sm font-semibold leading-none text-aqua">{site.confidence.overall}</div>
+              <div className="text-[9px] uppercase tracking-wider text-mist/60">confidence</div>
+            </div>
           </div>
         </div>
       </div>
@@ -126,6 +135,60 @@ export default function SitePanel({
 
         {tab === "overview" ? (
           <>
+            <Section title="Thrive score" hint="model-inferred /10">
+              {assessment ? (
+                <div className="space-y-2">
+                  <div className="rounded-lg border border-aqua/25 bg-aqua/[0.06] p-2.5">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-[11px] font-medium text-foam">{assessment.verdict}</div>
+                        <p className="mt-0.5 text-[9px] leading-snug text-mist/70">
+                          location {Math.round(assessment.location.score * 100)}% · strain {Math.round(assessment.strain.score * 100)}% · deterministic
+                          v{assessment.methodologyVersion}
+                        </p>
+                      </div>
+                      <div className="tabular shrink-0 text-lg font-semibold text-aqua">{assessment.score.toFixed(1)}</div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2">
+                    <Stat
+                      label="Salinity"
+                      value={assessment.inputs.salinityPsu != null ? `${assessment.inputs.salinityPsu} PSU` : "unknown"}
+                      sub={assessment.inputs.salinitySource}
+                    />
+                    <Stat
+                      label="Temperature"
+                      value={assessment.inputs.temperatureC != null ? `${assessment.inputs.temperatureC} °C` : "unknown"}
+                      sub={assessment.inputs.temperatureSource}
+                    />
+                    <Stat
+                      label="Occurrences"
+                      value={assessment.evidence ? `${assessment.evidence.records} records` : "none within 300 km"}
+                      sub={
+                        assessment.evidence
+                          ? `${assessment.evidence.datasets} datasets · ${assessment.evidence.distanceKm === 0 ? "at this cluster" : `${assessment.evidence.distanceKm} km away`}`
+                          : "sampling gap"
+                      }
+                    />
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between gap-1.5">
+                    <p className="text-[8px] leading-snug text-mist/45">
+                      Every weight, raw input and evidence class is on the Score tab; nutrients and accessibility are labelled proxies.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setTab("score")}
+                      className="rounded border border-line px-2 py-1 text-[9px] text-mist hover:border-aqua/50 hover:text-foam"
+                    >
+                      All 10 inputs →
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <Callout tone="warn">The /10 score needs the site assessment. It is unavailable for this habitat right now; no generic number is substituted.</Callout>
+              )}
+            </Section>
+
             <Section title="Evidence" hint="two separate scores">
               <div className="space-y-2">
                 <ConfidenceBreakdown

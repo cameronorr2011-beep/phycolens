@@ -1,0 +1,116 @@
+{
+  "imagery": {
+    "status": "scene",
+    "query": {
+      "bbox": {
+        "west": -60,
+        "south": -3.5,
+        "east": -59.9,
+        "north": -3.4
+      },
+      "from": "2026-08-10",
+      "to": "2026-12-08",
+      "daysSearched": 120,
+      "maxCloudPct": 60,
+      "stacRequest": {
+        "collections": [
+          "sentinel-2-l2a"
+        ],
+        "bbox": [
+          -60,
+          -3.5,
+          -59.9,
+          -3.4
+        ],
+        "datetime": "2026-08-10T00:00:00Z/2026-12-08T23:59:59Z",
+        "maxCloudPct": 60,
+        "sort": "properties.datetime descending",
+        "limit": 8
+      }
+    },
+    "scene": {
+      "id": "S2B_20MRB_20261117_0_L2A",
+      "datetime": "2026-11-17T14:23:38.096000Z",
+      "date": "2026-11-17",
+      "cloudPct": 48.3,
+      "clearPctOverArea": 64.2,
+      "platform": "sentinel-2b",
+      "tileId": null,
+      "epsg": 32720,
+      "utmZone": 20,
+      "hemisphere": "S",
+      "bbox": {
+        "west": -60.298642,
+        "south": -3.703392,
+        "east": -59.312324,
+        "north": -2.708544
+      },
+      "coveragePctOfBox": 100,
+      "stacItemUrl": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a/items/S2B_20MRB_20261117_0_L2A",
+      "visualHref": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/20/M/RB/2026/11/S2B_20MRB_20261117_0_L2A/TCI.tif",
+      "sclHref": "https://sentinel-cogs.s3.us-west-2.amazonaws.com/sentinel-s2-l2a-cogs/20/M/RB/2026/11/S2B_20MRB_20261117_0_L2A/SCL.tif"
+    },
+    "candidates": [
+      {
+        "id": "S2A_20MRB_20261124_0_L2A",
+        "date": "2026-11-24",
+        "cloudPct": 45.5,
+        "coveragePctOfBox": 100,
+        "clearPctOverArea": 20.7,
+        "outcome": "too_cloudy",
+        "reason": "only 20.7% of this box is clear sky in this scene (minimum 60%)"
+      },
+      {
+        "id": "S2B_20MRB_20261117_0_L2A",
+        "date": "2026-11-17",
+        "cloudPct": 48.3,
+        "coveragePctOfBox": 100,
+        "clearPctOverArea": 64.2,
+        "outcome": "used",
+        "reason": null
+      }
+    ],
+    "image": {
+      "url": "/api/sentinel/imagery/png?bbox=-60.0000,-3.5000,-59.9000,-3.4000&item=S2B_20MRB_20261117_0_L2A&size=512",
+      "bounds": [
+        -60,
+        -3.5,
+        -59.9,
+        -3.4
+      ],
+      "size": 512,
+      "attribution": "Sentinel-2 L2A true colour — Copernicus Sentinel data (ESA), processed by Element 84, tiles from the AWS Open Data sentinel-cogs bucket (CC BY 4.0)"
+    },
+    "notes": [
+      "Cloud cover on the STAC item is scene-wide; the clear-sky share quoted here is measured over the searched box from the SCL band.",
+      "The visible layer is the true-colour (TCI) asset of S2B_20MRB_20261117_0_L2A, not a colour composite made here."
+    ]
+  },
+  "freshness": {
+    "capturedAt": "2026-11-17T14:23:38.096000Z",
+    "date": "2026-11-17",
+    "ageDays": 21.4,
+    "staleAfterDays": 10,
+    "stale": true,
+    "note": "The newest clear Sentinel-2 view of this area is 21.4 day(s) old; the layer is labelled as not current."
+  },
+  "keyless": true,
+  "display": {
+    "gain": 1.7,
+    "note": "The PNG multiplies the 8-bit TCI values by 1.7 for screen legibility and clips at 255. This is a display stretch, not calibrated reflectance; use /api/sentinel for indices from the radiance bands."
+  },
+  "attribution": "Sentinel-2 L2A true colour — Copernicus Sentinel data (ESA), processed by Element 84, tiles from the AWS Open Data sentinel-cogs bucket (CC BY 4.0)",
+  "providers": {
+    "stac": "https://earth-search.aws.element84.com/v1",
+    "collection": "sentinel-2-l2a"
+  },
+  "caps": {
+    "maxCloudPct": 40,
+    "defaultDays": 120,
+    "maxDays": 365,
+    "minClearPctOverArea": 60,
+    "maxBoxDeg": 2,
+    "staleAfterDays": 10
+  },
+  "fetchedAt": "2026-12-08T21:23:40.157Z"
+}

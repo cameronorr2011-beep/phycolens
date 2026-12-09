@@ -1,0 +1,233 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 2688033,
+  "targetKey": "tetraselmis",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Tetraselmis F.Stein, 1878",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2688033",
+        "retrievedAt": "2026-12-08T19:14:33.987Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Tetraselmis",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2688033",
+        "retrievedAt": "2026-12-08T19:14:33.987Z"
+      }
+    },
+    "authorship": {
+      "value": "F.Stein, 1878",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2688033",
+        "retrievedAt": "2026-12-08T19:14:33.987Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2688033",
+        "retrievedAt": "2026-12-08T19:14:33.987Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2688033",
+        "retrievedAt": "2026-12-08T19:14:33.987Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "grönstjälkar",
+          "language": "swe",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "テトラセルミス属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "プラチモナス属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2688033/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:14:33.987Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Plantae",
+          "key": 6
+        },
+        {
+          "rank": "phylum",
+          "name": "Chlorophyta",
+          "key": 36
+        },
+        {
+          "rank": "class",
+          "name": "Prasinophyceae",
+          "key": 336
+        },
+        {
+          "rank": "order",
+          "name": "Chlorodendrales",
+          "key": 1374
+        },
+        {
+          "rank": "family",
+          "name": "Chlorodendraceae",
+          "key": 8918
+        },
+        {
+          "rank": "genus",
+          "name": "Tetraselmis",
+          "key": 2688033
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2688033",
+        "retrievedAt": "2026-12-08T19:14:33.987Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 18078,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2688033&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:33.987Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "DE",
+          "name": "Germany",
+          "records": 5628
+        },
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 4864
+        },
+        {
+          "code": "NL",
+          "name": "Netherlands",
+          "records": 1516
+        },
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 1024
+        },
+        {
+          "code": "DK",
+          "name": "Denmark",
+          "records": 713
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2688033&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:33.987Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "9ba38fd3-e318-4623-bb86-2c5b5131ce9d",
+          "title": "ICES Phytoplankton Community dataset",
+          "records": 6284
+        },
+        {
+          "key": "9fc74265-28a7-4d62-97ea-33eb5588562e",
+          "title": "Australian Microbiome 18S (Eukaryote) Dataset of Aquatic Samples",
+          "records": 2930
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:14:33.987Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "The Tetraselmis strain used in one Greek study was isolated from the Pappas lagoon in western Greece.",
+        "citation": {
+          "title": "The Effect of Various Salinities and Light Intensities on the Growth Performance of Five Locally Isolated Microalgae in Laboratory Batch Cultures",
+          "publisher": "Journal of Marine Science and Engineering (MDPI)",
+          "url": "https://www.mdpi.com/2077-1312/9/11/1275",
+          "quote": "This strain of the species Tetraselmis sp. was given the arbitrary name “var. red pappas” due to its original location in the lagoon pappas in W. Greece.",
+          "retrievedAt": "2026-12-08T19:08:51.091Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "Tetraselmis sp. in batch culture grew almost equally at 20 and 40 ppt and less well at 60 ppt.",
+        "citation": {
+          "title": "The Effect of Various Salinities and Light Intensities on the Growth Performance of Five Locally Isolated Microalgae in Laboratory Batch Cultures",
+          "publisher": "Journal of Marine Science and Engineering (MDPI)",
+          "url": "https://www.mdpi.com/2077-1312/9/11/1275",
+          "quote": "Nephroselmis and Tetraselmis grow almost the same in 20 and 40 ppt and less well in 60 ppt.",
+          "retrievedAt": "2026-12-08T19:08:51.091Z"
+        }
+      }
+    ],
+    "bloomPotential": null,
+    "knownToxins": [
+      {
+        "statement": "In a toxicological screen of industrially produced Tetraselmis sp. CTP4 biomass, microcystins and cylindrospermopsin were absent; the finding is strain-specific rather than a statement about every Tetraselmis species.",
+        "citation": {
+          "title": "Nutritional Potential and Toxicological Evaluation of Tetraselmis sp. CTP4 Microalgal Biomass Produced in Industrial Photobioreactors",
+          "publisher": "PubMed Central (PMC6749414)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6749414",
+          "quote": "a screening for microcystins-LR, -RR, -LA, and cylindrospermopsin also revealed that they were absent from the produced biomass",
+          "retrievedAt": "2026-12-08T19:08:51.091Z"
+        }
+      }
+    ],
+    "aquacultureUse": [
+      {
+        "statement": "Tetraselmis chui is one of the algae most often used in the rearing of penaeid shrimp larvae, according to FAO.",
+        "citation": {
+          "title": "2.5. Use of micro-algae in aquaculture",
+          "publisher": "FAO",
+          "url": "https://www.fao.org/4/w3732e/w3732e08.htm",
+          "quote": "Algal species most often used are Tetraselmis chui, Chaetoceros gracilis, and Skeletonema costatum.",
+          "retrievedAt": "2026-12-08T19:08:51.091Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "bloomPotential: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "Habitat and salinity claims are from a single local strain, not the whole genus; both statements say so."
+  ]
+}

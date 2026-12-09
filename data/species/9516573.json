@@ -1,0 +1,203 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 9516573,
+  "targetKey": "ankistrodesmus",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Ankistrodesmus Corda, 1838",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/9516573",
+        "retrievedAt": "2026-12-08T19:59:59.698Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Ankistrodesmus",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/9516573",
+        "retrievedAt": "2026-12-08T19:59:59.698Z"
+      }
+    },
+    "authorship": {
+      "value": "Corda, 1838",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/9516573",
+        "retrievedAt": "2026-12-08T19:59:59.698Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/9516573",
+        "retrievedAt": "2026-12-08T19:59:59.698Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/9516573",
+        "retrievedAt": "2026-12-08T19:59:59.698Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "アンキストロデスムス属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/9516573/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:59:59.698Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Plantae",
+          "key": 6
+        },
+        {
+          "rank": "phylum",
+          "name": "Chlorophyta",
+          "key": 36
+        },
+        {
+          "rank": "class",
+          "name": "Chlorophyceae",
+          "key": 329
+        },
+        {
+          "rank": "order",
+          "name": "Sphaeropleales",
+          "key": 7429582
+        },
+        {
+          "rank": "family",
+          "name": "Selenastraceae",
+          "key": 6784780
+        },
+        {
+          "rank": "genus",
+          "name": "Ankistrodesmus",
+          "key": 9516573
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/9516573",
+        "retrievedAt": "2026-12-08T19:59:59.698Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 35489,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=9516573&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:59.698Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 15560
+        },
+        {
+          "code": "NL",
+          "name": "Netherlands",
+          "records": 6375
+        },
+        {
+          "code": "BR",
+          "name": "Brazil",
+          "records": 5280
+        },
+        {
+          "code": "PL",
+          "name": "Poland",
+          "records": 1363
+        },
+        {
+          "code": "EE",
+          "name": "Estonia",
+          "records": 1288
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=9516573&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:59.698Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "2cc3887f-73f3-4466-97f8-c85011314c2b",
+          "title": "River Murray Phytoplankton Monitoring",
+          "records": 15381
+        },
+        {
+          "key": "37f48e00-1fe8-11dc-b461-b8a03c50a862",
+          "title": "Dutch Foundation for Applied Water Research (STOWA) - Limnodata Neerlandica",
+          "records": 6348
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:59:59.698Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Ankistrodesmus is a genus of unicellular freshwater algae in the family Selenastraceae.",
+        "citation": {
+          "title": "De novo transcriptome assembly of the green alga Ankistrodesmus falcatus",
+          "publisher": "PLOS ONE, 2021",
+          "url": "https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0251668",
+          "quote": "Ankistrodesmus is a genus of unicellular, freshwater algae in the family Selenastraceae.",
+          "retrievedAt": "2026-12-08T19:51:43.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": null,
+    "bloomPotential": null,
+    "knownToxins": null,
+    "aquacultureUse": [
+      {
+        "statement": "Ankistrodesmus gracilis biomass grown on macrophyte media was tested as a feed ingredient for the ornamental fish Xiphophorus maculatus.",
+        "citation": {
+          "title": "Microalgae Ankistrodesmus gracilis as feed ingredient for ornamental fish Xiphophorus maculatus",
+          "publisher": "International Aquatic Research (Springer), 2019",
+          "url": "https://www.intelaquares.org/article_735822_87cc0544ec74f4e55cf206e0a650d13d.pdf",
+          "quote": "A trial evaluated the effectiveness of macrophytes, Azolla caroliniana (AAC) and Lemna minor (ALM) as a culture media for microalgae Ankistrodesmus gracilis, and their possible use as feed ingredient for ornamental fish.",
+          "retrievedAt": "2026-12-08T19:51:43.000Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "salinityTolerance: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "bloomPotential: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "knownToxins: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "The aquaculture claim is a feeding trial with one species (A. gracilis) in one ornamental fish species, not a statement about the whole genus."
+  ]
+}

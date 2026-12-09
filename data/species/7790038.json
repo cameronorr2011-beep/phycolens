@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 7790038,
+  "targetKey": "porphyridium",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Porphyridium Nägeli, 1849",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7790038",
+        "retrievedAt": "2026-12-08T19:14:32.351Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Porphyridium",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7790038",
+        "retrievedAt": "2026-12-08T19:14:32.351Z"
+      }
+    },
+    "authorship": {
+      "value": "Nägeli, 1849",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7790038",
+        "retrievedAt": "2026-12-08T19:14:32.351Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7790038",
+        "retrievedAt": "2026-12-08T19:14:32.351Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7790038",
+        "retrievedAt": "2026-12-08T19:14:32.351Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "punapalleroiset",
+          "language": "fin",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "rödglidare",
+          "language": "swe",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "チノリモ属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7790038/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:14:32.351Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Plantae",
+          "key": 6
+        },
+        {
+          "rank": "phylum",
+          "name": "Rhodophyta",
+          "key": 106
+        },
+        {
+          "rank": "class",
+          "name": "Porphyridiophyceae",
+          "key": 7739182
+        },
+        {
+          "rank": "order",
+          "name": "Porphyridiales",
+          "key": 677
+        },
+        {
+          "rank": "family",
+          "name": "Porphyridiaceae",
+          "key": 4954
+        },
+        {
+          "rank": "genus",
+          "name": "Porphyridium",
+          "key": 7790038
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7790038",
+        "retrievedAt": "2026-12-08T19:14:32.351Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 1208,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=7790038&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:32.351Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 793
+        },
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 108
+        },
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 34
+        },
+        {
+          "code": "NZ",
+          "name": "New Zealand",
+          "records": 21
+        },
+        {
+          "code": "JP",
+          "name": "Japan",
+          "records": 18
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=7790038&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:32.351Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "a74db578-ac84-4907-ab8f-8de6eaa7df56",
+          "title": "Marine metagenomes Metagenome",
+          "records": 749
+        },
+        {
+          "key": "d596fccb-2319-42eb-b13b-986c932780ad",
+          "title": "Amplicon sequencing of Tara Oceans DNA samples corresponding to size fractions for protists.",
+          "records": 120
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:14:32.351Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "The genus Porphyridium occurs in seawater, freshwater and moist soil.",
+        "citation": {
+          "title": "Effects of Different Environmental Factors on the Growth and Bioactive Substance Accumulation of Porphyridium purpureum",
+          "publisher": "PubMed Central (PMC7177824)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7177824",
+          "quote": "Genus Porphyridium is a primitive single-celled red algae widely distributed in seawater, freshwater, and moist soil.",
+          "retrievedAt": "2026-12-08T19:08:48.597Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "Porphyridium purpureum grew at salinity 68 ppt in culture experiments; growth was weakest at 0 ppt (fresh water).",
+        "citation": {
+          "title": "Effects of Different Environmental Factors on the Growth and Bioactive Substance Accumulation of Porphyridium purpureum",
+          "publisher": "PubMed Central (PMC7177824)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7177824",
+          "quote": "P. purpureum could still grow normally and reach a high cell density of 1,571,500 cells/ml at salinity 68 ppt (high-salinity conditions).",
+          "retrievedAt": "2026-12-08T19:08:48.597Z"
+        }
+      }
+    ],
+    "bloomPotential": null,
+    "knownToxins": null,
+    "aquacultureUse": [
+      {
+        "statement": "A crude polysaccharide extract of Porphyridium cruentum has been tested as an additive in a commercial diet for juvenile Pacific white shrimp (Litopenaeus vannamei) at 0 to 2.0% inclusion.",
+        "citation": {
+          "title": "Growth and enzymatic profile of the Pacific white shrimp fed with Porphyridium cruentum extract",
+          "publisher": "Boletim do Instituto de Pesca",
+          "url": "https://institutodepesca.org/index.php/bip/en/article/view/41_1_123-131",
+          "quote": "The polysaccharide crude extract from microalgae P. cruentum was added at different concentrations (0, 0.5, 1, 1.5, and 2.0%) in a commercial diet",
+          "retrievedAt": "2026-12-08T19:08:48.597Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "bloomPotential: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "knownToxins: no source found — no document supports this field for this taxon, so it is null rather than inferred."
+  ]
+}

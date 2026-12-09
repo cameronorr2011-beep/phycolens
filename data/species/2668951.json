@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 2668951,
+  "targetKey": "galdieria",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Galdieria Merola, 1982",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2668951",
+        "retrievedAt": "2026-12-08T20:00:13.368Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Galdieria",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2668951",
+        "retrievedAt": "2026-12-08T20:00:13.368Z"
+      }
+    },
+    "authorship": {
+      "value": "Merola, 1982",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2668951",
+        "retrievedAt": "2026-12-08T20:00:13.368Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2668951",
+        "retrievedAt": "2026-12-08T20:00:13.368Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2668951",
+        "retrievedAt": "2026-12-08T20:00:13.368Z"
+      }
+    },
+    "commonNames": {
+      "value": [],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2668951/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T20:00:13.368Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Plantae",
+          "key": 6
+        },
+        {
+          "rank": "phylum",
+          "name": "Rhodophyta",
+          "key": 106
+        },
+        {
+          "rank": "class",
+          "name": "Cyanidiophyceae",
+          "key": 334
+        },
+        {
+          "rank": "order",
+          "name": "Cyanidiales",
+          "key": 1367
+        },
+        {
+          "rank": "family",
+          "name": "Galdieriaceae",
+          "key": 6784790
+        },
+        {
+          "rank": "genus",
+          "name": "Galdieria",
+          "key": 2668951
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2668951",
+        "retrievedAt": "2026-12-08T20:00:13.368Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 306,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2668951&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:13.368Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 179
+        },
+        {
+          "code": "IT",
+          "name": "Italy",
+          "records": 12
+        },
+        {
+          "code": "PF",
+          "name": "French Polynesia",
+          "records": 12
+        },
+        {
+          "code": "PN",
+          "name": "Pitcairn Islands",
+          "records": 6
+        },
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 6
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2668951&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:13.368Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "b57c2b3d-4b95-425a-a324-e11e81d4caf3",
+          "title": "Eukaryotic diversity in Central Park",
+          "records": 174
+        },
+        {
+          "key": "d596fccb-2319-42eb-b13b-986c932780ad",
+          "title": "Amplicon sequencing of Tara Oceans DNA samples corresponding to size fractions for protists.",
+          "records": 77
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T20:00:13.368Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Galdieria sulphuraria, a red alga in the class Cyanidiophyceae, is the dominant form in sulfuric acidic hot springs worldwide, at pH 0.05–5.0 and 35–56 °C.",
+        "citation": {
+          "title": "Cultivation of Acidophilic Algae Galdieria sulphuraria and Pseudochlorella sp. YKT1 in Media Derived from Acidic Hot Springs",
+          "publisher": "Frontiers in Microbiology, 2016",
+          "url": "https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2016.02022/full",
+          "quote": "Galdieria sulphuraria belongs to the Cyanidiophyceae which is the dominant form in sulfuric acidic hot springs worldwide (pH 0.05–5.0, 35–56°C; but they are able to grow slowly at lower temperatures, for example at 20°C)",
+          "retrievedAt": "2026-12-08T19:50:58.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": null,
+    "bloomPotential": null,
+    "knownToxins": null,
+    "aquacultureUse": null
+  },
+  "notes": [
+    "salinityTolerance: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "bloomPotential: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "knownToxins: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "aquacultureUse: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "The habitat claim is genus-level in the source's sense: it describes G. sulphuraria, the species the paper covers."
+  ]
+}

@@ -1,0 +1,125 @@
+/**
+ * The short written readout on a clicked point.
+ *
+ * The facts are the finished prediction object. Groq turns them into prose;
+ * the template does the same job with no key. Neither path can move a score,
+ * because the score is copied into the payload by the engine before this runs.
+ */
+import { GROQ_MODEL, GROQ_SYSTEM, groqText } from "./groq";
+import type { Prediction } from "./predict/types";
+
+export interface PointReadout {
+  text: string;
+  source: "groq" | "template";
+  model: string | null;
+}
+
+const CACHE_TTL_MS = 10 * 60 * 1000;
+const CACHE_LIMIT = 200;
+
+type CacheEntry = { expires: number; value: PointReadout };
+const globalCache = globalThis as unknown as { __phycolensReadoutCache?: Map<string, CacheEntry> };
+const cache: Map<string, CacheEntry> = globalCache.__phycolensReadoutCache ?? new Map();
+globalCache.__phycolensReadoutCache = cache;
+
+/** Deterministic prose. This is what a reader sees with no key, and the floor a model may not lower. */
+export function templateReadout(prediction: Prediction): string {
+  const parts: string[] = [];
+  const { habitat, water, taxa, missing } = prediction;
+
+  if (habitat.score10 == null) {
+    parts.push(water.summary);
+    parts.push("No habitat score is given, because a dry point or an incomplete water check is not a finding about algae.");
+    if (missing.length) parts.push(`Missing: ${missing.map((entry) => entry.label).join(", ")}.`);
+    return parts.join(" ");
+  }
+
+  parts.push(`${prediction.point.lat.toFixed(4)}, ${prediction.point.lon.toFixed(4)} is ${water.label.toLowerCase()}: ${habitat.sentence}.`);
+
+  const top = taxa.ranked.slice(0, 3);
+  if (top.length) {
+    parts.push(
+      `The strongest candidates from the cached records and cited traits are ${top
+        .map((taxon) => `${taxon.name} (${taxon.score10.toFixed(1)}/10)`)
+        .join(", ")}.`,
+    );
+  } else {
+    parts.push("No profiled taxon has a prior record or a matching trait here, so the ranking stays empty.");
+  }
+
+  if (missing.length) {
+    parts.push(`Missing: ${missing.map((entry) => entry.label).join(", ")}. Each gap lowers the score and no value is filled in.`);
+  } else {
+    parts.push("All six inputs have a real value.");
+  }
+  return parts.join(" ");
+}
+
+function factsFor(prediction: Prediction): string {
+  const lines: string[] = [];
+  const score = prediction.habitat.score10;
+  lines.push(`Point: ${prediction.point.lat.toFixed(4)}, ${prediction.point.lon.toFixed(4)}${prediction.point.label ? ` (${prediction.point.label})` : ""}.`);
+  lines.push(`Water: ${prediction.water.label}. ${prediction.water.summary}`);
+  if (prediction.water.occurrencePct != null) lines.push(`JRC surface-water occurrence at the point: ${prediction.water.occurrencePct}%.`);
+  if (prediction.water.months != null) lines.push(`JRC months of water: ${prediction.water.months}.`);
+  lines.push(
+    score == null
+      ? "Habitat score: none. Do not write a score."
+      : `Habitat score: ${score.toFixed(1)}/10 (${prediction.habitat.band}). This is the only number you may write.`,
+  );
+  lines.push(`Confidence: ${prediction.habitat.confidence}. ${prediction.habitat.confidenceNote}`);
+  lines.push(`Inputs: ${prediction.inputs.map((input) => `${input.label} — ${input.display} [${input.state}]`).join("; ")}.`);
+  if (prediction.missing.length) {
+    lines.push(`Missing inputs, each with a published weight: ${prediction.missing.map((entry) => `${entry.label} (${entry.weight}%) — ${entry.reason}`).join("; ")}.`);
+  } else {
+    lines.push("No input is missing.");
+  }
+  const top = prediction.taxa.ranked.slice(0, 4);
+  if (top.length) {
+    lines.push(
+      `Top taxa: ${top
+        .map((taxon) => `${taxon.name} at ${taxon.score10.toFixed(1)}/10 because ${taxon.reasons.slice(0, 2).join(" and ") || "its traits match"}${taxon.gaps.length ? `; gaps: ${taxon.gaps.join(", ")}` : ""}`)
+        .join(". ")}.`,
+    );
+  } else {
+    lines.push("No taxon is ranked for this point.");
+  }
+  if (prediction.prior) {
+    lines.push(`Cached occurrence prior: ${prediction.prior.totalRecords} target-genus records within 250 km, ${prediction.prior.taxa.length} genera. This is sampling effort, not abundance.`);
+  }
+  return lines.join("\n");
+}
+
+export async function pointReadout(prediction: Prediction, allowModel = true): Promise<PointReadout> {
+  const template = templateReadout(prediction);
+  if (!allowModel) return { text: template, source: "template", model: null };
+
+  const key = `${prediction.point.lat.toFixed(3)},${prediction.point.lon.toFixed(3)},${prediction.habitat.score10 ?? "none"}`;
+  const hit = cache.get(key);
+  if (hit && hit.expires > Date.now()) return hit.value;
+
+  const text = await groqText({
+    system: GROQ_SYSTEM,
+    user:
+      `${factsFor(prediction)}\n\n` +
+      "Write the readout in 3 short sentences for an experienced microalgae culturist: " +
+      "(1) what algae are likely here and why, (2) what the water and conditions say, (3) what is missing. " +
+      "Use only the taxa and facts listed above; do not add an ecological claim that is not in them. " +
+      "Only the items in the Missing inputs list are missing. An input marked proxy is a stand-in measurement, not a gap. " +
+      "Do not write digits except the habitat score, exactly as given. Do not add any other number, species, source or measurement. " +
+      "If the score is none, say there is no score and why.",
+    maxTokens: 420,
+    temperature: 0.3,
+  });
+
+  const value: PointReadout = text
+    ? { text, source: "groq", model: GROQ_MODEL }
+    : { text: template, source: "template", model: null };
+
+  if (cache.size >= CACHE_LIMIT) {
+    const oldest = cache.keys().next().value;
+    if (oldest) cache.delete(oldest);
+  }
+  cache.set(key, { expires: Date.now() + CACHE_TTL_MS, value });
+  return value;
+}

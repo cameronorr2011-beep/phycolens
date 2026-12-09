@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 2687976,
+  "targetKey": "dunaliella",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Dunaliella Teodoresco, 1905",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2687976",
+        "retrievedAt": "2026-12-08T19:14:28.126Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Dunaliella",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2687976",
+        "retrievedAt": "2026-12-08T19:14:28.126Z"
+      }
+    },
+    "authorship": {
+      "value": "Teodoresco, 1905",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2687976",
+        "retrievedAt": "2026-12-08T19:14:28.126Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2687976",
+        "retrievedAt": "2026-12-08T19:14:28.126Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2687976",
+        "retrievedAt": "2026-12-08T19:14:28.126Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "ドゥナリエラ属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2687976/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:14:28.126Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Plantae",
+          "key": 6
+        },
+        {
+          "rank": "phylum",
+          "name": "Chlorophyta",
+          "key": 36
+        },
+        {
+          "rank": "class",
+          "name": "Chlorophyceae",
+          "key": 329
+        },
+        {
+          "rank": "order",
+          "name": "Volvocales",
+          "key": 632
+        },
+        {
+          "rank": "family",
+          "name": "Dunaliellaceae",
+          "key": 8817
+        },
+        {
+          "rank": "genus",
+          "name": "Dunaliella",
+          "key": 2687976
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2687976",
+        "retrievedAt": "2026-12-08T19:14:28.126Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 503,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2687976&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:28.126Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 124
+        },
+        {
+          "code": "SJ",
+          "name": "Svalbard & Jan Mayen",
+          "records": 114
+        },
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 38
+        },
+        {
+          "code": "AQ",
+          "name": "Antarctica",
+          "records": 18
+        },
+        {
+          "code": "VE",
+          "name": "Venezuela",
+          "records": 16
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2687976&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:28.126Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "efe230b2-0a42-41ec-b50a-f3c19ca4a99b",
+          "title": "Australian Microbiome 18S (Eukaryote) Dataset of Terrestrial Samples",
+          "records": 106
+        },
+        {
+          "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+          "title": "iNaturalist Research-grade Observations",
+          "records": 35
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:14:28.126Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Halophilic Dunaliella species occur worldwide in salt lakes and in saltern evaporation and crystallizer ponds, at salt concentrations up to NaCl saturation.",
+        "citation": {
+          "title": "The ecology of Dunaliella in high-salt environments",
+          "publisher": "Journal of Biological Research-Thessaloniki (Springer Nature)",
+          "url": "https://link.springer.com/article/10.1186/s40709-014-0023-y",
+          "quote": "are found worldwide in salt lakes and saltern evaporation and crystallizer ponds at salt concentrations up to NaCl saturation",
+          "retrievedAt": "2026-12-08T19:08:43.014Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "Dunaliella species can grow at salt concentrations up to saturation, which is why they dominate the highest-salinity brines where competitors cannot grow.",
+        "citation": {
+          "title": "The ecology of Dunaliella in high-salt environments",
+          "publisher": "Journal of Biological Research-Thessaloniki (Springer Nature)",
+          "url": "https://link.springer.com/article/10.1186/s40709-014-0023-y",
+          "quote": "Thanks to their ability to grow at salt concentrations up to saturation, Dunaliella species dominate the ecosystem at the highest salinities where they lack competitors",
+          "retrievedAt": "2026-12-08T19:08:43.014Z"
+        }
+      }
+    ],
+    "bloomPotential": [
+      {
+        "statement": "Massive development of Dunaliella has been recorded beneath a salt crust in the hypersaline north arm of Great Salt Lake.",
+        "citation": {
+          "title": "The ecology of Dunaliella in high-salt environments",
+          "publisher": "Journal of Biological Research-Thessaloniki (Springer Nature)",
+          "url": "https://link.springer.com/article/10.1186/s40709-014-0023-y",
+          "quote": "massive development of Dunaliella below the 3–4 cm thick salt crust was observed",
+          "retrievedAt": "2026-12-08T19:08:43.014Z"
+        }
+      }
+    ],
+    "knownToxins": null,
+    "aquacultureUse": null
+  },
+  "notes": [
+    "knownToxins: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "aquacultureUse: no source found — no document supports this field for this taxon, so it is null rather than inferred."
+  ]
+}

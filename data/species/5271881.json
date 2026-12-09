@@ -1,0 +1,197 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 5271881,
+  "targetKey": "chlorococcum",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Chlorococcum Meneghini, 1842",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/5271881",
+        "retrievedAt": "2026-12-08T19:59:56.490Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Chlorococcum",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/5271881",
+        "retrievedAt": "2026-12-08T19:59:56.490Z"
+      }
+    },
+    "authorship": {
+      "value": "Meneghini, 1842",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/5271881",
+        "retrievedAt": "2026-12-08T19:59:56.490Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/5271881",
+        "retrievedAt": "2026-12-08T19:59:56.490Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/5271881",
+        "retrievedAt": "2026-12-08T19:59:56.490Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "Хлорококк",
+          "language": "rus",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "クロロコックム属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/5271881/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:59:56.490Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Plantae",
+          "key": 6
+        },
+        {
+          "rank": "phylum",
+          "name": "Chlorophyta",
+          "key": 36
+        },
+        {
+          "rank": "class",
+          "name": "Chlorophyceae",
+          "key": 329
+        },
+        {
+          "rank": "order",
+          "name": "Chlamydomonadales",
+          "key": 8223403
+        },
+        {
+          "rank": "family",
+          "name": "Chlorococcaceae",
+          "key": 4682
+        },
+        {
+          "rank": "genus",
+          "name": "Chlorococcum",
+          "key": 5271881
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/5271881",
+        "retrievedAt": "2026-12-08T19:59:56.490Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 3283,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=5271881&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:56.490Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 810
+        },
+        {
+          "code": "UA",
+          "name": "Ukraine",
+          "records": 616
+        },
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 186
+        },
+        {
+          "code": "EE",
+          "name": "Estonia",
+          "records": 160
+        },
+        {
+          "code": "CO",
+          "name": "Colombia",
+          "records": 143
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=5271881&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:56.490Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "efe230b2-0a42-41ec-b50a-f3c19ca4a99b",
+          "title": "Australian Microbiome 18S (Eukaryote) Dataset of Terrestrial Samples",
+          "records": 752
+        },
+        {
+          "key": "9f0e1ca6-fb08-4c72-9a4a-1e3b7a528c10",
+          "title": "Global soil organisms",
+          "records": 595
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:59:56.490Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Chlorococcum species are widespread in soil and aquatic ecosystems and are described as adaptable to a wide range of habitats.",
+        "citation": {
+          "title": "Biochemical and Antioxidant Characteristics of Chlorococcum oleofaciens (Chlorophyceae, Chlorophyta) under Various Cultivation Conditions",
+          "publisher": "PubMed Central (US National Library of Medicine)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11397108/",
+          "quote": "Chlorococcum species are widespread in various soil and aquatic ecosystems and have a wide range of adaptability to different habitats.",
+          "retrievedAt": "2026-12-08T19:51:43.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": null,
+    "bloomPotential": null,
+    "knownToxins": null,
+    "aquacultureUse": null
+  },
+  "notes": [
+    "salinityTolerance: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "bloomPotential: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "knownToxins: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "aquacultureUse: no source found — no document supports this field for this taxon, so it is null rather than inferred."
+  ]
+}

@@ -1,249 +1,1475 @@
 {
-  "generatedAt": "2026-12-07T23:51:06.389Z",
-  "taxa": [
+ "generatedAt": "2026-12-08T18:26:47.228Z",
+ "resolvedBy": {
+  "what": "GBIF backbone name resolution and georeferenced occurrence counts for every target name",
+  "matchEndpoint": "https://api.gbif.org/v1/species/match?name=<name>&kingdom=<hint>",
+  "countEndpoint": "https://api.gbif.org/v1/occurrence/search?taxonKey=<acceptedKey>&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=datasetKey",
+  "kingdomHints": {
+   "Arthrospira": "Bacteria",
+   "Spirulina": "Bacteria",
+   "Chlorella": "Plantae",
+   "Nannochloropsis": "Chromista",
+   "Dunaliella": "Plantae",
+   "Haematococcus": "Plantae",
+   "Porphyridium": "Plantae",
+   "Tetraselmis": "Plantae",
+   "Tisochrysis": "Chromista",
+   "Isochrysis": "Chromista",
+   "Botryococcus": "Plantae",
+   "Scenedesmus": "Plantae"
+  },
+  "fallbackHints": [
+   "Plantae",
+   "Bacteria",
+   "Chromista",
+   "Protozoa",
+   "(no hint)"
+  ],
+  "rules": [
+   "usageKey is always the accepted backbone key used for occurrence queries; originalUsageKey keeps the synonym's own key.",
+   "total counts georeferenced, present occurrences with no geospatial issue — the same filter the live query uses.",
+   "datasetCount comes from a datasetKey facet at facetLimit=20, so it is a lower bound on datasets, not an exact count.",
+   "status \"not_in_backbone\" means GBIF's backbone does not know the name; it is not the same as zero records.",
+   "alternatives lists homonyms in other kingdoms that were rejected, so the choice of organism is visible in the data.",
+   "Targets added at the 2026-12-08 expansion carry their own resolvedAt; the validator compares a profile's retrieval dates against its own target's resolvedAt, falling back to the file-level generatedAt."
+  ],
+  "summary": {
+   "taxa": 10,
+   "gbifNames": 12,
+   "resolved": 12,
+   "synonyms": 0,
+   "notInBackbone": 0,
+   "totalRecords": 96162
+  }
+ },
+ "taxa": [
+  {
+   "key": "arthrospira",
+   "label": "Arthrospira / Spirulina",
+   "resolved": [
     {
-      "key": "arthrospira",
-      "label": "Arthrospira / Spirulina",
-      "resolved": [
-        {
-          "source": "GBIF",
-          "name": "Arthrospira",
-          "usageKey": 3218397,
-          "rank": "GENUS",
-          "total": 1057,
-          "datasetCount": 20
-        },
-        {
-          "source": "GBIF",
-          "name": "Spirulina",
-          "usageKey": 102610822,
-          "rank": "GENUS",
-          "total": 0,
-          "datasetCount": 0
-        },
-        {
-          "source": "OBIS",
-          "name": "Arthrospira",
-          "total": 79,
-          "usageKey": null,
-          "rank": "genus",
-          "datasetCount": 0
-        }
-      ]
+     "source": "GBIF",
+     "name": "Arthrospira",
+     "status": "resolved",
+     "usageKey": 3218397,
+     "originalUsageKey": 3218397,
+     "rank": "GENUS",
+     "total": 1057,
+     "datasetCount": 20,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Bacteria",
+      "matchType": "EXACT",
+      "confidence": 96,
+      "status": "ACCEPTED",
+      "scientificName": "Arthrospira Sitzenberger ex Gomont, 1892",
+      "acceptedName": null,
+      "kingdom": "Bacteria",
+      "phylum": "Cyanobacteria",
+      "class": "Cyanobacteriia",
+      "order": "Cyanobacteriales",
+      "family": "Microcoleaceae"
+     },
+     "alternatives": []
     },
     {
-      "key": "chlorella",
-      "label": "Chlorella",
-      "resolved": [
-        {
-          "source": "GBIF",
-          "name": "Chlorella",
-          "usageKey": 102979030,
-          "rank": "GENUS",
-          "total": 0,
-          "datasetCount": 0
-        },
-        {
-          "source": "OBIS",
-          "name": "Chlorella",
-          "total": 454,
-          "usageKey": null,
-          "rank": "genus",
-          "datasetCount": 0
-        }
-      ]
+     "source": "GBIF",
+     "name": "Spirulina",
+     "status": "resolved",
+     "usageKey": 8996763,
+     "originalUsageKey": 8996763,
+     "rank": "GENUS",
+     "total": 11915,
+     "datasetCount": 20,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Bacteria",
+      "matchType": "EXACT",
+      "confidence": 95,
+      "status": "ACCEPTED",
+      "scientificName": "Spirulina Turpin ex Gomont, 1892",
+      "acceptedName": null,
+      "kingdom": "Bacteria",
+      "phylum": "Cyanobacteria",
+      "class": "Cyanobacteriia",
+      "order": "Cyanobacteriales",
+      "family": "Spirulinaceae"
+     },
+     "alternatives": [
+      {
+       "kingdom": "Chromista",
+       "key": 7527525,
+       "name": "Spirulina Ehrenberg, 1843",
+       "status": "SYNONYM",
+       "rank": "GENUS"
+      }
+     ]
     },
     {
-      "key": "nannochloropsis",
-      "label": "Nannochloropsis",
-      "resolved": [
-        {
-          "source": "GBIF",
-          "name": "Nannochloropsis",
-          "usageKey": 3201505,
-          "rank": "GENUS",
-          "total": 4798,
-          "datasetCount": 20
-        },
-        {
-          "source": "OBIS",
-          "name": "Nannochloropsis",
-          "total": 4085,
-          "usageKey": null,
-          "rank": "genus",
-          "datasetCount": 0
-        }
-      ]
-    },
-    {
-      "key": "dunaliella",
-      "label": "Dunaliella",
-      "resolved": [
-        {
-          "source": "GBIF",
-          "name": "Dunaliella",
-          "usageKey": 2687976,
-          "rank": "GENUS",
-          "total": 503,
-          "datasetCount": 20
-        },
-        {
-          "source": "OBIS",
-          "name": "Dunaliella",
-          "total": 186,
-          "usageKey": null,
-          "rank": "genus",
-          "datasetCount": 0
-        }
-      ]
-    },
-    {
-      "key": "haematococcus",
-      "label": "Haematococcus",
-      "resolved": [
-        {
-          "source": "GBIF",
-          "name": "Haematococcus",
-          "usageKey": 315581575,
-          "rank": "GENUS",
-          "total": 0,
-          "datasetCount": 0
-        },
-        {
-          "source": "OBIS",
-          "name": "Haematococcus",
-          "total": 3,
-          "usageKey": null,
-          "rank": "genus",
-          "datasetCount": 0
-        }
-      ]
-    },
-    {
-      "key": "porphyridium",
-      "label": "Porphyridium",
-      "resolved": [
-        {
-          "source": "GBIF",
-          "name": "Porphyridium",
-          "usageKey": 7790038,
-          "rank": "GENUS",
-          "total": 1208,
-          "datasetCount": 20
-        },
-        {
-          "source": "OBIS",
-          "name": "Porphyridium",
-          "total": 1193,
-          "usageKey": null,
-          "rank": "genus",
-          "datasetCount": 0
-        }
-      ]
-    },
-    {
-      "key": "tetraselmis",
-      "label": "Tetraselmis",
-      "resolved": [
-        {
-          "source": "GBIF",
-          "name": "Tetraselmis",
-          "usageKey": 2688033,
-          "rank": "GENUS",
-          "total": 18078,
-          "datasetCount": 20
-        },
-        {
-          "source": "OBIS",
-          "name": "Tetraselmis",
-          "total": 16824,
-          "usageKey": null,
-          "rank": "genus",
-          "datasetCount": 0
-        }
-      ]
-    },
-    {
-      "key": "tisochrysis",
-      "label": "Tisochrysis / Isochrysis",
-      "resolved": [
-        {
-          "source": "GBIF",
-          "name": "Tisochrysis",
-          "usageKey": 8378375,
-          "rank": "GENUS",
-          "total": 6,
-          "datasetCount": 2
-        },
-        {
-          "source": "GBIF",
-          "name": "Isochrysis",
-          "usageKey": 3202305,
-          "rank": "GENUS",
-          "total": 1405,
-          "datasetCount": 20
-        },
-        {
-          "source": "OBIS",
-          "name": "Isochrysis",
-          "total": 1313,
-          "usageKey": null,
-          "rank": "genus",
-          "datasetCount": 0
-        },
-        {
-          "source": "OBIS",
-          "name": "Tisochrysis",
-          "total": 1,
-          "usageKey": null,
-          "rank": "genus",
-          "datasetCount": 0
-        }
-      ]
-    },
-    {
-      "key": "botryococcus",
-      "label": "Botryococcus",
-      "resolved": [
-        {
-          "source": "GBIF",
-          "name": "Botryococcus",
-          "usageKey": 2642015,
-          "rank": "GENUS",
-          "total": 7855,
-          "datasetCount": 20
-        },
-        {
-          "source": "OBIS",
-          "name": "Botryococcus",
-          "total": 2727,
-          "usageKey": null,
-          "rank": "genus",
-          "datasetCount": 0
-        }
-      ]
-    },
-    {
-      "key": "scenedesmus",
-      "label": "Scenedesmus",
-      "resolved": [
-        {
-          "source": "GBIF",
-          "name": "Scenedesmus",
-          "usageKey": 2640664,
-          "rank": "GENUS",
-          "total": 44695,
-          "datasetCount": 20
-        },
-        {
-          "source": "OBIS",
-          "name": "Scenedesmus",
-          "total": 11329,
-          "usageKey": null,
-          "rank": "genus",
-          "datasetCount": 0
-        }
-      ]
+     "source": "OBIS",
+     "name": "Arthrospira",
+     "total": 79,
+     "usageKey": null,
+     "rank": "genus",
+     "datasetCount": 0
     }
-  ]
+   ]
+  },
+  {
+   "key": "chlorella",
+   "label": "Chlorella",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Chlorella",
+     "status": "resolved",
+     "usageKey": 2638467,
+     "originalUsageKey": 2638467,
+     "rank": "GENUS",
+     "total": 4216,
+     "datasetCount": 20,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Plantae",
+      "matchType": "HIGHERRANK",
+      "confidence": 95,
+      "status": "ACCEPTED",
+      "scientificName": "Chlorella M.Beijerinck, 1890",
+      "acceptedName": null,
+      "kingdom": "Plantae",
+      "phylum": "Chlorophyta",
+      "class": "Trebouxiophyceae",
+      "order": "Chlorellales",
+      "family": "Chlorellaceae"
+     },
+     "alternatives": []
+    },
+    {
+     "source": "OBIS",
+     "name": "Chlorella",
+     "total": 454,
+     "usageKey": null,
+     "rank": "genus",
+     "datasetCount": 0
+    }
+   ]
+  },
+  {
+   "key": "nannochloropsis",
+   "label": "Nannochloropsis",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Nannochloropsis",
+     "status": "resolved",
+     "usageKey": 3201505,
+     "originalUsageKey": 3201505,
+     "rank": "GENUS",
+     "total": 4798,
+     "datasetCount": 20,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Chromista",
+      "matchType": "EXACT",
+      "confidence": 96,
+      "status": "ACCEPTED",
+      "scientificName": "Nannochloropsis D.J.Hibberd, 1981",
+      "acceptedName": null,
+      "kingdom": "Chromista",
+      "phylum": "Ochrophyta",
+      "class": "Eustigmatophyceae",
+      "order": "Eustigmatales",
+      "family": "Monodopsidaceae"
+     },
+     "alternatives": []
+    },
+    {
+     "source": "OBIS",
+     "name": "Nannochloropsis",
+     "total": 4085,
+     "usageKey": null,
+     "rank": "genus",
+     "datasetCount": 0
+    }
+   ]
+  },
+  {
+   "key": "dunaliella",
+   "label": "Dunaliella",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Dunaliella",
+     "status": "resolved",
+     "usageKey": 2687976,
+     "originalUsageKey": 2687976,
+     "rank": "GENUS",
+     "total": 503,
+     "datasetCount": 20,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Plantae",
+      "matchType": "EXACT",
+      "confidence": 96,
+      "status": "ACCEPTED",
+      "scientificName": "Dunaliella Teodoresco, 1905",
+      "acceptedName": null,
+      "kingdom": "Plantae",
+      "phylum": "Chlorophyta",
+      "class": "Chlorophyceae",
+      "order": "Volvocales",
+      "family": "Dunaliellaceae"
+     },
+     "alternatives": []
+    },
+    {
+     "source": "OBIS",
+     "name": "Dunaliella",
+     "total": 186,
+     "usageKey": null,
+     "rank": "genus",
+     "datasetCount": 0
+    }
+   ]
+  },
+  {
+   "key": "haematococcus",
+   "label": "Haematococcus",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Haematococcus",
+     "status": "resolved",
+     "usageKey": 2638796,
+     "originalUsageKey": 2638796,
+     "rank": "GENUS",
+     "total": 426,
+     "datasetCount": 20,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Plantae",
+      "matchType": "EXACT",
+      "confidence": 96,
+      "status": "ACCEPTED",
+      "scientificName": "Haematococcus J.von Flotow, 1844",
+      "acceptedName": null,
+      "kingdom": "Plantae",
+      "phylum": "Chlorophyta",
+      "class": "Chlorophyceae",
+      "order": "Volvocales",
+      "family": "Haematococcaceae"
+     },
+     "alternatives": [
+      {
+       "kingdom": "Bacteria",
+       "key": 3217637,
+       "name": "Haematococcus C.Agardh, 1829",
+       "status": "SYNONYM",
+       "rank": "GENUS"
+      },
+      {
+       "kingdom": "Protozoa",
+       "key": 7237781,
+       "name": "Haematococcus Morren, 1841",
+       "status": "DOUBTFUL",
+       "rank": "GENUS"
+      }
+     ]
+    },
+    {
+     "source": "OBIS",
+     "name": "Haematococcus",
+     "total": 3,
+     "usageKey": null,
+     "rank": "genus",
+     "datasetCount": 0
+    }
+   ]
+  },
+  {
+   "key": "porphyridium",
+   "label": "Porphyridium",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Porphyridium",
+     "status": "resolved",
+     "usageKey": 7790038,
+     "originalUsageKey": 7790038,
+     "rank": "GENUS",
+     "total": 1208,
+     "datasetCount": 20,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Plantae",
+      "matchType": "EXACT",
+      "confidence": 96,
+      "status": "ACCEPTED",
+      "scientificName": "Porphyridium Nägeli, 1849",
+      "acceptedName": null,
+      "kingdom": "Plantae",
+      "phylum": "Rhodophyta",
+      "class": "Porphyridiophyceae",
+      "order": "Porphyridiales",
+      "family": "Porphyridiaceae"
+     },
+     "alternatives": []
+    },
+    {
+     "source": "OBIS",
+     "name": "Porphyridium",
+     "total": 1193,
+     "usageKey": null,
+     "rank": "genus",
+     "datasetCount": 0
+    }
+   ]
+  },
+  {
+   "key": "tetraselmis",
+   "label": "Tetraselmis",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Tetraselmis",
+     "status": "resolved",
+     "usageKey": 2688033,
+     "originalUsageKey": 2688033,
+     "rank": "GENUS",
+     "total": 18078,
+     "datasetCount": 20,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Plantae",
+      "matchType": "EXACT",
+      "confidence": 96,
+      "status": "ACCEPTED",
+      "scientificName": "Tetraselmis F.Stein, 1878",
+      "acceptedName": null,
+      "kingdom": "Plantae",
+      "phylum": "Chlorophyta",
+      "class": "Prasinophyceae",
+      "order": "Chlorodendrales",
+      "family": "Chlorodendraceae"
+     },
+     "alternatives": []
+    },
+    {
+     "source": "OBIS",
+     "name": "Tetraselmis",
+     "total": 16824,
+     "usageKey": null,
+     "rank": "genus",
+     "datasetCount": 0
+    }
+   ]
+  },
+  {
+   "key": "tisochrysis",
+   "label": "Tisochrysis / Isochrysis",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Tisochrysis",
+     "status": "resolved",
+     "usageKey": 8378375,
+     "originalUsageKey": 8378375,
+     "rank": "GENUS",
+     "total": 6,
+     "datasetCount": 2,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Chromista",
+      "matchType": "EXACT",
+      "confidence": 96,
+      "status": "ACCEPTED",
+      "scientificName": "Tisochrysis E.M.Bendif & I.Probert, 2013",
+      "acceptedName": null,
+      "kingdom": "Chromista",
+      "phylum": "Haptophyta",
+      "class": "Prymnesiophyceae",
+      "order": "Isochrysidales",
+      "family": "Isochrysidaceae"
+     },
+     "alternatives": []
+    },
+    {
+     "source": "GBIF",
+     "name": "Isochrysis",
+     "status": "resolved",
+     "usageKey": 3202305,
+     "originalUsageKey": 3202305,
+     "rank": "GENUS",
+     "total": 1405,
+     "datasetCount": 20,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Chromista",
+      "matchType": "EXACT",
+      "confidence": 96,
+      "status": "ACCEPTED",
+      "scientificName": "Isochrysis Parke, 1949",
+      "acceptedName": null,
+      "kingdom": "Chromista",
+      "phylum": "Haptophyta",
+      "class": "Prymnesiophyceae",
+      "order": "Isochrysidales",
+      "family": "Isochrysidaceae"
+     },
+     "alternatives": []
+    },
+    {
+     "source": "OBIS",
+     "name": "Isochrysis",
+     "total": 1313,
+     "usageKey": null,
+     "rank": "genus",
+     "datasetCount": 0
+    },
+    {
+     "source": "OBIS",
+     "name": "Tisochrysis",
+     "total": 1,
+     "usageKey": null,
+     "rank": "genus",
+     "datasetCount": 0
+    }
+   ]
+  },
+  {
+   "key": "botryococcus",
+   "label": "Botryococcus",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Botryococcus",
+     "status": "resolved",
+     "usageKey": 2642015,
+     "originalUsageKey": 2642015,
+     "rank": "GENUS",
+     "total": 7855,
+     "datasetCount": 20,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Plantae",
+      "matchType": "EXACT",
+      "confidence": 96,
+      "status": "ACCEPTED",
+      "scientificName": "Botryococcus Kützing, 1849",
+      "acceptedName": null,
+      "kingdom": "Plantae",
+      "phylum": "Chlorophyta",
+      "class": "Trebouxiophyceae",
+      "order": "Trebouxiales",
+      "family": "Botryococcaceae"
+     },
+     "alternatives": []
+    },
+    {
+     "source": "OBIS",
+     "name": "Botryococcus",
+     "total": 2727,
+     "usageKey": null,
+     "rank": "genus",
+     "datasetCount": 0
+    }
+   ]
+  },
+  {
+   "key": "scenedesmus",
+   "label": "Scenedesmus",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Scenedesmus",
+     "status": "resolved",
+     "usageKey": 2640664,
+     "originalUsageKey": 2640664,
+     "rank": "GENUS",
+     "total": 44695,
+     "datasetCount": 20,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Plantae",
+      "matchType": "EXACT",
+      "confidence": 96,
+      "status": "ACCEPTED",
+      "scientificName": "Scenedesmus Meyen, 1829",
+      "acceptedName": null,
+      "kingdom": "Plantae",
+      "phylum": "Chlorophyta",
+      "class": "Chlorophyceae",
+      "order": "Sphaeropleales",
+      "family": "Scenedesmaceae"
+     },
+     "alternatives": []
+    },
+    {
+     "source": "OBIS",
+     "name": "Scenedesmus",
+     "total": 11329,
+     "usageKey": null,
+     "rank": "genus",
+     "datasetCount": 0
+    }
+   ]
+  },
+  {
+   "key": "microcystis",
+   "label": "Microcystis",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Microcystis",
+     "status": "resolved",
+     "usageKey": 3217749,
+     "originalUsageKey": 3217749,
+     "rank": "GENUS",
+     "total": 26952,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Bacteria",
+      "matchType": "EXACT",
+      "confidence": 96,
+      "status": "ACCEPTED",
+      "scientificName": "Microcystis Lemmermann, 1907",
+      "acceptedName": null,
+      "kingdom": "Bacteria",
+      "phylum": "Cyanobacteria",
+      "family": "Microcystaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "dolichospermum",
+   "label": "Dolichospermum",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Dolichospermum",
+     "status": "resolved",
+     "usageKey": 5428755,
+     "originalUsageKey": 5428755,
+     "rank": "GENUS",
+     "total": 25045,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Bacteria",
+      "matchType": "EXACT",
+      "confidence": 97,
+      "status": "ACCEPTED",
+      "scientificName": "Dolichospermum (Ralfs ex Bornet & Flahault) P.Wacklin, L.Hoffmann & J.Komárek, 2009",
+      "acceptedName": null,
+      "kingdom": "Bacteria",
+      "phylum": "Cyanobacteria",
+      "family": "Nostocaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "aphanizomenon",
+   "label": "Aphanizomenon",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Aphanizomenon",
+     "status": "resolved",
+     "usageKey": 3219149,
+     "originalUsageKey": 3219149,
+     "rank": "GENUS",
+     "total": 63097,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Bacteria",
+      "matchType": "EXACT",
+      "confidence": 96,
+      "status": "ACCEPTED",
+      "scientificName": "Aphanizomenon A.Morren ex Bornet & Flahault, 1888",
+      "acceptedName": null,
+      "kingdom": "Bacteria",
+      "phylum": "Cyanobacteria",
+      "family": "Aphanizomenonaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "planktothrix",
+   "label": "Planktothrix",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Planktothrix",
+     "status": "resolved",
+     "usageKey": 3218374,
+     "originalUsageKey": 3218374,
+     "rank": "GENUS",
+     "total": 19281,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Bacteria",
+      "matchType": "EXACT",
+      "confidence": 98,
+      "status": "ACCEPTED",
+      "scientificName": "Planktothrix Anagnostidis & Komárek, 1988",
+      "acceptedName": null,
+      "kingdom": "Bacteria",
+      "phylum": "Cyanobacteria",
+      "family": "Microcoleaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "raphidiopsis",
+   "label": "Raphidiopsis",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Raphidiopsis",
+     "status": "resolved",
+     "usageKey": 3219380,
+     "originalUsageKey": 3219380,
+     "rank": "GENUS",
+     "total": 6013,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Bacteria",
+      "matchType": "EXACT",
+      "confidence": 98,
+      "status": "ACCEPTED",
+      "scientificName": "Raphidiopsis F.E.Fritsch & F.Rich, 1929",
+      "acceptedName": null,
+      "kingdom": "Bacteria",
+      "phylum": "Cyanobacteria",
+      "family": "Nostocaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "oscillatoria",
+   "label": "Oscillatoria",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Oscillatoria",
+     "status": "resolved",
+     "usageKey": 7679569,
+     "originalUsageKey": 7679569,
+     "rank": "GENUS",
+     "total": 20684,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Bacteria",
+      "matchType": "EXACT",
+      "confidence": 96,
+      "status": "ACCEPTED",
+      "scientificName": "Oscillatoria Vaucher ex Gomont, 1892",
+      "acceptedName": null,
+      "kingdom": "Bacteria",
+      "phylum": "Cyanobacteria",
+      "family": "Oscillatoriaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "nodularia",
+   "label": "Nodularia",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Nodularia",
+     "status": "resolved",
+     "usageKey": 3219519,
+     "originalUsageKey": 3219519,
+     "rank": "GENUS",
+     "total": 20238,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Bacteria",
+      "matchType": "EXACT",
+      "confidence": 96,
+      "status": "ACCEPTED",
+      "scientificName": "Nodularia Mertens ex Bornet & Flahault, 1886",
+      "acceptedName": null,
+      "kingdom": "Bacteria",
+      "phylum": "Cyanobacteria",
+      "family": "Nostocaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "alexandrium",
+   "label": "Alexandrium",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Alexandrium",
+     "status": "resolved",
+     "usageKey": 3205073,
+     "originalUsageKey": 3205073,
+     "rank": "GENUS",
+     "total": 82661,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Chromista",
+      "matchType": "EXACT",
+      "confidence": 97,
+      "status": "ACCEPTED",
+      "scientificName": "Alexandrium Halim, 1960",
+      "acceptedName": null,
+      "kingdom": "Chromista",
+      "phylum": "Myzozoa",
+      "family": "Ostreopsidaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "karenia",
+   "label": "Karenia",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Karenia",
+     "status": "resolved",
+     "usageKey": 7662144,
+     "originalUsageKey": 7662144,
+     "rank": "GENUS",
+     "total": 86065,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Chromista",
+      "matchType": "EXACT",
+      "confidence": 98,
+      "status": "ACCEPTED",
+      "scientificName": "Karenia G.Hansen & Moestrup, 2000",
+      "acceptedName": null,
+      "kingdom": "Chromista",
+      "phylum": "Myzozoa",
+      "family": "Brachidiniaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "pseudo-nitzschia",
+   "label": "Pseudo-nitzschia",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Pseudo-nitzschia",
+     "status": "resolved",
+     "usageKey": 7402345,
+     "originalUsageKey": 7402345,
+     "rank": "GENUS",
+     "total": 412266,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Chromista",
+      "matchType": "EXACT",
+      "confidence": 98,
+      "status": "ACCEPTED",
+      "scientificName": "Pseudo-nitzschia H.Peragallo, 1900",
+      "acceptedName": null,
+      "kingdom": "Chromista",
+      "phylum": "Ochrophyta",
+      "family": "Bacillariaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "dinophysis",
+   "label": "Dinophysis",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Dinophysis",
+     "status": "resolved",
+     "usageKey": 8327141,
+     "originalUsageKey": 8327141,
+     "rank": "GENUS",
+     "total": 226116,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Chromista",
+      "matchType": "EXACT",
+      "confidence": 98,
+      "status": "ACCEPTED",
+      "scientificName": "Dinophysis Ehrenberg, 1839",
+      "acceptedName": null,
+      "kingdom": "Chromista",
+      "phylum": "Myzozoa",
+      "family": "Dinophysaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "phaeocystis",
+   "label": "Phaeocystis",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Phaeocystis",
+     "status": "resolved",
+     "usageKey": 3202265,
+     "originalUsageKey": 3202265,
+     "rank": "GENUS",
+     "total": 118727,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Chromista",
+      "matchType": "EXACT",
+      "confidence": 98,
+      "status": "ACCEPTED",
+      "scientificName": "Phaeocystis Lagerheim, 1893",
+      "acceptedName": null,
+      "kingdom": "Chromista",
+      "phylum": "Haptophyta",
+      "family": "Phaeocystaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "prymnesium",
+   "label": "Prymnesium",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Prymnesium",
+     "status": "resolved",
+     "usageKey": 3202247,
+     "originalUsageKey": 3202247,
+     "rank": "GENUS",
+     "total": 63315,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Chromista",
+      "matchType": "EXACT",
+      "confidence": 97,
+      "status": "ACCEPTED",
+      "scientificName": "Prymnesium Massart, 1920",
+      "acceptedName": null,
+      "kingdom": "Chromista",
+      "phylum": "Haptophyta",
+      "family": "Prymnesiaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "heterosigma",
+   "label": "Heterosigma",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Heterosigma",
+     "status": "resolved",
+     "usageKey": 3194417,
+     "originalUsageKey": 3194417,
+     "rank": "GENUS",
+     "total": 12898,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Chromista",
+      "matchType": "EXACT",
+      "confidence": 98,
+      "status": "ACCEPTED",
+      "scientificName": "Heterosigma Y.Hada ex Y.Hara & M.Chihara, 1987",
+      "acceptedName": null,
+      "kingdom": "Chromista",
+      "phylum": "Ochrophyta",
+      "family": "Chattonellaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "gymnodinium",
+   "label": "Gymnodinium",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Gymnodinium",
+     "status": "resolved",
+     "usageKey": 3207519,
+     "originalUsageKey": 3207519,
+     "rank": "GENUS",
+     "total": 252562,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Chromista",
+      "matchType": "EXACT",
+      "confidence": 98,
+      "status": "ACCEPTED",
+      "scientificName": "Gymnodinium F.Stein, 1878",
+      "acceptedName": null,
+      "kingdom": "Chromista",
+      "phylum": "Myzozoa",
+      "family": "Gymnodiniaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "tripos",
+   "label": "Tripos",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Tripos",
+     "status": "resolved",
+     "usageKey": 7453566,
+     "originalUsageKey": 7453566,
+     "rank": "GENUS",
+     "total": 541774,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Chromista",
+      "matchType": "EXACT",
+      "confidence": 98,
+      "status": "ACCEPTED",
+      "scientificName": "Tripos Bory de Saint-Vincent, 1823",
+      "acceptedName": null,
+      "kingdom": "Chromista",
+      "phylum": "Myzozoa",
+      "family": "Ceratiaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "chlamydomonas",
+   "label": "Chlamydomonas",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Chlamydomonas",
+     "status": "resolved",
+     "usageKey": 5271044,
+     "originalUsageKey": 5271044,
+     "rank": "GENUS",
+     "total": 55581,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Plantae",
+      "matchType": "EXACT",
+      "confidence": 96,
+      "status": "ACCEPTED",
+      "scientificName": "Chlamydomonas Ehrenberg, 1833",
+      "acceptedName": null,
+      "kingdom": "Plantae",
+      "phylum": "Chlorophyta",
+      "family": "Chlamydomonadaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "chlorococcum",
+   "label": "Chlorococcum",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Chlorococcum",
+     "status": "resolved",
+     "usageKey": 5271881,
+     "originalUsageKey": 5271881,
+     "rank": "GENUS",
+     "total": 3283,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Plantae",
+      "matchType": "EXACT",
+      "confidence": 97,
+      "status": "ACCEPTED",
+      "scientificName": "Chlorococcum Meneghini, 1842",
+      "acceptedName": null,
+      "kingdom": "Plantae",
+      "phylum": "Chlorophyta",
+      "family": "Chlorococcaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "selenastrum",
+   "label": "Selenastrum",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Selenastrum",
+     "status": "resolved",
+     "usageKey": 8224926,
+     "originalUsageKey": 8224926,
+     "rank": "GENUS",
+     "total": 996,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Plantae",
+      "matchType": "EXACT",
+      "confidence": 97,
+      "status": "ACCEPTED",
+      "scientificName": "Selenastrum Reinsch, 1867",
+      "acceptedName": null,
+      "kingdom": "Plantae",
+      "phylum": "Chlorophyta",
+      "family": "Selenastraceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "ankistrodesmus",
+   "label": "Ankistrodesmus",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Ankistrodesmus",
+     "status": "resolved",
+     "usageKey": 9516573,
+     "originalUsageKey": 9516573,
+     "rank": "GENUS",
+     "total": 35489,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Plantae",
+      "matchType": "EXACT",
+      "confidence": 98,
+      "status": "ACCEPTED",
+      "scientificName": "Ankistrodesmus Corda, 1838",
+      "acceptedName": null,
+      "kingdom": "Plantae",
+      "phylum": "Chlorophyta",
+      "family": "Selenastraceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "nannochloris",
+   "label": "Nannochloris",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Nannochloris",
+     "status": "resolved",
+     "usageKey": 2641141,
+     "originalUsageKey": 2641141,
+     "rank": "GENUS",
+     "total": 3104,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Plantae",
+      "matchType": "EXACT",
+      "confidence": 98,
+      "status": "ACCEPTED",
+      "scientificName": "Nannochloris Naumann, 1921",
+      "acceptedName": null,
+      "kingdom": "Plantae",
+      "phylum": "Chlorophyta",
+      "family": "Chlorellaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "phaeodactylum",
+   "label": "Phaeodactylum",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Phaeodactylum",
+     "status": "resolved",
+     "usageKey": 7781533,
+     "originalUsageKey": 7781533,
+     "rank": "GENUS",
+     "total": 1902,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Chromista",
+      "matchType": "EXACT",
+      "confidence": 98,
+      "status": "ACCEPTED",
+      "scientificName": "Phaeodactylum K.von Bohlin, 1897",
+      "acceptedName": null,
+      "kingdom": "Chromista",
+      "phylum": "Ochrophyta",
+      "family": "Phaeodactylaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "thalassiosira",
+   "label": "Thalassiosira",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Thalassiosira",
+     "status": "resolved",
+     "usageKey": 9623827,
+     "originalUsageKey": 9623827,
+     "rank": "GENUS",
+     "total": 355243,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Chromista",
+      "matchType": "EXACT",
+      "confidence": 98,
+      "status": "ACCEPTED",
+      "scientificName": "Thalassiosira P.T.Cleve, 1873",
+      "acceptedName": null,
+      "kingdom": "Chromista",
+      "phylum": "Ochrophyta",
+      "family": "Thalassiosiraceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "chaetoceros",
+   "label": "Chaetoceros",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Chaetoceros",
+     "status": "resolved",
+     "usageKey": 3192923,
+     "originalUsageKey": 3192923,
+     "rank": "GENUS",
+     "total": 757548,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Chromista",
+      "matchType": "EXACT",
+      "confidence": 98,
+      "status": "ACCEPTED",
+      "scientificName": "Chaetoceros Ehrenberg",
+      "acceptedName": null,
+      "kingdom": "Chromista",
+      "phylum": "Ochrophyta",
+      "family": "Chaetocerotaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "skeletonema",
+   "label": "Skeletonema",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Skeletonema",
+     "status": "resolved",
+     "usageKey": 3193372,
+     "originalUsageKey": 3193372,
+     "rank": "GENUS",
+     "total": 216954,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Chromista",
+      "matchType": "EXACT",
+      "confidence": 98,
+      "status": "ACCEPTED",
+      "scientificName": "Skeletonema R.K.Greville, 1865",
+      "acceptedName": null,
+      "kingdom": "Chromista",
+      "phylum": "Ochrophyta",
+      "family": "Skeletonemaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "pavlova",
+   "label": "Pavlova",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Pavlova",
+     "status": "resolved",
+     "usageKey": 3202275,
+     "originalUsageKey": 3202275,
+     "rank": "GENUS",
+     "total": 3332,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Chromista",
+      "matchType": "EXACT",
+      "confidence": 97,
+      "status": "ACCEPTED",
+      "scientificName": "Pavlova Butcher, 1952",
+      "acceptedName": null,
+      "kingdom": "Chromista",
+      "phylum": "Haptophyta",
+      "family": "Pavlovaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "dictyosphaerium",
+   "label": "Dictyosphaerium",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Dictyosphaerium",
+     "status": "resolved",
+     "usageKey": 2641996,
+     "originalUsageKey": 2641996,
+     "rank": "GENUS",
+     "total": 12233,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Plantae",
+      "matchType": "EXACT",
+      "confidence": 98,
+      "status": "ACCEPTED",
+      "scientificName": "Dictyosphaerium Nägeli, 1849",
+      "acceptedName": null,
+      "kingdom": "Plantae",
+      "phylum": "Chlorophyta",
+      "family": "Chlorellaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "cryptomonas",
+   "label": "Cryptomonas",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Cryptomonas",
+     "status": "resolved",
+     "usageKey": 3202413,
+     "originalUsageKey": 3202413,
+     "rank": "GENUS",
+     "total": 69204,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Chromista",
+      "matchType": "EXACT",
+      "confidence": 98,
+      "status": "ACCEPTED",
+      "scientificName": "Cryptomonas Ehrenberg, 1831",
+      "acceptedName": null,
+      "kingdom": "Chromista",
+      "phylum": "Cryptophyta",
+      "family": "Cryptomonadaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "rhodomonas",
+   "label": "Rhodomonas",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Rhodomonas",
+     "status": "resolved",
+     "usageKey": 3202546,
+     "originalUsageKey": 3202546,
+     "rank": "GENUS",
+     "total": 27687,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Chromista",
+      "matchType": "EXACT",
+      "confidence": 98,
+      "status": "ACCEPTED",
+      "scientificName": "Rhodomonas Karsten, 1898",
+      "acceptedName": null,
+      "kingdom": "Chromista",
+      "phylum": "Cryptophyta",
+      "family": "Pyrenomonadaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "galdieria",
+   "label": "Galdieria",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Galdieria",
+     "status": "resolved",
+     "usageKey": 2668951,
+     "originalUsageKey": 2668951,
+     "rank": "GENUS",
+     "total": 306,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Plantae",
+      "matchType": "EXACT",
+      "confidence": 98,
+      "status": "ACCEPTED",
+      "scientificName": "Galdieria Merola, 1982",
+      "acceptedName": null,
+      "kingdom": "Plantae",
+      "phylum": "Rhodophyta",
+      "family": "Galdieriaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "picochlorum",
+   "label": "Picochlorum",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Picochlorum",
+     "status": "resolved",
+     "usageKey": 2638624,
+     "originalUsageKey": 2638624,
+     "rank": "GENUS",
+     "total": 8889,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Plantae",
+      "matchType": "EXACT",
+      "confidence": 98,
+      "status": "ACCEPTED",
+      "scientificName": "Picochlorum W.J.Henley, J.L.Hironaka, L.Guillou, M.A.Buchheim, J.A.Buchheim, M.W.Fawley & K.P.Fawley, 2004",
+      "acceptedName": null,
+      "kingdom": "Plantae",
+      "phylum": "Chlorophyta",
+      "family": null
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "synechocystis",
+   "label": "Synechocystis",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Synechocystis",
+     "status": "resolved",
+     "usageKey": 3217052,
+     "originalUsageKey": 3217052,
+     "rank": "GENUS",
+     "total": 10194,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Bacteria",
+      "matchType": "EXACT",
+      "confidence": 97,
+      "status": "ACCEPTED",
+      "scientificName": "Synechocystis Sauvageau, 1892",
+      "acceptedName": null,
+      "kingdom": "Bacteria",
+      "phylum": "Cyanobacteria",
+      "family": "Microcystaceae_A"
+     },
+     "alternatives": []
+    }
+   ]
+  },
+  {
+   "key": "prochlorococcus",
+   "label": "Prochlorococcus",
+   "resolvedAt": "2026-12-08T19:49:00.000Z",
+   "resolved": [
+    {
+     "source": "GBIF",
+     "name": "Prochlorococcus",
+     "status": "resolved",
+     "usageKey": 3215940,
+     "originalUsageKey": 3215940,
+     "rank": "GENUS",
+     "total": 20687,
+     "synonym": false,
+     "match": {
+      "kingdomHintUsed": "Bacteria",
+      "matchType": "EXACT",
+      "confidence": 96,
+      "status": "ACCEPTED",
+      "scientificName": "Prochlorococcus Chisholm et al., 2001",
+      "acceptedName": null,
+      "kingdom": "Bacteria",
+      "phylum": "Cyanobacteria",
+      "family": "Cyanobiaceae"
+     },
+     "alternatives": []
+    }
+   ]
+  }
+ ]
 }

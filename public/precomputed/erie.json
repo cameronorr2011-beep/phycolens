@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "key": "erie",
+  "name": "Lake Erie, western basin, USA/Canada",
+  "water": "freshwater lake, large, annual cyanobacterial blooms",
+  "centroid": {
+    "lat": 41.75,
+    "lon": -82.95
+  },
+  "bbox": {
+    "west": -83.3,
+    "south": 41.4,
+    "east": -82.60000000000001,
+    "north": 42.1
+  },
+  "bboxParam": "-83.3000,41.4000,-82.6000,42.1000",
+  "generatedAt": "2026-12-08T18:49:18.149Z",
+  "command": "node scripts/precompute-regions.mjs",
+  "refresh": {
+    "cadence": "daily",
+    "why": "Sentinel-2 adds a scene per tile roughly every 5 days; USGS latest-continuous values update every 15–60 minutes.",
+    "minimum": "weekly; older than 10 days should be labelled stale in the UI",
+    "budget": "one run ≈ 10 GBIF queries, 2 USGS queries and ~5 COG windows per box, paid once per refresh instead of once per visitor"
+  },
+  "summary": {
+    "answered": [
+      "gbif",
+      "usgs",
+      "sentinel2"
+    ],
+    "missing": [
+      {
+        "source": "usgs",
+        "reason": "5 gauge(s) within 25 km, but none reported water temperature, turbidity, dissolved oxygen or specific conductance as a current value."
+      }
+    ],
+    "confidence": {
+      "score": 65,
+      "maxScore": 100,
+      "basis": "65/100 from 2 of 3 sources with usable values (gbif, sentinel2); 3 of 3 sources answered at all. Weights: GBIF 40, USGS 35, Sentinel-2 25.",
+      "parts": [
+        {
+          "source": "gbif",
+          "weight": 40,
+          "credit": 40,
+          "reason": "3 occurrence record(s) in the searched box."
+        },
+        {
+          "source": "usgs",
+          "weight": 35,
+          "credit": 0,
+          "reason": "A gauge exists nearby but reported none of the four parameters, so there is no value to count."
+        },
+        {
+          "source": "sentinel2",
+          "weight": 25,
+          "credit": 25,
+          "reason": "33536 valid pixels from scene S2C_17TLF_20261124_0_L2A."
+        }
+      ]
+    },
+    "values": [
+      {
+        "key": "gbif.occurrenceRecords",
+        "label": "Target-genus occurrence records in the box",
+        "value": 3,
+        "unit": "records",
+        "source": "gbif",
+        "sourceLabel": "GBIF occurrence API",
+        "observedAt": null
+      },
+      {
+        "key": "gbif.latestRecordYear",
+        "label": "Most recent occurrence record",
+        "value": 2019,
+        "unit": "year",
+        "source": "gbif",
+        "sourceLabel": "GBIF occurrence API",
+        "observedAt": null
+      },
+      {
+        "key": "sentinel2.waterPct",
+        "label": "Water pixels (NDWI above threshold)",
+        "value": 29.6,
+        "unit": "% of valid pixels",
+        "source": "sentinel2",
+        "sourceLabel": "Sentinel-2 scene S2C_17TLF_20261124_0_L2A",
+        "observedAt": "2026-11-24T16:32:02.312000Z"
+      },
+      {
+        "key": "sentinel2.bloomPctOfWater",
+        "label": "Bloom signal (NDCI at or above threshold) among water pixels",
+        "value": 9.9,
+        "unit": "% of water pixels",
+        "source": "sentinel2",
+        "sourceLabel": "Sentinel-2 scene S2C_17TLF_20261124_0_L2A",
+        "observedAt": "2026-11-24T16:32:02.312000Z"
+      },
+      {
+        "key": "sentinel2.ndciMeanWater",
+        "label": "Mean NDCI over water",
+        "value": -0.074,
+        "unit": "index",
+        "source": "sentinel2",
+        "sourceLabel": "Sentinel-2 scene S2C_17TLF_20261124_0_L2A",
+        "observedAt": "2026-11-24T16:32:02.312000Z"
+      },
+      {
+        "key": "sentinel2.sceneCloud",
+        "label": "Scene cloud cover",
+        "value": 14.2,
+        "unit": "%",
+        "source": "sentinel2",
+        "sourceLabel": "Sentinel-2 scene S2C_17TLF_20261124_0_L2A",
+        "observedAt": "2026-11-24T16:32:02.312000Z"
+      }
+    ],
+    "caps": [
+      {
+        "source": "gbif",
+        "note": "Every matching record was returned (3 of 3)."
+      },
+      {
+        "source": "usgs",
+        "note": "Latest reported value per parameter at the 5 nearest gauges within 25 km. Values older than 48 h are flagged stale, not discarded. Nothing is interpolated."
+      },
+      {
+        "source": "sentinel2",
+        "note": "At most 3 scenes tried, 512 px per side, cloud < 30%, date range ≤ 365 days."
+      }
+    ],
+    "location": {
+      "lat": 41.75,
+      "lon": -82.95,
+      "bbox": {
+        "west": -83.3,
+        "south": 41.4,
+        "east": -82.60000000000001,
+        "north": 42.1
+      },
+      "bboxKm": {
+        "widthKm": 58.1,
+        "heightKm": 77.4
+      },
+      "bboxSource": "supplied by the caller",
+      "searchedAt": "2026-12-08T18:49:13.666Z"
+    },
+    "occurrences": {
+      "status": "records",
+      "count": 3,
+      "matchedTotal": 3,
+      "capped": false,
+      "capHit": null,
+      "datasetCount": 3,
+      "earliestYear": 1931,
+      "latestYear": 2019,
+      "perTaxon": [
+        {
+          "name": "Arthrospira",
+          "matched": 0
+        },
+        {
+          "name": "Spirulina",
+          "matched": 0
+        },
+        {
+          "name": "Chlorella",
+          "matched": 0
+        },
+        {
+          "name": "Nannochloropsis",
+          "matched": 1
+        },
+        {
+          "name": "Dunaliella",
+          "matched": 0
+        },
+        {
+          "name": "Haematococcus",
+          "matched": 0
+        },
+        {
+          "name": "Porphyridium",
+          "matched": 0
+        },
+        {
+          "name": "Tetraselmis",
+          "matched": 1
+        },
+        {
+          "name": "Tisochrysis",
+          "matched": 0
+        },
+        {
+          "name": "Isochrysis",
+          "matched": 0
+        },
+        {
+          "name": "Botryococcus",
+          "matched": 1
+        },
+        {
+          "name": "Scenedesmus",
+          "matched": 0
+        }
+      ],
+      "fetchedAt": "2026-12-08T18:49:13.666Z"
+    },
+    "water": {
+      "status": "gauge_no_parameters",
+      "message": "5 gauge(s) within 25 km, but none reported water temperature, turbidity, dissolved oxygen or specific conductance as a current value.",
+      "gauges": [
+        {
+          "siteNo": "415026082550001",
+          "name": "LAKE ERIE (MIDPOINT) ER91 SOUTH OF COLCHESTER, ON",
+          "distanceKm": 10.4
+        },
+        {
+          "siteNo": "413931082493500",
+          "name": "O-17",
+          "distanceKm": 14.4
+        },
+        {
+          "siteNo": "413931082493700",
+          "name": "O-16",
+          "distanceKm": 14.4
+        },
+        {
+          "siteNo": "413932082492300",
+          "name": "Lake Erie at Put-in-Bay boat area OH",
+          "distanceKm": 14.6
+        },
+        {
+          "siteNo": "413915082485200",
+          "name": "O-20 AT PERRYS MONUMENT",
+          "distanceKm": 15.5
+        }
+      ],
+      "measurements": [],
+      "fetchedAt": "2026-12-08T18:49:13.667Z"
+    },
+    "sentinel2": {
+      "status": "scene",
+      "scene": {
+        "id": "S2C_17TLF_20261124_0_L2A",
+        "datetime": "2026-11-24T16:32:02.312000Z",
+        "date": "2026-11-24",
+        "cloudPct": 14.2,
+        "epsg": 32617,
+        "coveragePctOfSearchBox": 21
+      },
+      "pixels": {
+        "sampled": 185625,
+        "valid": 33536,
+        "validPctOfSampled": 18.1,
+        "cloudMasked": 152089,
+        "water": 9931,
+        "waterPctOfValid": 29.6,
+        "bloom": 984,
+        "bloomPctOfWater": 9.9,
+        "bloomPctOfValid": 2.9,
+        "meanNdwiWater": 0.634,
+        "meanNdciWater": -0.074,
+        "maxNdciWater": 0.261,
+        "ndciUnusable": 2,
+        "sclAvailable": true
+      },
+      "thresholds": {
+        "waterNdwi": 0,
+        "bloomNdci": 0.05,
+        "sclClassesKept": [
+          2,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "window": {
+        "resolutionM": 160,
+        "width": 375,
+        "height": 495
+      },
+      "fetchedAt": "2026-12-08T18:49:13.669Z"
+    }
+  }
+}

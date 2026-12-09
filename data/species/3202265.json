@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 3202265,
+  "targetKey": "phaeocystis",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Phaeocystis Lagerheim, 1893",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202265",
+        "retrievedAt": "2026-12-08T19:59:48.356Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Phaeocystis",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202265",
+        "retrievedAt": "2026-12-08T19:59:48.356Z"
+      }
+    },
+    "authorship": {
+      "value": "Lagerheim, 1893",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202265",
+        "retrievedAt": "2026-12-08T19:59:48.356Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202265",
+        "retrievedAt": "2026-12-08T19:59:48.356Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202265",
+        "retrievedAt": "2026-12-08T19:59:48.356Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "bruine slijmalg",
+          "language": "nld",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "ファエオキスティス属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202265/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:59:48.356Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Chromista",
+          "key": 4
+        },
+        {
+          "rank": "phylum",
+          "name": "Haptophyta",
+          "key": 70
+        },
+        {
+          "rank": "class",
+          "name": "Prymnesiophyceae",
+          "key": 258
+        },
+        {
+          "rank": "order",
+          "name": "Phaeocystales",
+          "key": 7865601
+        },
+        {
+          "rank": "family",
+          "name": "Phaeocystaceae",
+          "key": 7126
+        },
+        {
+          "rank": "genus",
+          "name": "Phaeocystis",
+          "key": 3202265
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202265",
+        "retrievedAt": "2026-12-08T19:59:48.356Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 118727,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3202265&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:48.356Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 53126
+        },
+        {
+          "code": "NL",
+          "name": "Netherlands",
+          "records": 15996
+        },
+        {
+          "code": "DE",
+          "name": "Germany",
+          "records": 7129
+        },
+        {
+          "code": "FR",
+          "name": "France",
+          "records": 6741
+        },
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 2427
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3202265&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:48.356Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "9fc74265-28a7-4d62-97ea-33eb5588562e",
+          "title": "Australian Microbiome 18S (Eukaryote) Dataset of Aquatic Samples",
+          "records": 60169
+        },
+        {
+          "key": "9ba38fd3-e318-4623-bb86-2c5b5131ce9d",
+          "title": "ICES Phytoplankton Community dataset",
+          "records": 11021
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:59:48.356Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Phaeocystis is globally distributed, with blooms commonly occurring on continental shelves.",
+        "citation": {
+          "title": "Phaeocystis: A Global Enigma",
+          "publisher": "Annual Review of Marine Science, 2024",
+          "url": "https://www.annualreviews.org/content/journals/10.1146/annurev-marine-022223-025031",
+          "quote": "The genus Phaeocystis is globally distributed, with blooms commonly occurring on continental shelves.",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": null,
+    "bloomPotential": [
+      {
+        "statement": "Several Phaeocystis species form large blooms that dominate microalgal communities over vast areas.",
+        "citation": {
+          "title": "Phaeocystis",
+          "publisher": "International Society for the Study of Harmful Algae (ISSHA)",
+          "url": "https://issha.org/publications-resources/harmful-algae-info/phaeocystis",
+          "quote": "Several species can form large blooms that dominate microalgae communities over vast areas.",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      },
+      {
+        "statement": "Phaeocystis blooms have been reported from the North Sea, the English Channel and Arctic and Antarctic waters, where foams can accumulate on beaches.",
+        "citation": {
+          "title": "Phaeocystis",
+          "publisher": "International Society for the Study of Harmful Algae (ISSHA)",
+          "url": "https://issha.org/publications-resources/harmful-algae-info/phaeocystis",
+          "quote": "Large blooms of Phaeocystis have been reported from many regions, including the North Sea, English Channel, and even in Arctic and Antarctic waters.",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ],
+    "knownToxins": [
+      {
+        "statement": "Phaeocystis is not primarily known for producing toxins; its impacts come from dense blooms, mucus and foam rather than from a characterised toxin.",
+        "citation": {
+          "title": "Phaeocystis",
+          "publisher": "International Society for the Study of Harmful Algae (ISSHA)",
+          "url": "https://issha.org/publications-resources/harmful-algae-info/phaeocystis",
+          "quote": "Unlike many harmful algal genera, Phaeocystis is not primarily known for producing toxins.",
+          "retrievedAt": "2026-12-08T19:51:44.000Z"
+        }
+      }
+    ],
+    "aquacultureUse": null
+  },
+  "notes": [
+    "salinityTolerance: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "aquacultureUse: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "Phaeocystis has two morphologies, solitary cells and colonies, and only the colonies form blooms; the genus is a haptophyte, not a green alga."
+  ]
+}

@@ -1,0 +1,287 @@
+{
+  "version": 1,
+  "key": "monterey",
+  "name": "Monterey Bay, California, USA",
+  "water": "coastal marine, upwelling",
+  "centroid": {
+    "lat": 36.62,
+    "lon": -121.9
+  },
+  "bbox": {
+    "west": -122.2,
+    "south": 36.32,
+    "east": -121.60000000000001,
+    "north": 36.919999999999995
+  },
+  "bboxParam": "-122.2000,36.3200,-121.6000,36.9200",
+  "generatedAt": "2026-12-08T18:49:40.842Z",
+  "command": "node scripts/precompute-regions.mjs",
+  "refresh": {
+    "cadence": "daily",
+    "why": "Sentinel-2 adds a scene per tile roughly every 5 days; USGS latest-continuous values update every 15–60 minutes.",
+    "minimum": "weekly; older than 10 days should be labelled stale in the UI",
+    "budget": "one run ≈ 10 GBIF queries, 2 USGS queries and ~5 COG windows per box, paid once per refresh instead of once per visitor"
+  },
+  "summary": {
+    "answered": [
+      "gbif",
+      "usgs",
+      "sentinel2"
+    ],
+    "missing": [
+      {
+        "source": "usgs",
+        "reason": "5 gauge(s) within 25 km, but none reported water temperature, turbidity, dissolved oxygen or specific conductance as a current value."
+      }
+    ],
+    "confidence": {
+      "score": 65,
+      "maxScore": 100,
+      "basis": "65/100 from 2 of 3 sources with usable values (gbif, sentinel2); 3 of 3 sources answered at all. Weights: GBIF 40, USGS 35, Sentinel-2 25.",
+      "parts": [
+        {
+          "source": "gbif",
+          "weight": 40,
+          "credit": 40,
+          "reason": "88 occurrence record(s) in the searched box."
+        },
+        {
+          "source": "usgs",
+          "weight": 35,
+          "credit": 0,
+          "reason": "A gauge exists nearby but reported none of the four parameters, so there is no value to count."
+        },
+        {
+          "source": "sentinel2",
+          "weight": 25,
+          "credit": 25,
+          "reason": "44194 valid pixels from scene S2B_10SEF_20261114_0_L2A."
+        }
+      ]
+    },
+    "values": [
+      {
+        "key": "gbif.occurrenceRecords",
+        "label": "Target-genus occurrence records in the box",
+        "value": 88,
+        "unit": "records",
+        "source": "gbif",
+        "sourceLabel": "GBIF occurrence API",
+        "observedAt": null
+      },
+      {
+        "key": "gbif.latestRecordYear",
+        "label": "Most recent occurrence record",
+        "value": 2016,
+        "unit": "year",
+        "source": "gbif",
+        "sourceLabel": "GBIF occurrence API",
+        "observedAt": null
+      },
+      {
+        "key": "sentinel2.waterPct",
+        "label": "Water pixels (NDWI above threshold)",
+        "value": 61.5,
+        "unit": "% of valid pixels",
+        "source": "sentinel2",
+        "sourceLabel": "Sentinel-2 scene S2B_10SEF_20261114_0_L2A",
+        "observedAt": "2026-11-14T19:04:24.532000Z"
+      },
+      {
+        "key": "sentinel2.bloomPctOfWater",
+        "label": "Bloom signal (NDCI at or above threshold) among water pixels",
+        "value": 0.1,
+        "unit": "% of water pixels",
+        "source": "sentinel2",
+        "sourceLabel": "Sentinel-2 scene S2B_10SEF_20261114_0_L2A",
+        "observedAt": "2026-11-14T19:04:24.532000Z"
+      },
+      {
+        "key": "sentinel2.ndciMeanWater",
+        "label": "Mean NDCI over water",
+        "value": -0.086,
+        "unit": "index",
+        "source": "sentinel2",
+        "sourceLabel": "Sentinel-2 scene S2B_10SEF_20261114_0_L2A",
+        "observedAt": "2026-11-14T19:04:24.532000Z"
+      },
+      {
+        "key": "sentinel2.sceneCloud",
+        "label": "Scene cloud cover",
+        "value": 6.5,
+        "unit": "%",
+        "source": "sentinel2",
+        "sourceLabel": "Sentinel-2 scene S2B_10SEF_20261114_0_L2A",
+        "observedAt": "2026-11-14T19:04:24.532000Z"
+      }
+    ],
+    "caps": [
+      {
+        "source": "gbif",
+        "note": "Every matching record was returned (88 of 88)."
+      },
+      {
+        "source": "usgs",
+        "note": "Latest reported value per parameter at the 5 nearest gauges within 25 km. Values older than 48 h are flagged stale, not discarded. Nothing is interpolated."
+      },
+      {
+        "source": "sentinel2",
+        "note": "At most 3 scenes tried, 512 px per side, cloud < 30%, date range ≤ 365 days."
+      }
+    ],
+    "location": {
+      "lat": 36.62,
+      "lon": -121.9,
+      "bbox": {
+        "west": -122.2,
+        "south": 36.32,
+        "east": -121.60000000000001,
+        "north": 36.919999999999995
+      },
+      "bboxKm": {
+        "widthKm": 53.6,
+        "heightKm": 66.3
+      },
+      "bboxSource": "supplied by the caller",
+      "searchedAt": "2026-12-08T18:49:35.781Z"
+    },
+    "occurrences": {
+      "status": "records",
+      "count": 88,
+      "matchedTotal": 88,
+      "capped": false,
+      "capHit": null,
+      "datasetCount": 6,
+      "earliestYear": 1915,
+      "latestYear": 2016,
+      "perTaxon": [
+        {
+          "name": "Arthrospira",
+          "matched": 0
+        },
+        {
+          "name": "Spirulina",
+          "matched": 3
+        },
+        {
+          "name": "Chlorella",
+          "matched": 0
+        },
+        {
+          "name": "Nannochloropsis",
+          "matched": 15
+        },
+        {
+          "name": "Dunaliella",
+          "matched": 0
+        },
+        {
+          "name": "Haematococcus",
+          "matched": 0
+        },
+        {
+          "name": "Porphyridium",
+          "matched": 0
+        },
+        {
+          "name": "Tetraselmis",
+          "matched": 69
+        },
+        {
+          "name": "Tisochrysis",
+          "matched": 0
+        },
+        {
+          "name": "Isochrysis",
+          "matched": 1
+        },
+        {
+          "name": "Botryococcus",
+          "matched": 0
+        },
+        {
+          "name": "Scenedesmus",
+          "matched": 0
+        }
+      ],
+      "fetchedAt": "2026-12-08T18:49:35.781Z"
+    },
+    "water": {
+      "status": "gauge_no_parameters",
+      "message": "5 gauge(s) within 25 km, but none reported water temperature, turbidity, dissolved oxygen or specific conductance as a current value.",
+      "gauges": [
+        {
+          "siteNo": "363531121512601",
+          "name": "015S001E28Q001M",
+          "distanceKm": 4.9
+        },
+        {
+          "siteNo": "363700121500001",
+          "name": "015S001E22B050M",
+          "distanceKm": 5.4
+        },
+        {
+          "siteNo": "363403121532701",
+          "name": "016S001E06J001M",
+          "distanceKm": 5.9
+        },
+        {
+          "siteNo": "363718121495301",
+          "name": "015S001E14N001M",
+          "distanceKm": 6
+        },
+        {
+          "siteNo": "11143300",
+          "name": "ARROYO DEL REY A DEL REY OAKS CA",
+          "distanceKm": 6.3
+        }
+      ],
+      "measurements": [],
+      "fetchedAt": "2026-12-08T18:49:35.781Z"
+    },
+    "sentinel2": {
+      "status": "scene",
+      "scene": {
+        "id": "S2B_10SEF_20261114_0_L2A",
+        "datetime": "2026-11-14T19:04:24.532000Z",
+        "date": "2026-11-14",
+        "cloudPct": 6.5,
+        "epsg": 32610,
+        "coveragePctOfSearchBox": 72.4
+      },
+      "pixels": {
+        "sampled": 143220,
+        "valid": 44194,
+        "validPctOfSampled": 30.9,
+        "cloudMasked": 48970,
+        "water": 27172,
+        "waterPctOfValid": 61.5,
+        "bloom": 37,
+        "bloomPctOfWater": 0.1,
+        "bloomPctOfValid": 0.1,
+        "meanNdwiWater": 0.669,
+        "meanNdciWater": -0.086,
+        "maxNdciWater": 0.422,
+        "ndciUnusable": 17155,
+        "sclAvailable": true
+      },
+      "thresholds": {
+        "waterNdwi": 0,
+        "bloomNdci": 0.05,
+        "sclClassesKept": [
+          2,
+          4,
+          5,
+          6,
+          7
+        ]
+      },
+      "window": {
+        "resolutionM": 160,
+        "width": 341,
+        "height": 420
+      },
+      "fetchedAt": "2026-12-08T18:49:35.782Z"
+    }
+  }
+}

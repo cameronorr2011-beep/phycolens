@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 3217749,
+  "targetKey": "microcystis",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Microcystis Lemmermann, 1907",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3217749",
+        "retrievedAt": "2026-12-08T19:59:32.588Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Microcystis",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3217749",
+        "retrievedAt": "2026-12-08T19:59:32.588Z"
+      }
+    },
+    "authorship": {
+      "value": "Lemmermann, 1907",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3217749",
+        "retrievedAt": "2026-12-08T19:59:32.588Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3217749",
+        "retrievedAt": "2026-12-08T19:59:32.588Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3217749",
+        "retrievedAt": "2026-12-08T19:59:32.588Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "ミクロキスチス属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "微囊藻屬",
+          "language": "zho",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3217749/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:59:32.588Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Bacteria",
+          "key": 3
+        },
+        {
+          "rank": "phylum",
+          "name": "Cyanobacteria",
+          "key": 68
+        },
+        {
+          "rank": "class",
+          "name": "Cyanobacteriia",
+          "key": 10774316
+        },
+        {
+          "rank": "order",
+          "name": "Cyanobacteriales",
+          "key": 10793096
+        },
+        {
+          "rank": "family",
+          "name": "Microcystaceae",
+          "key": 2882
+        },
+        {
+          "rank": "genus",
+          "name": "Microcystis",
+          "key": 3217749
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3217749",
+        "retrievedAt": "2026-12-08T19:59:32.588Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 26952,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3217749&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:32.588Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "NL",
+          "name": "Netherlands",
+          "records": 5034
+        },
+        {
+          "code": "PL",
+          "name": "Poland",
+          "records": 4988
+        },
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 3441
+        },
+        {
+          "code": "BR",
+          "name": "Brazil",
+          "records": 2048
+        },
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 1939
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3217749&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:32.588Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "9ba38fd3-e318-4623-bb86-2c5b5131ce9d",
+          "title": "ICES Phytoplankton Community dataset",
+          "records": 6454
+        },
+        {
+          "key": "37f48e00-1fe8-11dc-b461-b8a03c50a862",
+          "title": "Dutch Foundation for Applied Water Research (STOWA) - Limnodata Neerlandica",
+          "records": 4656
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:59:32.588Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "A 2019 study of salt tolerance introduces Microcystis aeruginosa as a bloom former whose blooms and microcystins are a major issue in eutrophic freshwater bodies.",
+        "citation": {
+          "title": "Physiological and Metabolic Responses of Freshwater and Brackish-Water Strains of Microcystis aeruginosa Acclimated to a Salinity Gradient: Insight into Salt Tolerance",
+          "publisher": "Applied and Environmental Microbiology (PMC6803299)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6803299/",
+          "quote": "Blooms of Microcystis aeruginosa and the production of microcystins are major issues in eutrophic freshwater bodies.",
+          "retrievedAt": "2026-12-08T19:51:13.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "The same study reports that Microcystis aeruginosa has increasingly been recorded proliferating in brackish water, which the authors treat as a new concern.",
+        "citation": {
+          "title": "Physiological and Metabolic Responses of Freshwater and Brackish-Water Strains of Microcystis aeruginosa Acclimated to a Salinity Gradient: Insight into Salt Tolerance",
+          "publisher": "Applied and Environmental Microbiology (PMC6803299)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6803299/",
+          "quote": "Recently, an increasing number of proliferations of M. aeruginosa in brackish water has been documented.",
+          "retrievedAt": "2026-12-08T19:51:13.000Z"
+        }
+      }
+    ],
+    "bloomPotential": [
+      {
+        "statement": "Microcystis is described as one of the most common bloom-forming genera, present on every continent except Antarctica, where it forms buoyant surface scums.",
+        "citation": {
+          "title": "Solutions for managing cyanobacterial blooms: a scientific summary for policy makers",
+          "publisher": "UNESCO Intergovernmental Oceanographic Commission (IOC)",
+          "url": "https://unesdoc.unesco.org/ark:/48223/pf0000372221.locale=en",
+          "quote": "Microcystis is one of the most common bloom-forming genera, occurring on every continent, except Antarctica.",
+          "retrievedAt": "2026-12-08T19:51:13.000Z"
+        }
+      }
+    ],
+    "knownToxins": [
+      {
+        "statement": "The genus can produce microcystins and anatoxin-A, and the source notes that not all blooms are toxic.",
+        "citation": {
+          "title": "Solutions for managing cyanobacterial blooms: a scientific summary for policy makers",
+          "publisher": "UNESCO Intergovernmental Oceanographic Commission (IOC)",
+          "url": "https://unesdoc.unesco.org/ark:/48223/pf0000372221.locale=en",
+          "quote": "It can produce the potent toxins, microcystins and anatoxin-A toxins, although not all blooms are toxic.",
+          "retrievedAt": "2026-12-08T19:51:13.000Z"
+        }
+      }
+    ],
+    "aquacultureUse": null
+  },
+  "notes": [
+    "aquacultureUse: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "The habitat and salinity claims are about Microcystis aeruginosa within the genus, and the statements say so.",
+    "Toxin production is stated at genus level with the caveat, quoted, that not all blooms are toxic; the source does not say which strains produce which toxin."
+  ]
+}

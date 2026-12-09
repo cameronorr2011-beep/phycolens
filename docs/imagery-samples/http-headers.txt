@@ -1,0 +1,58 @@
+# Response headers captured 2026-12-08 (curl -D)
+
+## esri-headers
+HTTP/1.1 200 OK
+Content-Type: image/jpeg
+Content-Length: 15764
+Cache-Control: max-age=86400
+Access-Control-Allow-Origin: *
+
+
+## gibs-headers-200-2026-12-01
+HTTP/2 200 
+content-type: image/jpeg
+content-length: 22261
+cache-control: max-age=0, no-store, no-cache, must-revalidate
+layer-identifier-request: MODIS_Terra_CorrectedReflectance_TrueColor
+layer-identifier-actual: MODIS_Terra_CorrectedReflectance_TrueColor_v6.1_NRT
+layer-time-request: 2026-12-01
+layer-time-actual: 2026-12-01T00:00:00Z
+access-control-expose-headers: layer-identifier-request, layer-identifier-actual, layer-time-request, layer-time-actual
+access-control-allow-origin: *
+
+
+## gibs-headers-404-2026-12-05
+HTTP/2 404 
+content-type: text/html; charset=iso-8859-1
+content-length: 196
+cache-control: max-age=0, no-store, no-cache, must-revalidate
+access-control-allow-origin: *
+
+
+## es-item-headers
+HTTP/2 200 
+content-type: application/geo+json; charset=utf-8
+content-length: 20932
+access-control-allow-origin: *
+
+
+## cogs-headers
+HTTP/1.1 206 Partial Content
+Content-Length: 1024
+Accept-Ranges: bytes
+Content-Range: bytes 0-1023/337949610
+Last-Modified: Sat, 28 Nov 2026 21:48:04 GMT
+Cache-Control: public, max-age=31536000, immutable
+Content-Type: image/tiff; application=geotiff; profile=cloud-optimized
+
+
+## png-headers
+HTTP/1.1 200 OK
+cache-control: public, max-age=86400, s-maxage=604800, stale-while-revalidate=604800
+content-type: image/png
+x-imagery-cache: miss
+x-imagery-cloud-pct: 9.6
+x-imagery-date: 2026-11-28
+x-imagery-item: S2B_15TYH_20261128_0_L2A
+x-imagery-source-res-m: 10
+x-imagery-valid-pct: 100

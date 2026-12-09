@@ -1,0 +1,675 @@
+{
+  "generatedAt": "2026-12-08T18:28:23.371Z",
+  "command": "node scripts/harvest-regions.mjs --records 3",
+  "source": "GBIF occurrence API (keyless)",
+  "endpoints": {
+    "count": "https://api.gbif.org/v1/occurrence/search?taxonKey=<key>&geometry=<POLYGON>&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT",
+    "records": "https://api.gbif.org/v1/occurrence/search?taxonKey=<key>&geometry=<POLYGON>&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&limit=<cap>"
+  },
+  "filters": [
+    "hasCoordinate=true",
+    "hasGeospatialIssue=false",
+    "occurrenceStatus=PRESENT",
+    "taxonKey = accepted genus key"
+  ],
+  "caps": {
+    "recordsPerTaxonPerRegion": 3,
+    "pageSize": 300,
+    "countQueriesPerRegionPerTaxon": 1
+  },
+  "taxonKeys": [
+    {
+      "targetKey": "arthrospira",
+      "label": "Arthrospira / Spirulina",
+      "name": "Arthrospira",
+      "taxonKey": 3218397,
+      "globalGeoreferenced": 1057
+    },
+    {
+      "targetKey": "arthrospira",
+      "label": "Arthrospira / Spirulina",
+      "name": "Spirulina",
+      "taxonKey": 8996763,
+      "globalGeoreferenced": 11915
+    },
+    {
+      "targetKey": "chlorella",
+      "label": "Chlorella",
+      "name": "Chlorella",
+      "taxonKey": 2638467,
+      "globalGeoreferenced": 4216
+    },
+    {
+      "targetKey": "nannochloropsis",
+      "label": "Nannochloropsis",
+      "name": "Nannochloropsis",
+      "taxonKey": 3201505,
+      "globalGeoreferenced": 4798
+    },
+    {
+      "targetKey": "dunaliella",
+      "label": "Dunaliella",
+      "name": "Dunaliella",
+      "taxonKey": 2687976,
+      "globalGeoreferenced": 503
+    },
+    {
+      "targetKey": "haematococcus",
+      "label": "Haematococcus",
+      "name": "Haematococcus",
+      "taxonKey": 2638796,
+      "globalGeoreferenced": 426
+    },
+    {
+      "targetKey": "porphyridium",
+      "label": "Porphyridium",
+      "name": "Porphyridium",
+      "taxonKey": 7790038,
+      "globalGeoreferenced": 1208
+    },
+    {
+      "targetKey": "tetraselmis",
+      "label": "Tetraselmis",
+      "name": "Tetraselmis",
+      "taxonKey": 2688033,
+      "globalGeoreferenced": 18078
+    },
+    {
+      "targetKey": "tisochrysis",
+      "label": "Tisochrysis / Isochrysis",
+      "name": "Tisochrysis",
+      "taxonKey": 8378375,
+      "globalGeoreferenced": 6
+    },
+    {
+      "targetKey": "tisochrysis",
+      "label": "Tisochrysis / Isochrysis",
+      "name": "Isochrysis",
+      "taxonKey": 3202305,
+      "globalGeoreferenced": 1405
+    },
+    {
+      "targetKey": "botryococcus",
+      "label": "Botryococcus",
+      "name": "Botryococcus",
+      "taxonKey": 2642015,
+      "globalGeoreferenced": 7855
+    },
+    {
+      "targetKey": "scenedesmus",
+      "label": "Scenedesmus",
+      "name": "Scenedesmus",
+      "taxonKey": 2640664,
+      "globalGeoreferenced": 44695
+    }
+  ],
+  "taxaResolvedFrom": {
+    "file": "data/target-taxa.json",
+    "generatedAt": "2026-12-08T18:26:47.228Z"
+  },
+  "regions": [
+    {
+      "key": "mendota",
+      "name": "Lake Mendota, Wisconsin, USA",
+      "water": "freshwater lake, temperate, eutrophic",
+      "centroid": {
+        "lat": 43.1055,
+        "lon": -89.3953
+      },
+      "bbox": {
+        "west": -89.51530000000001,
+        "south": 42.9855,
+        "east": -89.2753,
+        "north": 43.2255
+      },
+      "countTotal": 0,
+      "recordsKept": 0,
+      "datasetCount": 0
+    },
+    {
+      "key": "erie",
+      "name": "Lake Erie, western basin, USA/Canada",
+      "water": "freshwater lake, large, annual cyanobacterial blooms",
+      "centroid": {
+        "lat": 41.75,
+        "lon": -82.95
+      },
+      "bbox": {
+        "west": -83.3,
+        "south": 41.4,
+        "east": -82.60000000000001,
+        "north": 42.1
+      },
+      "countTotal": 3,
+      "recordsKept": 3,
+      "datasetCount": 3
+    },
+    {
+      "key": "taihu",
+      "name": "Lake Taihu, Jiangsu, China",
+      "water": "freshwater lake, subtropical, eutrophic",
+      "centroid": {
+        "lat": 31.2,
+        "lon": 120.2
+      },
+      "bbox": {
+        "west": 119.85000000000001,
+        "south": 30.849999999999998,
+        "east": 120.55,
+        "north": 31.55
+      },
+      "countTotal": 5,
+      "recordsKept": 5,
+      "datasetCount": 1
+    },
+    {
+      "key": "victoria",
+      "name": "Lake Victoria, Kenya/Uganda/Tanzania",
+      "water": "freshwater lake, tropical, large",
+      "centroid": {
+        "lat": -0.45,
+        "lon": 33.15
+      },
+      "bbox": {
+        "west": 32.75,
+        "south": -0.8500000000000001,
+        "east": 33.55,
+        "north": -0.04999999999999999
+      },
+      "countTotal": 0,
+      "recordsKept": 0,
+      "datasetCount": 0
+    },
+    {
+      "key": "salton",
+      "name": "Salton Sea, California, USA",
+      "water": "saline lake, hypersaline trend",
+      "centroid": {
+        "lat": 33.33,
+        "lon": -115.85
+      },
+      "bbox": {
+        "west": -116.05,
+        "south": 33.129999999999995,
+        "east": -115.64999999999999,
+        "north": 33.53
+      },
+      "countTotal": 0,
+      "recordsKept": 0,
+      "datasetCount": 0
+    },
+    {
+      "key": "greatsalt",
+      "name": "Great Salt Lake, Utah, USA",
+      "water": "hypersaline lake",
+      "centroid": {
+        "lat": 41.1,
+        "lon": -112.5
+      },
+      "bbox": {
+        "west": -112.85,
+        "south": 40.75,
+        "east": -112.15,
+        "north": 41.45
+      },
+      "countTotal": 1,
+      "recordsKept": 1,
+      "datasetCount": 1
+    },
+    {
+      "key": "wadden",
+      "name": "Wadden Sea, Netherlands/Germany",
+      "water": "coastal marine, tidal flats, phytoplankton monitoring",
+      "centroid": {
+        "lat": 53.4,
+        "lon": 5
+      },
+      "bbox": {
+        "west": 4.6,
+        "south": 53,
+        "east": 5.4,
+        "north": 53.8
+      },
+      "countTotal": 105,
+      "recordsKept": 11,
+      "datasetCount": 3
+    },
+    {
+      "key": "baltic",
+      "name": "Gulf of Finland, Baltic Sea",
+      "water": "brackish sea, annual cyanobacterial blooms",
+      "centroid": {
+        "lat": 59.85,
+        "lon": 25
+      },
+      "bbox": {
+        "west": 24.5,
+        "south": 59.35,
+        "east": 25.5,
+        "north": 60.35
+      },
+      "countTotal": 443,
+      "recordsKept": 18,
+      "datasetCount": 5
+    },
+    {
+      "key": "monterey",
+      "name": "Monterey Bay, California, USA",
+      "water": "coastal marine, upwelling",
+      "centroid": {
+        "lat": 36.62,
+        "lon": -121.9
+      },
+      "bbox": {
+        "west": -122.2,
+        "south": 36.32,
+        "east": -121.60000000000001,
+        "north": 36.919999999999995
+      },
+      "countTotal": 88,
+      "recordsKept": 10,
+      "datasetCount": 5
+    },
+    {
+      "key": "baikal",
+      "name": "Lake Baikal, Russia",
+      "water": "freshwater lake, ancient, oligotrophic",
+      "centroid": {
+        "lat": 53.5,
+        "lon": 108
+      },
+      "bbox": {
+        "west": 107.6,
+        "south": 53.1,
+        "east": 108.4,
+        "north": 53.9
+      },
+      "countTotal": 1,
+      "recordsKept": 1,
+      "datasetCount": 1
+    }
+  ],
+  "counts": {
+    "mendota": {
+      "Arthrospira": 0,
+      "Spirulina": 0,
+      "Chlorella": 0,
+      "Nannochloropsis": 0,
+      "Dunaliella": 0,
+      "Haematococcus": 0,
+      "Porphyridium": 0,
+      "Tetraselmis": 0,
+      "Tisochrysis": 0,
+      "Isochrysis": 0,
+      "Botryococcus": 0,
+      "Scenedesmus": 0
+    },
+    "erie": {
+      "Arthrospira": 0,
+      "Spirulina": 0,
+      "Chlorella": 0,
+      "Nannochloropsis": 1,
+      "Dunaliella": 0,
+      "Haematococcus": 0,
+      "Porphyridium": 0,
+      "Tetraselmis": 1,
+      "Tisochrysis": 0,
+      "Isochrysis": 0,
+      "Botryococcus": 1,
+      "Scenedesmus": 0
+    },
+    "taihu": {
+      "Arthrospira": 0,
+      "Spirulina": 1,
+      "Chlorella": 2,
+      "Nannochloropsis": 0,
+      "Dunaliella": 0,
+      "Haematococcus": 0,
+      "Porphyridium": 2,
+      "Tetraselmis": 0,
+      "Tisochrysis": 0,
+      "Isochrysis": 0,
+      "Botryococcus": 0,
+      "Scenedesmus": 0
+    },
+    "victoria": {
+      "Arthrospira": 0,
+      "Spirulina": 0,
+      "Chlorella": 0,
+      "Nannochloropsis": 0,
+      "Dunaliella": 0,
+      "Haematococcus": 0,
+      "Porphyridium": 0,
+      "Tetraselmis": 0,
+      "Tisochrysis": 0,
+      "Isochrysis": 0,
+      "Botryococcus": 0,
+      "Scenedesmus": 0
+    },
+    "salton": {
+      "Arthrospira": 0,
+      "Spirulina": 0,
+      "Chlorella": 0,
+      "Nannochloropsis": 0,
+      "Dunaliella": 0,
+      "Haematococcus": 0,
+      "Porphyridium": 0,
+      "Tetraselmis": 0,
+      "Tisochrysis": 0,
+      "Isochrysis": 0,
+      "Botryococcus": 0,
+      "Scenedesmus": 0
+    },
+    "greatsalt": {
+      "Arthrospira": 0,
+      "Spirulina": 0,
+      "Chlorella": 0,
+      "Nannochloropsis": 0,
+      "Dunaliella": 1,
+      "Haematococcus": 0,
+      "Porphyridium": 0,
+      "Tetraselmis": 0,
+      "Tisochrysis": 0,
+      "Isochrysis": 0,
+      "Botryococcus": 0,
+      "Scenedesmus": 0
+    },
+    "wadden": {
+      "Arthrospira": 0,
+      "Spirulina": 2,
+      "Chlorella": 0,
+      "Nannochloropsis": 0,
+      "Dunaliella": 0,
+      "Haematococcus": 0,
+      "Porphyridium": 0,
+      "Tetraselmis": 6,
+      "Tisochrysis": 0,
+      "Isochrysis": 0,
+      "Botryococcus": 4,
+      "Scenedesmus": 93
+    },
+    "baltic": {
+      "Arthrospira": 0,
+      "Spirulina": 155,
+      "Chlorella": 2,
+      "Nannochloropsis": 12,
+      "Dunaliella": 0,
+      "Haematococcus": 0,
+      "Porphyridium": 0,
+      "Tetraselmis": 15,
+      "Tisochrysis": 0,
+      "Isochrysis": 1,
+      "Botryococcus": 174,
+      "Scenedesmus": 84
+    },
+    "monterey": {
+      "Arthrospira": 0,
+      "Spirulina": 3,
+      "Chlorella": 0,
+      "Nannochloropsis": 15,
+      "Dunaliella": 0,
+      "Haematococcus": 0,
+      "Porphyridium": 0,
+      "Tetraselmis": 69,
+      "Tisochrysis": 0,
+      "Isochrysis": 1,
+      "Botryococcus": 0,
+      "Scenedesmus": 0
+    },
+    "baikal": {
+      "Arthrospira": 0,
+      "Spirulina": 1,
+      "Chlorella": 0,
+      "Nannochloropsis": 0,
+      "Dunaliella": 0,
+      "Haematococcus": 0,
+      "Porphyridium": 0,
+      "Tetraselmis": 0,
+      "Tisochrysis": 0,
+      "Isochrysis": 0,
+      "Botryococcus": 0,
+      "Scenedesmus": 0
+    }
+  },
+  "perTaxon": [
+    {
+      "targetKey": "arthrospira",
+      "name": "Arthrospira",
+      "taxonKey": 3218397,
+      "byRegion": {
+        "mendota": 0,
+        "erie": 0,
+        "taihu": 0,
+        "victoria": 0,
+        "salton": 0,
+        "greatsalt": 0,
+        "wadden": 0,
+        "baltic": 0,
+        "monterey": 0,
+        "baikal": 0
+      },
+      "totalInRegions": 0,
+      "globalGeoreferenced": 1057
+    },
+    {
+      "targetKey": "arthrospira",
+      "name": "Spirulina",
+      "taxonKey": 8996763,
+      "byRegion": {
+        "mendota": 0,
+        "erie": 0,
+        "taihu": 1,
+        "victoria": 0,
+        "salton": 0,
+        "greatsalt": 0,
+        "wadden": 2,
+        "baltic": 155,
+        "monterey": 3,
+        "baikal": 1
+      },
+      "totalInRegions": 162,
+      "globalGeoreferenced": 11915
+    },
+    {
+      "targetKey": "chlorella",
+      "name": "Chlorella",
+      "taxonKey": 2638467,
+      "byRegion": {
+        "mendota": 0,
+        "erie": 0,
+        "taihu": 2,
+        "victoria": 0,
+        "salton": 0,
+        "greatsalt": 0,
+        "wadden": 0,
+        "baltic": 2,
+        "monterey": 0,
+        "baikal": 0
+      },
+      "totalInRegions": 4,
+      "globalGeoreferenced": 4216
+    },
+    {
+      "targetKey": "nannochloropsis",
+      "name": "Nannochloropsis",
+      "taxonKey": 3201505,
+      "byRegion": {
+        "mendota": 0,
+        "erie": 1,
+        "taihu": 0,
+        "victoria": 0,
+        "salton": 0,
+        "greatsalt": 0,
+        "wadden": 0,
+        "baltic": 12,
+        "monterey": 15,
+        "baikal": 0
+      },
+      "totalInRegions": 28,
+      "globalGeoreferenced": 4798
+    },
+    {
+      "targetKey": "dunaliella",
+      "name": "Dunaliella",
+      "taxonKey": 2687976,
+      "byRegion": {
+        "mendota": 0,
+        "erie": 0,
+        "taihu": 0,
+        "victoria": 0,
+        "salton": 0,
+        "greatsalt": 1,
+        "wadden": 0,
+        "baltic": 0,
+        "monterey": 0,
+        "baikal": 0
+      },
+      "totalInRegions": 1,
+      "globalGeoreferenced": 503
+    },
+    {
+      "targetKey": "haematococcus",
+      "name": "Haematococcus",
+      "taxonKey": 2638796,
+      "byRegion": {
+        "mendota": 0,
+        "erie": 0,
+        "taihu": 0,
+        "victoria": 0,
+        "salton": 0,
+        "greatsalt": 0,
+        "wadden": 0,
+        "baltic": 0,
+        "monterey": 0,
+        "baikal": 0
+      },
+      "totalInRegions": 0,
+      "globalGeoreferenced": 426
+    },
+    {
+      "targetKey": "porphyridium",
+      "name": "Porphyridium",
+      "taxonKey": 7790038,
+      "byRegion": {
+        "mendota": 0,
+        "erie": 0,
+        "taihu": 2,
+        "victoria": 0,
+        "salton": 0,
+        "greatsalt": 0,
+        "wadden": 0,
+        "baltic": 0,
+        "monterey": 0,
+        "baikal": 0
+      },
+      "totalInRegions": 2,
+      "globalGeoreferenced": 1208
+    },
+    {
+      "targetKey": "tetraselmis",
+      "name": "Tetraselmis",
+      "taxonKey": 2688033,
+      "byRegion": {
+        "mendota": 0,
+        "erie": 1,
+        "taihu": 0,
+        "victoria": 0,
+        "salton": 0,
+        "greatsalt": 0,
+        "wadden": 6,
+        "baltic": 15,
+        "monterey": 69,
+        "baikal": 0
+      },
+      "totalInRegions": 91,
+      "globalGeoreferenced": 18078
+    },
+    {
+      "targetKey": "tisochrysis",
+      "name": "Tisochrysis",
+      "taxonKey": 8378375,
+      "byRegion": {
+        "mendota": 0,
+        "erie": 0,
+        "taihu": 0,
+        "victoria": 0,
+        "salton": 0,
+        "greatsalt": 0,
+        "wadden": 0,
+        "baltic": 0,
+        "monterey": 0,
+        "baikal": 0
+      },
+      "totalInRegions": 0,
+      "globalGeoreferenced": 6
+    },
+    {
+      "targetKey": "tisochrysis",
+      "name": "Isochrysis",
+      "taxonKey": 3202305,
+      "byRegion": {
+        "mendota": 0,
+        "erie": 0,
+        "taihu": 0,
+        "victoria": 0,
+        "salton": 0,
+        "greatsalt": 0,
+        "wadden": 0,
+        "baltic": 1,
+        "monterey": 1,
+        "baikal": 0
+      },
+      "totalInRegions": 2,
+      "globalGeoreferenced": 1405
+    },
+    {
+      "targetKey": "botryococcus",
+      "name": "Botryococcus",
+      "taxonKey": 2642015,
+      "byRegion": {
+        "mendota": 0,
+        "erie": 1,
+        "taihu": 0,
+        "victoria": 0,
+        "salton": 0,
+        "greatsalt": 0,
+        "wadden": 4,
+        "baltic": 174,
+        "monterey": 0,
+        "baikal": 0
+      },
+      "totalInRegions": 179,
+      "globalGeoreferenced": 7855
+    },
+    {
+      "targetKey": "scenedesmus",
+      "name": "Scenedesmus",
+      "taxonKey": 2640664,
+      "byRegion": {
+        "mendota": 0,
+        "erie": 0,
+        "taihu": 0,
+        "victoria": 0,
+        "salton": 0,
+        "greatsalt": 0,
+        "wadden": 93,
+        "baltic": 84,
+        "monterey": 0,
+        "baikal": 0
+      },
+      "totalInRegions": 177,
+      "globalGeoreferenced": 44695
+    }
+  ],
+  "totals": {
+    "recordsKept": 49,
+    "countAcrossRegions": 646,
+    "queryCount": 143
+  },
+  "notes": [
+    "counts[region][taxon] is GBIF's count for the same filter the live app uses; compare it to /api/occurrences for the same box.",
+    "records are capped per taxon per region, so a region's recordsKept can be far below its count.",
+    "A count of 0 here means GBIF holds no georeferenced record for that genus in that box; it is not a measurement that the organism is absent from the water.",
+    "Every query used is listed in queries.json beside this file if --keep-queries was passed; otherwise the two templates above reproduce them."
+  ]
+}

@@ -1,0 +1,344 @@
+"use client";
+
+import { useState } from "react";
+import type { Prediction, HabitatInput, TaxaPrediction } from "@/lib/predict/types";
+import { Badge, Callout, Section, Stat } from "./ui";
+
+export type PredictUiState =
+  | { state: "idle" }
+  | { state: "loading"; lat: number; lon: number }
+  | { state: "error"; lat: number; lon: number; message: string }
+  | { state: "ready"; lat: number; lon: number; body: Prediction };
+
+const STATE_TONE: Record<HabitatInput["state"], "aqua" | "neutral" | "amber"> = {
+  measured: "aqua",
+  derived: "aqua",
+  proxy: "amber",
+  inferred: "amber",
+  missing: "amber",
+};
+
+const fmt = (value: number | string | null, unit: string | null): string => {
+  if (value == null) return "—";
+  if (typeof value === "number") return unit === "°C" ? `${value.toFixed(1)} °C` : `${value}${unit ? ` ${unit}` : ""}`;
+  return String(value);
+};
+
+const when = (iso: string | null): string => {
+  if (!iso) return "no timestamp";
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  return date.toISOString().slice(0, 10);
+};
+
+export default function PredictPanel({
+  state,
+  onClose,
+  onFly,
+  onJump,
+}: {
+  state: PredictUiState;
+  onClose: () => void;
+  onFly: (lat: number, lon: number) => void;
+  onJump: (lat: number, lon: number) => void;
+}) {
+  const point = state.state === "idle" ? null : { lat: state.lat, lon: state.lon };
+
+  return (
+    <div className="flex h-full min-h-0 min-w-0 flex-col">
+      <div className="flex items-start justify-between gap-2 border-b border-line/80 px-3 py-2.5">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-1">
+            <Badge tone="aqua">this point</Badge>
+            <Badge tone="neutral">/10</Badge>
+          </div>
+          <h2 className="mt-1 break-words text-sm font-semibold text-foam">
+            {state.state === "ready" ? (state.body.point.label ?? "Predicted habitat") : "Predicted habitat"}
+          </h2>
+          <p className="tabular truncate text-[10px] text-mist/60">
+            {point ? `${point.lat.toFixed(4)}, ${point.lon.toFixed(4)}` : "Click any point on the map"}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close prediction panel"
+          className="shrink-0 rounded px-1.5 py-0.5 text-mist/70 hover:bg-line/40 hover:text-foam"
+        >
+          ✕
+        </button>
+      </div>
+
+      <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
+        {state.state === "idle" ? (
+          <p className="px-3 py-5 text-[11px] leading-relaxed text-mist/70">
+            Click anywhere on land or water. The engine checks JRC surface water at the point, OSM water nearby, temperature,
+            terrain and cached GBIF records, then scores the habitat out of 10 and ranks the genera it can support.
+          </p>
+        ) : null}
+
+        {state.state === "loading" ? (
+          <div className="flex items-center gap-2 px-3 py-6 text-[11px] text-mist">
+            <span className="h-2 w-2 animate-pulse rounded-full bg-aqua" />
+            Checking water, temperature, terrain and cached records…
+          </div>
+        ) : null}
+
+        {state.state === "error" ? (
+          <div className="px-3 py-4">
+            <Callout tone="warn">
+              The prediction could not run: {state.message}. This is a lookup failure, not a finding about the point, so no
+              score is shown.
+            </Callout>
+          </div>
+        ) : null}
+
+        {state.state === "ready" ? <Ready body={state.body} onFly={onFly} onJump={onJump} /> : null}
+      </div>
+    </div>
+  );
+}
+
+function Ready({ body, onFly, onJump }: { body: Prediction; onFly: (lat: number, lon: number) => void; onJump: (lat: number, lon: number) => void }) {
+  const { water, habitat, inputs, missing, prior, taxa, notes, methodology } = body;
+  const [showAllTaxa, setShowAllTaxa] = useState(false);
+  const ranked = showAllTaxa ? taxa.ranked : taxa.ranked.slice(0, 6);
+  const noScore = habitat.score10 == null;
+
+  return (
+    <>
+      {/* The score comes first and large. */}
+      <div className="border-b border-line/60 px-3 py-3">
+        <div className="flex items-end gap-2">
+          <div className={`tabular text-4xl font-semibold leading-none ${scoreColor(habitat.band)}`}>
+            {noScore ? "—" : habitat.score10!.toFixed(1)}
+          </div>
+          <div className="pb-1 text-sm text-mist/70">/10</div>
+          <div className="ml-auto pb-1">
+            <Badge tone={water.status === "no-water" || water.status === "incomplete" ? "amber" : "aqua"}>{water.label}</Badge>
+          </div>
+        </div>
+        <p className="mt-1.5 break-words text-[11px] font-medium leading-snug text-foam">{habitat.sentence}</p>
+        <p className="mt-1 text-[10px] leading-snug text-mist/60">{habitat.confidenceNote}</p>
+      </div>
+
+      {body.readout ? (
+        <div className="border-b border-line/60 bg-deep/30 px-3 py-2.5">
+          <div className="flex flex-wrap items-center gap-1.5 text-[9px] uppercase tracking-[0.14em] text-mist/50">
+            <span className="h-1 w-1 rounded-full bg-sky" />
+            {body.readout.source === "groq" ? `Written readout · ${body.readout.model}` : "Readout · template (no Groq key)"}
+          </div>
+          <p className="mt-1 break-words text-[11px] leading-relaxed text-foam/90">{body.readout.text}</p>
+          <p className="mt-1 text-[9px] leading-snug text-mist/40">
+            Words only. Every score and input above is computed in code and does not change with the text.
+          </p>
+        </div>
+      ) : null}
+
+      <Section title="Water lookup" hint="three checks, in order">
+        <ul className="space-y-1.5">
+          {water.checks.map((check) => (
+            <li key={check.id} className="min-w-0 text-[10px] leading-snug">
+              <div className="flex items-center gap-1.5">
+                <span
+                  className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${
+                    check.status === "water" ? "bg-aqua" : check.status === "failed" ? "bg-amber-400" : check.status === "not-run" ? "bg-line" : "bg-mist/40"
+                  }`}
+                />
+                <span className="truncate font-medium text-foam">{check.label}</span>
+                <span className="tabular ml-auto shrink-0 text-[9px] uppercase tracking-wide text-mist/50">{check.status}</span>
+              </div>
+              <p className="mt-0.5 break-words pl-3 text-mist/60">{check.detail}</p>
+              <p className="tabular pl-3 text-[9px] text-mist/35">
+                {check.source ?? "no source"} · {when(check.observedAt)}
+              </p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 break-words text-[10px] leading-snug text-mist/70">{water.summary}</p>
+        {water.nearest ? (
+          <div className="mt-2 flex flex-wrap items-center gap-1.5">
+            <a
+              href={water.nearest.osmUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-md border border-line bg-deep/60 px-2 py-1 text-[10px] text-sky/80 hover:border-sky/50"
+            >
+              Nearest water: {water.nearest.name ?? water.nearest.kind} ({water.nearest.distanceKm} km) →
+            </a>
+          </div>
+        ) : null}
+        {water.jumpLink && !water.nearest ? (
+          <a href={water.jumpLink} target="_blank" rel="noreferrer" className="mt-2 inline-block text-[10px] text-sky/80 hover:underline">
+            Open this point on OSM →
+          </a>
+        ) : null}
+      </Section>
+
+      <Section title="Every input and its weight" hint="missing inputs lower the score">
+        <ul className="space-y-2">
+          {inputs.map((input) => (
+            <li key={input.key} className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="truncate text-[10px] font-medium text-foam">{input.label}</span>
+                <span className="tabular ml-auto shrink-0 text-[9px] text-mist/50">{input.weight}%</span>
+                <Badge tone={STATE_TONE[input.state]}>{input.state}</Badge>
+              </div>
+              <p className="tabular break-words text-[10px] text-mist/80">
+                {fmt(input.value, input.unit)} — {input.display}
+                {input.sub != null ? <span className="text-mist/40"> · contributes {(input.weight * input.sub).toFixed(1)}</span> : null}
+              </p>
+              <p className="break-words text-[9px] leading-snug text-mist/45">
+                {input.source} · {when(input.observedAt)}
+              </p>
+            </li>
+          ))}
+        </ul>
+        {missing.length ? (
+          <div className="mt-2 rounded-md border border-amber-400/30 bg-amber-400/5 px-2 py-1.5">
+            <p className="text-[10px] font-medium text-amber-200">Missing, and the score is lower for it</p>
+            <ul className="mt-1 space-y-1">
+              {missing.map((entry) => (
+                <li key={entry.key} className="break-words text-[9px] leading-snug text-mist/60">
+                  · {entry.label} ({entry.weight}% weight) — {entry.reason}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+      </Section>
+
+      {prior ? (
+        <Section title="GBIF records behind it" hint="cached index, no live call per click">
+          <div className="grid grid-cols-2 gap-2">
+            <Stat label="Within 250 km" value={prior.totalRecords.toLocaleString("en-US")} sub="target-genus records" />
+            <Stat label="Genera with records" value={String(prior.taxa.length)} sub={`from ${prior.clusters} cached clusters`} />
+          </div>
+          <p className="tabular mt-1 text-[9px] text-mist/45">
+            Index built {prior.generatedAt.slice(0, 10)} · clusters in range: {prior.fraction.within25Km} / {prior.fraction.within100Km} /{" "}
+            {prior.fraction.within250Km} (25 / 100 / 250 km)
+          </p>
+          {prior.taxa.length ? (
+            <ul className="mt-1.5 space-y-0.5">
+              {prior.taxa.slice(0, 5).map((taxon) => (
+                <li key={taxon.name} className="flex items-center justify-between gap-2 text-[10px] text-mist/70">
+                  <span className="truncate">{taxon.name}</span>
+                  <span className="tabular shrink-0">
+                    {taxon.records} rec{taxon.nearestKm != null ? ` · ${Math.round(taxon.nearestKm)} km` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-1 text-[10px] leading-snug text-mist/55">
+              No cached target-genus record within 250 km. That is a gap in the index, not proof that the water is empty.
+            </p>
+          )}
+        </Section>
+      ) : null}
+
+      <Section title="Ranked taxa" hint="score out of 10, with the reason">
+        {ranked.length ? (
+          <>
+            <ul className="space-y-1.5">
+              {ranked.map((taxon) => (
+                <TaxonRow key={`${taxon.gbifKey}-${taxon.name}`} taxon={taxon} />
+              ))}
+            </ul>
+            {taxa.ranked.length > 6 ? (
+              <button
+                type="button"
+                onClick={() => setShowAllTaxa((value) => !value)}
+                className="mt-2 text-[10px] text-sky/80 hover:underline"
+              >
+                {showAllTaxa ? "Show top 6" : `Show all ${taxa.ranked.length}`}
+              </button>
+            ) : null}
+          </>
+        ) : (
+          <p className="text-[10px] leading-snug text-mist/60">{taxa.note}</p>
+        )}
+        <p className="mt-2 text-[9px] leading-snug text-mist/40">{taxa.note}</p>
+      </Section>
+
+      <Section title="What this is not">
+        <ul className="space-y-1 break-words text-[9px] leading-snug text-mist/55">
+          {notes.map((note) => (
+            <li key={note}>· {note}</li>
+          ))}
+          <li>· Model version {methodology.version}. Weights: {methodology.weights.map((w) => `${w.key} ${w.weight}`).join(", ")}.</li>
+          <li>· No value is invented to fill a gap, and a failed lookup is never shown as a finding.</li>
+        </ul>
+      </Section>
+
+      <div className="flex flex-wrap gap-1.5 px-3 pb-3">
+        <button
+          type="button"
+          onClick={() => onFly(body.point.lat, body.point.lon)}
+          className="rounded-md border border-line bg-deep/60 px-2 py-1 text-[10px] text-foam hover:border-aqua/60"
+        >
+          Fly here
+        </button>
+        {water.nearest ? (
+          <button
+            type="button"
+            onClick={() => onJump(water.nearest!.lat, water.nearest!.lon)}
+            className="rounded-md border border-line bg-deep/60 px-2 py-1 text-[10px] text-foam hover:border-aqua/60"
+          >
+            Jump to nearest water
+          </button>
+        ) : null}
+        <a
+          href={`/api/predict?lat=${body.point.lat}&lon=${body.point.lon}`}
+          target="_blank"
+          rel="noreferrer"
+          className="rounded-md border border-line bg-deep/60 px-2 py-1 text-[10px] text-sky/80 hover:border-sky/50"
+        >
+          Raw JSON
+        </a>
+      </div>
+    </>
+  );
+}
+
+function scoreColor(band: Prediction["habitat"]["band"]): string {
+  if (band === "exceptional") return "text-aqua";
+  if (band === "high") return "text-emerald-300";
+  if (band === "moderate") return "text-amber-300";
+  if (band === "low") return "text-orange-300";
+  return "text-mist/50";
+}
+
+function TaxonRow({ taxon }: { taxon: TaxaPrediction }) {
+  return (
+    <li className="min-w-0 rounded-md border border-line/60 bg-deep/40 px-2 py-1.5">
+      <div className="flex items-baseline gap-1.5">
+        <span className="truncate text-[11px] font-medium text-foam">{taxon.name}</span>
+        <span className="tabular ml-auto shrink-0 text-[11px] font-semibold text-aqua">{taxon.score10.toFixed(1)}/10</span>
+      </div>
+      <p className="break-words text-[9px] leading-snug text-mist/60">{taxon.reasons[0] ?? "no reason recorded"}</p>
+      {taxon.reasons.length > 1 ? (
+        <details className="mt-0.5">
+          <summary className="cursor-pointer text-[9px] text-mist/40">why (and what is missing)</summary>
+          <ul className="mt-0.5 space-y-0.5">
+            {taxon.reasons.slice(1).map((reason) => (
+              <li key={reason} className="break-words text-[9px] text-mist/55">
+                · {reason}
+              </li>
+            ))}
+            {taxon.gaps.map((gap) => (
+              <li key={gap} className="break-words text-[9px] text-amber-200/70">
+                · missing: {gap}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+      <div className="tabular mt-0.5 flex flex-wrap gap-x-2 text-[8px] text-mist/35">
+        <span>prior {taxon.basis.prior ?? "—"}</span>
+        <span>salinity {taxon.basis.salinity ?? "—"}</span>
+        <span>temp {taxon.basis.temperature ?? "—"}</span>
+      </div>
+    </li>
+  );
+}

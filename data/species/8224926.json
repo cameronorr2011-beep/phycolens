@@ -1,0 +1,196 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 8224926,
+  "targetKey": "selenastrum",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Selenastrum Reinsch, 1867",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8224926",
+        "retrievedAt": "2026-12-08T19:59:57.851Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Selenastrum",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8224926",
+        "retrievedAt": "2026-12-08T19:59:57.851Z"
+      }
+    },
+    "authorship": {
+      "value": "Reinsch, 1867",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8224926",
+        "retrievedAt": "2026-12-08T19:59:57.851Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8224926",
+        "retrievedAt": "2026-12-08T19:59:57.851Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8224926",
+        "retrievedAt": "2026-12-08T19:59:57.851Z"
+      }
+    },
+    "commonNames": {
+      "value": [],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8224926/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:59:57.851Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Plantae",
+          "key": 6
+        },
+        {
+          "rank": "phylum",
+          "name": "Chlorophyta",
+          "key": 36
+        },
+        {
+          "rank": "class",
+          "name": "Chlorophyceae",
+          "key": 329
+        },
+        {
+          "rank": "order",
+          "name": "Sphaeropleales",
+          "key": 7429582
+        },
+        {
+          "rank": "family",
+          "name": "Selenastraceae",
+          "key": 6784780
+        },
+        {
+          "rank": "genus",
+          "name": "Selenastrum",
+          "key": 8224926
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/8224926",
+        "retrievedAt": "2026-12-08T19:59:57.851Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 996,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=8224926&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:57.851Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "BR",
+          "name": "Brazil",
+          "records": 208
+        },
+        {
+          "code": "NL",
+          "name": "Netherlands",
+          "records": 139
+        },
+        {
+          "code": "CO",
+          "name": "Colombia",
+          "records": 129
+        },
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 87
+        },
+        {
+          "code": "PL",
+          "name": "Poland",
+          "records": 76
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=8224926&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:57.851Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "37f48e00-1fe8-11dc-b461-b8a03c50a862",
+          "title": "Dutch Foundation for Applied Water Research (STOWA) - Limnodata Neerlandica",
+          "records": 138
+        },
+        {
+          "key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7",
+          "title": "iNaturalist Research-grade Observations",
+          "records": 115
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:59:57.851Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Selenastrum is described as cosmopolitan in temperate and warm waters.",
+        "citation": {
+          "title": "Phycokey — Selenastrum",
+          "publisher": "University of New Hampshire, Center for Freshwater Biology",
+          "url": "https://cfb.unh.edu/phycokey/Choices/Chlorophyceae/colonies/colonies_not_flagellated/SELENASTRUM/Selenastrum_key.html",
+          "quote": "Cosmopolitan in temperate and warm waters.",
+          "retrievedAt": "2026-12-08T19:51:43.000Z"
+        }
+      },
+      {
+        "statement": "A New Zealand freshwater algae identification guide lists Selenastrum in the plankton of nutrient-rich ponds, including sewage ponds.",
+        "citation": {
+          "title": "Selenastrum (Oocystaceae) — freshwater algae identification guide",
+          "publisher": "Manaaki Whenua – Landcare Research",
+          "url": "https://www.landcareresearch.co.nz/tools-and-resources/identification/freshwater-algae/identifications-guide/unicellular/cell-outline-crescent-shaped/selenastrum-oocystaceae",
+          "quote": "Found in the plankton of nutrient-rich ponds including sewage ponds",
+          "retrievedAt": "2026-12-08T19:51:43.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": null,
+    "bloomPotential": null,
+    "knownToxins": null,
+    "aquacultureUse": null
+  },
+  "notes": [
+    "salinityTolerance: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "bloomPotential: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "knownToxins: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "aquacultureUse: no source found — no document supports this field for this taxon, so it is null rather than inferred."
+  ]
+}

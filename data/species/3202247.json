@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 3202247,
+  "targetKey": "prymnesium",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Prymnesium Massart, 1920",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202247",
+        "retrievedAt": "2026-12-08T19:59:49.709Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Prymnesium",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202247",
+        "retrievedAt": "2026-12-08T19:59:49.709Z"
+      }
+    },
+    "authorship": {
+      "value": "Massart, 1920",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202247",
+        "retrievedAt": "2026-12-08T19:59:49.709Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202247",
+        "retrievedAt": "2026-12-08T19:59:49.709Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202247",
+        "retrievedAt": "2026-12-08T19:59:49.709Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "プラチクリシス属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "プリムネシウム属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202247/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:59:49.709Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Chromista",
+          "key": 4
+        },
+        {
+          "rank": "phylum",
+          "name": "Haptophyta",
+          "key": 70
+        },
+        {
+          "rank": "class",
+          "name": "Prymnesiophyceae",
+          "key": 258
+        },
+        {
+          "rank": "order",
+          "name": "Prymnesiales",
+          "key": 1086
+        },
+        {
+          "rank": "family",
+          "name": "Prymnesiaceae",
+          "key": 2910
+        },
+        {
+          "rank": "genus",
+          "name": "Prymnesium",
+          "key": 3202247
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202247",
+        "retrievedAt": "2026-12-08T19:59:49.709Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 63315,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3202247&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:49.709Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 45925
+        },
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 1910
+        },
+        {
+          "code": "DE",
+          "name": "Germany",
+          "records": 1155
+        },
+        {
+          "code": "NU",
+          "name": "Niue",
+          "records": 863
+        },
+        {
+          "code": "AS",
+          "name": "American Samoa",
+          "records": 684
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3202247&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:49.709Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "9fc74265-28a7-4d62-97ea-33eb5588562e",
+          "title": "Australian Microbiome 18S (Eukaryote) Dataset of Aquatic Samples",
+          "records": 53946
+        },
+        {
+          "key": "9ba38fd3-e318-4623-bb86-2c5b5131ce9d",
+          "title": "ICES Phytoplankton Community dataset",
+          "records": 2002
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:59:49.709Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Prymnesium parvum, the species the sources cover, inhabits rivers, lakes, estuaries, fjords, coastal oceans and ponds, including eutrophic, alkaline and brackish waters.",
+        "citation": {
+          "title": "golden algae (Prymnesium parvum) — Species Profile",
+          "publisher": "USGS Nonindigenous Aquatic Species database",
+          "url": "https://nas.er.usgs.gov/queries/FactSheet.aspx?speciesID=3234",
+          "quote": "Prymnesium parvum inhabits a variety of waterbodies including rivers, lakes, estuaries, fjords, coastal oceans, and ponds, including eutrophic, alkaline, and brackish waters (Granéli et al. 2012).",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "The USGS profile places Prymnesium parvum between 0.5 and 45 practical salinity units, from near-fresh water to seawater.",
+        "citation": {
+          "title": "golden algae (Prymnesium parvum) — Species Profile",
+          "publisher": "USGS Nonindigenous Aquatic Species database",
+          "url": "https://nas.er.usgs.gov/queries/FactSheet.aspx?speciesID=3234",
+          "quote": "P. parvum can live in near-freshwater to marine conditions, from 0.5 practical salinity units (psu) to 45 psu",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ],
+    "bloomPotential": [
+      {
+        "statement": "Prymnesium parvum can reproduce rapidly into a nearly monocultural bloom, releasing toxins that immobilise or kill zooplankton and other phytoplankton.",
+        "citation": {
+          "title": "golden algae (Prymnesium parvum) — Species Profile",
+          "publisher": "USGS Nonindigenous Aquatic Species database",
+          "url": "https://nas.er.usgs.gov/queries/FactSheet.aspx?speciesID=3234",
+          "quote": "Under optimal conditions, P. parvum can reproduce rapidly and form a nearly monocultural bloom by releasing toxins into the water that immobilize or kill zooplankton and other phytoplankton to increase available food sources.",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ],
+    "knownToxins": [
+      {
+        "statement": "Prymnesium toxicity is attributed to the prymnesins, a family of compounds that are cytotoxic, haemolytic, neurotoxic and ichthyotoxic; the alga itself produces them rather than acquiring them from a product.",
+        "citation": {
+          "title": "Prymnesins: Toxic Metabolites of the Golden Alga, Prymnesium parvum Carter (Haptophyta)",
+          "publisher": "Marine Drugs (MDPI), 2010 — PMC2857367",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2857367",
+          "quote": "Toxicity of this alga is attributed to a collection of compounds known as prymnesins, which exhibit potent cytotoxic, hemolytic, neurotoxic and ichthyotoxic effects.",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ],
+    "aquacultureUse": [
+      {
+        "statement": "Toxic Prymnesium parvum blooms have caused seasonal fish kills that damaged aquaculture worldwide.",
+        "citation": {
+          "title": "Prymnesins: Toxic Metabolites of the Golden Alga, Prymnesium parvum Carter (Haptophyta)",
+          "publisher": "Marine Drugs (MDPI), 2010 — PMC2857367",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2857367",
+          "quote": "seasonal fish kills associated with toxic blooms of Prymnesium parvum have devastated aquaculture and native fish, shellfish, and mollusk populations worldwide",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "Every claim here is about Prymnesium parvum, the species the sources cover, not about every species in the genus.",
+    "The toxin entry is an endogenous-toxin claim: the alga produces prymnesins, which is a different statement from toxins found in a contaminated product."
+  ]
+}

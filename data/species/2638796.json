@@ -1,0 +1,222 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 2638796,
+  "targetKey": "haematococcus",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Haematococcus J.von Flotow, 1844",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2638796",
+        "retrievedAt": "2026-12-08T19:14:30.276Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Haematococcus",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2638796",
+        "retrievedAt": "2026-12-08T19:14:30.276Z"
+      }
+    },
+    "authorship": {
+      "value": "J.von Flotow, 1844",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2638796",
+        "retrievedAt": "2026-12-08T19:14:30.276Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2638796",
+        "retrievedAt": "2026-12-08T19:14:30.276Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2638796",
+        "retrievedAt": "2026-12-08T19:14:30.276Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "blodregnsalger",
+          "language": "swe",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "ヘマトコッカス属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "ヘマトコックス属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2638796/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:14:30.276Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Plantae",
+          "key": 6
+        },
+        {
+          "rank": "phylum",
+          "name": "Chlorophyta",
+          "key": 36
+        },
+        {
+          "rank": "class",
+          "name": "Chlorophyceae",
+          "key": 329
+        },
+        {
+          "rank": "order",
+          "name": "Volvocales",
+          "key": 632
+        },
+        {
+          "rank": "family",
+          "name": "Haematococcaceae",
+          "key": 4848
+        },
+        {
+          "rank": "genus",
+          "name": "Haematococcus",
+          "key": 2638796
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2638796",
+        "retrievedAt": "2026-12-08T19:14:30.276Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 426,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2638796&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:30.276Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "CO",
+          "name": "Colombia",
+          "records": 77
+        },
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 75
+        },
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 41
+        },
+        {
+          "code": "NL",
+          "name": "Netherlands",
+          "records": 37
+        },
+        {
+          "code": "GB",
+          "name": "United Kingdom",
+          "records": 26
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2638796&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:30.276Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "9f0e1ca6-fb08-4c72-9a4a-1e3b7a528c10",
+          "title": "Global soil organisms",
+          "records": 49
+        },
+        {
+          "key": "d49104a0-dcd5-409d-9477-006a475e5e5d",
+          "title": "Comunidad Ficoperifítica en el área de influencia del Proyecto Hidroeléctrico Ituango",
+          "records": 47
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:14:30.276Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Haematococcus pluvialis lives mainly in small, temporary freshwater bodies such as rain pools, ponds and birdbaths.",
+        "citation": {
+          "title": "Astaxanthin-Producing Green Microalga Haematococcus pluvialis: From Single Cell to High Value Commercial Products",
+          "publisher": "Frontiers in Plant Science",
+          "url": "https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2016.00531/full",
+          "quote": "It occurs primarily in temporary water bodies like ephemeral rain pools, artificial pools, natural and man-made ponds, and birdbaths",
+          "retrievedAt": "2026-12-08T19:08:45.888Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "Haematococcus pluvialis survives light, temperature and salt conditions that would harm many other microalgae, by encysting.",
+        "citation": {
+          "title": "Astaxanthin-Producing Green Microalga Haematococcus pluvialis: From Single Cell to High Value Commercial Products",
+          "publisher": "Frontiers in Plant Science",
+          "url": "https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2016.00531/full",
+          "quote": "It is well suited for survival under conditions of expeditious and extreme in light, temperature, and salt concentration that would be deleterious to many other microalgae",
+          "retrievedAt": "2026-12-08T19:08:45.888Z"
+        }
+      }
+    ],
+    "bloomPotential": null,
+    "knownToxins": null,
+    "aquacultureUse": [
+      {
+        "statement": "Haematococcus-derived astaxanthin is used to pigment the flesh of farmed salmonids, sea bream and shrimp, and the source calls its potential in aquaculture significant.",
+        "citation": {
+          "title": "Astaxanthin-Producing Green Microalga Haematococcus pluvialis: From Single Cell to High Value Commercial Products",
+          "publisher": "Frontiers in Plant Science",
+          "url": "https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2016.00531/full",
+          "quote": "Haematococcus astaxanthin has great potential in aquaculture industry, due to increasing consumer demands for natural products",
+          "retrievedAt": "2026-12-08T19:08:45.888Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "bloomPotential: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "knownToxins: no source found — no document supports this field for this taxon, so it is null rather than inferred."
+  ]
+}

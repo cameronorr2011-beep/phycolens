@@ -1,0 +1,239 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 7679569,
+  "targetKey": "oscillatoria",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Oscillatoria Vaucher ex Gomont, 1892",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7679569",
+        "retrievedAt": "2026-12-08T19:59:39.410Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Oscillatoria",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7679569",
+        "retrievedAt": "2026-12-08T19:59:39.410Z"
+      }
+    },
+    "authorship": {
+      "value": "Vaucher ex Gomont, 1892",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7679569",
+        "retrievedAt": "2026-12-08T19:59:39.410Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7679569",
+        "retrievedAt": "2026-12-08T19:59:39.410Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7679569",
+        "retrievedAt": "2026-12-08T19:59:39.410Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "kryptrådar",
+          "language": "swe",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "Осциллатория",
+          "language": "rus",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "ユレモ属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "顫藻屬",
+          "language": "zho",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7679569/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:59:39.410Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Bacteria",
+          "key": 3
+        },
+        {
+          "rank": "phylum",
+          "name": "Cyanobacteria",
+          "key": 68
+        },
+        {
+          "rank": "class",
+          "name": "Cyanobacteriia",
+          "key": 10774316
+        },
+        {
+          "rank": "order",
+          "name": "Cyanobacteriales",
+          "key": 10793096
+        },
+        {
+          "rank": "family",
+          "name": "Oscillatoriaceae",
+          "key": 2889
+        },
+        {
+          "rank": "genus",
+          "name": "Oscillatoria",
+          "key": 7679569
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/7679569",
+        "retrievedAt": "2026-12-08T19:59:39.410Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 20684,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=7679569&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:39.410Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "CO",
+          "name": "Colombia",
+          "records": 7303
+        },
+        {
+          "code": "BR",
+          "name": "Brazil",
+          "records": 2660
+        },
+        {
+          "code": "FR",
+          "name": "France",
+          "records": 1864
+        },
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 1321
+        },
+        {
+          "code": "TW",
+          "name": "Taiwan",
+          "records": 857
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=7679569&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:39.410Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "d49104a0-dcd5-409d-9477-006a475e5e5d",
+          "title": "Comunidad Ficoperifítica en el área de influencia del Proyecto Hidroeléctrico Ituango",
+          "records": 1786
+        },
+        {
+          "key": "9cc67633-537a-4acc-8d37-92feeaddb2cd",
+          "title": "Monitoreo Ambiental del Proyecto La Colosa",
+          "records": 1489
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:59:39.410Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "A state fact sheet places Oscillatoria in the shallow waters of lakes, ponds, ditches and slow-flowing rivers, favouring water rich in organic matter in summer.",
+        "citation": {
+          "title": "Oscillatoria fact sheet (identification guide)",
+          "publisher": "North Carolina Department of Environmental Quality, Division of Water Resources",
+          "url": "https://www.deq.nc.gov/water-resources/oscillatoria/open",
+          "quote": "Oscillatoria is found in the shallow waters of lakes, ponds, ditches, and slow flowing rivers.",
+          "retrievedAt": "2026-12-08T19:51:13.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "A review of microcystin detections in estuarine and marine waters lists Oscillatoria among microcystin-producing genera that may grow rapidly in saline environments.",
+        "citation": {
+          "title": "A review of microcystin detections in estuarine and marine waters: environmental implications and human health risk",
+          "publisher": "California Department of Water Resources (exhibit DWR-737)",
+          "url": "https://www.waterboards.ca.gov/waterrights/water_issues/programs/bay_delta/california_waterfix/exhibits/docs/petitioners_exhibit/dwr/DWR-737.pdf",
+          "quote": "Several common MC-producing genera (Anabaena, Anabaenopsis, Microcystis and Oscillatoria) may even display rapid growth rates in saline environments",
+          "retrievedAt": "2026-12-08T19:51:13.000Z"
+        }
+      }
+    ],
+    "bloomPotential": [
+      {
+        "statement": "Oscillatoria forms thin, motile mats that coat sediment and other submerged surfaces.",
+        "citation": {
+          "title": "Oscillatoria fact sheet (identification guide)",
+          "publisher": "North Carolina Department of Environmental Quality, Division of Water Resources",
+          "url": "https://www.deq.nc.gov/water-resources/oscillatoria/open",
+          "quote": "Its filaments are motile and weave into thin mats that coat sediment and other submerged surfaces.",
+          "retrievedAt": "2026-12-08T19:51:13.000Z"
+        }
+      }
+    ],
+    "knownToxins": [
+      {
+        "statement": "WHO lists Oscillatoria among the genera in which hepatotoxins are produced by various species, while noting that not all strains do so.",
+        "citation": {
+          "title": "Guidelines for Drinking-water Quality: background document on cyanobacterial toxins",
+          "publisher": "World Health Organization",
+          "url": "https://www.who.int/docs/default-source/wash-documents/wash-chemicals/cyanobacterial-toxins-background-document.pdf",
+          "quote": "The hepatotoxins are produced by various species within the genera Microcystis, Anabaena, Oscillatoria, Nodularia, Nostoc, Cylindrospermopsis, and Umezakia, although not all strains do so",
+          "retrievedAt": "2026-12-08T19:51:13.000Z"
+        }
+      }
+    ],
+    "aquacultureUse": null
+  },
+  "notes": [
+    "aquacultureUse: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "The bloom field describes benthic mat formation, not a planktonic surface bloom: Oscillatoria is a mat-forming genus and the source describes mats.",
+    "The toxin claim carries WHO's own qualifier that not all strains produce hepatotoxins."
+  ]
+}

@@ -1,8 +1,8 @@
 # Keys and environment variables
 
-Every environment variable this app reads, what it unlocks, and what happens without it. The short version: **the map, the live weather, the data and the /10 score need no keys at all.** The only variable worth setting is a moderator key you generate yourself.
+Every environment variable this app reads, what it unlocks, and what happens without it. The short version: **the map, the ground view, the live weather, the data and every score need no keys at all.** A moderator key is self-generated. Groq and the street-photo providers are optional and each has a template or a fallback.
 
-**TL;DR for tonight:** set one variable, `PHYCOLENS_MODERATOR_KEY`, and make its value yourself (`openssl rand -hex 32`). It costs nothing and needs no signup. Everything else either is already keyless or is paid and optional, so skip it.
+**TL;DR:** set `PHYCOLENS_MODERATOR_KEY` (`openssl rand -hex 32`) to action the review queue, and `GROQ_API_KEY` to let Groq write the readouts and review community edits. Neither costs anything to start, and neither can change a score. The review rules and fallback are in [edit-review.md](edit-review.md).
 
 Set server variables in **Sites → Secrets** (they are injected into the Worker at deploy time, never sent to the browser), then redeploy.
 
@@ -11,9 +11,11 @@ Set server variables in **Sites → Secrets** (they are injected into the Worker
 | Variable | What it unlocks | Required? | Free? | Create it at | If it is missing |
 | --- | --- | --- | --- | --- | --- |
 | `PHYCOLENS_MODERATOR_KEY` | Approve a site (which clears its "pending review" flag), hide or unhide a site, and hide a revision. The web UI uses approve/hide/unhide site and hide revision; unhide-revision and keyed edits that skip the queue exist only in the API. | Optional — but without it nobody can action the queue | **Yes.** You generate it yourself; there is no signup and no card. `openssl rand -hex 32` | No vendor URL. Sites → Secrets → add the variable with that value. | Review actions are disabled and their buttons greyed out. Everything else still works: edits save immediately and are marked **pending review** on the site and in `/moderation`. No request returns 503 at a reader. |
-| `OPENAI_API_KEY` | An optional 3-sentence prose summary, only when a request explicitly asks for `narrative=1`. It never changes the score. | Optional | **No.** The OpenAI API has no free tier, and the Freebuff API it defaults to is credit-based. | https://platform.openai.com/api-keys (or the Freebuff key at https://freebuff.com/account/api) | The narrative is silently omitted; the deterministic summary, the score and every input are unaffected. No error is shown. |
-| `PHYCOLENS_AI_BASE` | Overrides the chat-completions base URL (default `https://freebuff.com/api/v1/paid`). | Optional | Free to set, but pointless without a funded key | n/a — any OpenAI-compatible endpoint | Default base is used. |
-| `PHYCOLENS_AI_MODEL` | Overrides the model name (default `gpt-4o-mini`). | Optional | Free to set, but pointless without a funded key | n/a | Default model is used. |
+| `GROQ_API_KEY` (or `GROQ`; this project's saved key is named `phycolens`, and that name works too) | Two server-only jobs. (1) Writes the short readout on a clicked point, the plain-words methodology note and the species field notes. (2) Reviews a community edit against seven fixed rules and returns accept, decline or hold with a reason per rule. It never changes a score, a weight or the evidence. | Optional | **Yes**, free tier | https://console.groq.com/keys | Every readout uses its deterministic template text, and every community edit is held for a person with the reason shown in `/moderation`. The app works with no key. |
+| `GROQ_MODEL` | Overrides the Groq model name for both jobs. The default is set once, in `config/edit-review.mjs` (`openai/gpt-oss-20b`), and `lib/groq.ts` reads it from there. | Optional | Free to set | n/a | The default model is used. |
+| `PHYCOLENS_GROQ_BASE` | Overrides the Groq API base URL. Only useful for a mock in tests. | Optional | Free to set | n/a | `https://api.groq.com/openai/v1` is used. |
+| `MAPILLARY_TOKEN` | Offers a real street-level photo at the standing point when Mapillary has one within 60 m. | Optional | **Yes**, free developer token | https://www.mapillary.com/dashboard/developers | The ground view stays terrain and imagery tiles; the HUD says no street photo is available. |
+| `GOOGLE_STREETVIEW_KEY` (or `GOOGLE_MAPS_API_KEY` / `STREETVIEW_API_KEY`) | Offers a Google Street View still at the standing point. The image is proxied through `/api/streetimagery/photo`, so the key never reaches the browser. | Optional | **No.** Google Maps Platform bills per request after its credit. | https://console.cloud.google.com/google/maps-apis | Same fallback as Mapillary: the tile ground view, with a clear note. |
 | `PHYCOLENS_DB` | Local development only. Set to `local` to force the SQLite driver even when a Cloudflare context exists. | No — development only | Yes | n/a | The app uses the D1 binding when one exists, otherwise SQLite. |
 | `PHYCOLENS_SQLITE_PATH` | Local development only. Path for the SQLite file (default `.local-data/phycolens.db`). | No — development only | Yes | n/a | Default path is used. |
 
@@ -30,12 +32,14 @@ The Worker also receives platform bindings (`DB`, `ASSETS`, the incremental cach
 | AWS Terrain Tiles (Mapzen/NASA/USGS) | Elevation for 3D terrain and the ground view | No | Fetched through `/api/dem/[z]/[x]/[y]` because the bucket sends no CORS header. |
 | MapLibre GL JS, Cloudflare Sites + D1 | Rendering, hosting, database | No | Managed by the platform. |
 
-## Free, but not wired yet
+## Where each variable goes
 
-| Provider | What it would add | Why it is not in the list above |
-| --- | --- | --- |
-| Mapillary (free developer token, no card) | Photographic ground-level imagery at the drop-in point | `lib/ground-imagery.ts` is a documented hook, not an implementation. Until a server route and a key variable exist, setting a token would change nothing. |
+- **Project secrets (Freebuff Settings → Project settings → Secrets):** reach the build and the local `.env.local`. Good for `GROQ_API_KEY` while developing here.
+- **Sites → Secrets:** reach the deployed Worker. Set the same values there before a deploy, or the deployed site writes template text and offers no street photo.
+- `.env.local` is written by Freebuff from project secrets. Never commit it; it is already in `.gitignore`.
+
+The deploy does not include any `.env` file, and no key is ever sent to the browser.
 
 ## What is deliberately not suggested
 
-Paid imagery (Maxar/Google), paid geocoding, paid weather plans and any LLM key. None of them is needed for the map, the score, the confidence breakdown, the history or the live conditions, and the brief was free keys only.
+Paid satellite imagery (Maxar), paid geocoding and paid weather plans. None of them is needed for the map, the ground view, the score, the confidence breakdown, the history or the live conditions. Google Street View is supported but is the one provider that bills after its credit, so it is off unless a key is set.

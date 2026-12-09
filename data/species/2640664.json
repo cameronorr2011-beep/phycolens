@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 2640664,
+  "targetKey": "scenedesmus",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Scenedesmus Meyen, 1829",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2640664",
+        "retrievedAt": "2026-12-08T19:14:39.971Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Scenedesmus",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2640664",
+        "retrievedAt": "2026-12-08T19:14:39.971Z"
+      }
+    },
+    "authorship": {
+      "value": "Meyen, 1829",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2640664",
+        "retrievedAt": "2026-12-08T19:14:39.971Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2640664",
+        "retrievedAt": "2026-12-08T19:14:39.971Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2640664",
+        "retrievedAt": "2026-12-08T19:14:39.971Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "Microalgas verdes",
+          "language": "spa",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "Сценедесмус",
+          "language": "rus",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "セネデスムス属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2640664/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:14:39.971Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Plantae",
+          "key": 6
+        },
+        {
+          "rank": "phylum",
+          "name": "Chlorophyta",
+          "key": 36
+        },
+        {
+          "rank": "class",
+          "name": "Chlorophyceae",
+          "key": 329
+        },
+        {
+          "rank": "order",
+          "name": "Sphaeropleales",
+          "key": 7429582
+        },
+        {
+          "rank": "family",
+          "name": "Scenedesmaceae",
+          "key": 8795
+        },
+        {
+          "rank": "genus",
+          "name": "Scenedesmus",
+          "key": 2640664
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2640664",
+        "retrievedAt": "2026-12-08T19:14:39.971Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 44695,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2640664&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:39.971Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 13810
+        },
+        {
+          "code": "FR",
+          "name": "France",
+          "records": 5481
+        },
+        {
+          "code": "NL",
+          "name": "Netherlands",
+          "records": 5262
+        },
+        {
+          "code": "PL",
+          "name": "Poland",
+          "records": 3254
+        },
+        {
+          "code": "BR",
+          "name": "Brazil",
+          "records": 3163
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2640664&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:39.971Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "2cc3887f-73f3-4466-97f8-c85011314c2b",
+          "title": "River Murray Phytoplankton Monitoring",
+          "records": 13687
+        },
+        {
+          "key": "9ba38fd3-e318-4623-bb86-2c5b5131ce9d",
+          "title": "ICES Phytoplankton Community dataset",
+          "records": 5809
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:14:39.971Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Scenedesmaceae, the family containing Scenedesmus, are freshwater green microalgae commonly found in fresh water of moderate to polluted quality.",
+        "citation": {
+          "title": "Distribution and ecological habitat of Scenedesmus and related genera in some freshwater resources of Northern and North-Eastern Thailand",
+          "publisher": "Biodiversitas, 2017",
+          "url": "https://smujo.id/biodiv/article/view/2028",
+          "quote": "The family Scenedesmaceae is made up of freshwater green microalgae that are commonly found in bodies of freshwater, particularly in water of moderate to polluted water quality.",
+          "retrievedAt": "2026-12-08T19:09:00.204Z"
+        }
+      },
+      {
+        "statement": "In a Thai survey, Scenedesmus and related genera occurred from oligo-mesotrophic to eutrophic water bodies.",
+        "citation": {
+          "title": "Distribution and ecological habitat of Scenedesmus and related genera in some freshwater resources of Northern and North-Eastern Thailand",
+          "publisher": "Biodiversitas, 2017",
+          "url": "https://smujo.id/biodiv/article/view/2028",
+          "quote": "The taxa were found in the oligo-mesotrophic to the eutrophic status.",
+          "retrievedAt": "2026-12-08T19:09:00.204Z"
+        }
+      }
+    ],
+    "salinityTolerance": null,
+    "bloomPotential": null,
+    "knownToxins": null,
+    "aquacultureUse": [
+      {
+        "statement": "Scenedesmus sp. included at 5% in a compound diet for rainbow trout juveniles did not negatively affect growth or feed efficiency.",
+        "citation": {
+          "title": "The Inclusion of the Microalga Scenedesmus sp. in Diets for Rainbow Trout, Onchorhynchus mykiss, Juveniles",
+          "publisher": "Animals (MDPI), 2020",
+          "url": "https://www.mdpi.com/2076-2615/10/9/1656",
+          "quote": "The inclusion of the green microalga Scenedesmus sp. at 5% in a compound diet (48% protein, 18% lipid) for juveniles of rainbow trout, which resulted in 24.4 and 7.6% of FM and FO replacement, respectively, did not negatively affect growth performance and feed efficiency parameters.",
+          "retrievedAt": "2026-12-08T19:09:00.204Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "salinityTolerance: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "bloomPotential: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "knownToxins: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "The Biodiversitas full text loads in a browser but the publisher (smujo.id) answers 403 to scripted requests without a browser user-agent; that is an access quirk of the host, not a dead link.",
+    "No source was found for salinity tolerance in Scenedesmus, so that field is null.",
+    "No source was found for bloom formation by Scenedesmus, so bloomPotential is null.",
+    "No source was found for toxins produced by Scenedesmus, so knownToxins is null. The wastewater-nutrient-removal literature was read but it is about treatment performance and does not support a biology field."
+  ]
+}

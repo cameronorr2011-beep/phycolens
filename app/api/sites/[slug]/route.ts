@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { ensureDb, getDb, type RatingRow, type RevisionRow, type SiteRow } from "@/lib/db";
 import { toSite } from "@/lib/site-view";
-import { editorName, fingerprint, rateLimit, reviewState, sanitiseSiteInput } from "@/lib/api";
+import { editorName, fingerprint, moderatorKeyMatches, rateLimit, sanitiseSiteInput } from "@/lib/api";
+import { buildEditReviewInput, moderatorReview, reviewDeclineMessage, reviewEdit } from "@/lib/edits/review";
+import { findAcceptedDuplicate, saveEditReview } from "@/lib/edits/store";
 import type { SitePayload } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -76,7 +78,38 @@ export async function PATCH(request: Request, context: { params: Promise<{ slug:
   const summary = typeof body.summary === "string" && body.summary.trim() ? body.summary.trim().slice(0, 300) : "Updated site details";
   const now = new Date().toISOString();
   const nextRev = loaded.row.current_revision + 1;
-  const merged: SitePayload = { ...JSON.parse(loaded.row.payload), ...changes, editor, ...reviewState(request, nextRev, now) };
+  const merged: SitePayload = { ...JSON.parse(loaded.row.payload), ...changes, editor };
+
+  // Groq reviews the text before it becomes visible. The moderator key skips
+  // the machine, because a person always overrides it.
+  const reviewInput = await buildEditReviewInput({ ...merged, summary });
+  const trusted = moderatorKeyMatches(request);
+  const duplicate = trusted ? null : await findAcceptedDuplicate(db, reviewInput.textKey);
+  const review = trusted
+    ? moderatorReview("Edit submitted with the moderator key; the machine review was skipped.")
+    : await reviewEdit(reviewInput, duplicate ? { id: duplicate.id, summary: duplicate.summary } : null);
+  const reviewId = crypto.randomUUID();
+
+  if (review.verdict === "decline") {
+    await saveEditReview(db, {
+      id: reviewId,
+      siteSlug: slug,
+      revision: null,
+      baseRevision: loaded.row.current_revision,
+      editor,
+      summary,
+      review,
+      proposed: merged,
+      textKey: reviewInput.textKey,
+      createdAt: now,
+    });
+    return NextResponse.json({ error: reviewDeclineMessage(review), review, declined: true }, { status: 422 });
+  }
+
+  const held = review.verdict === "hold";
+  merged.reviewPending = held;
+  merged.reviewPendingRevision = held ? nextRev : null;
+  merged.reviewPendingAt = held ? now : null;
 
   const lat = typeof merged.lat === "number" ? merged.lat : loaded.row.lat;
   const lon = typeof merged.lon === "number" ? merged.lon : loaded.row.lon;
@@ -101,6 +134,19 @@ export async function PATCH(request: Request, context: { params: Promise<{ slug:
     },
   ]);
 
+  await saveEditReview(db, {
+    id: reviewId,
+    siteSlug: slug,
+    revision: nextRev,
+    baseRevision: loaded.row.current_revision,
+    editor,
+    summary,
+    review,
+    proposed: merged,
+    textKey: reviewInput.textKey,
+    createdAt: now,
+  });
+
   const refreshed = await loadSite(slug);
-  return NextResponse.json({ site: refreshed?.site, revision: nextRev });
+  return NextResponse.json({ site: refreshed?.site, revision: nextRev, review });
 }

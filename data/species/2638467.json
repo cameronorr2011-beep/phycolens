@@ -1,0 +1,230 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 2638467,
+  "targetKey": "chlorella",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Chlorella M.Beijerinck, 1890",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2638467",
+        "retrievedAt": "2026-12-08T19:14:24.981Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Chlorella",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2638467",
+        "retrievedAt": "2026-12-08T19:14:24.981Z"
+      }
+    },
+    "authorship": {
+      "value": "M.Beijerinck, 1890",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2638467",
+        "retrievedAt": "2026-12-08T19:14:24.981Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2638467",
+        "retrievedAt": "2026-12-08T19:14:24.981Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2638467",
+        "retrievedAt": "2026-12-08T19:14:24.981Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "Chlorelė",
+          "language": "lit",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "Klorella",
+          "language": "est",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "Klorelo",
+          "language": "epo",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "Хларэла",
+          "language": "bel",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2638467/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:14:24.981Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Plantae",
+          "key": 6
+        },
+        {
+          "rank": "phylum",
+          "name": "Chlorophyta",
+          "key": 36
+        },
+        {
+          "rank": "class",
+          "name": "Trebouxiophyceae",
+          "key": 332
+        },
+        {
+          "rank": "order",
+          "name": "Chlorellales",
+          "key": 1359
+        },
+        {
+          "rank": "family",
+          "name": "Chlorellaceae",
+          "key": 4852
+        },
+        {
+          "rank": "genus",
+          "name": "Chlorella",
+          "key": 2638467
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2638467",
+        "retrievedAt": "2026-12-08T19:14:24.981Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 4216,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2638467&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:24.981Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "UA",
+          "name": "Ukraine",
+          "records": 443
+        },
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 423
+        },
+        {
+          "code": "NL",
+          "name": "Netherlands",
+          "records": 404
+        },
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 338
+        },
+        {
+          "code": "GB",
+          "name": "United Kingdom",
+          "records": 304
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2638467&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:24.981Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "698acdc4-d9fb-42dd-a2a2-71042f4fa624",
+          "title": "Algae of the soils of Ukraine",
+          "records": 423
+        },
+        {
+          "key": "37f48e00-1fe8-11dc-b461-b8a03c50a862",
+          "title": "Dutch Foundation for Applied Water Research (STOWA) - Limnodata Neerlandica",
+          "records": 389
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:14:24.981Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "The genus Chlorella includes species in freshwater lakes, soil, marine and brackish water and terrestrial habitats, and some are symbionts of lichens, protozoa and invertebrates.",
+        "citation": {
+          "title": "Adaptation to Aquatic and Terrestrial Environments in Chlorella vulgaris (Chlorophyta)",
+          "publisher": "Frontiers in Microbiology, 2020",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7593248/",
+          "quote": "The genus comprises species in freshwater lakes, soil, marine, brackish and terrestrial habitats, and some species are also symbionts of lichens, protozoa and invertebrates",
+          "retrievedAt": "2026-12-08T19:08:37.684Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "A study of Chlorella vulgaris as a fish-feed protein source describes the species as able to thrive in both fresh and marine water.",
+        "citation": {
+          "title": "Chlorella vulgaris as Protein Source in the Diets of African Catfish Clarias gariepinus",
+          "publisher": "Fishes (MDPI), 2017",
+          "url": "https://www.mdpi.com/2410-3888/2/4/17",
+          "quote": "can thrive in both fresh and marine water",
+          "retrievedAt": "2026-12-08T19:08:37.684Z"
+        }
+      }
+    ],
+    "bloomPotential": null,
+    "knownToxins": null,
+    "aquacultureUse": [
+      {
+        "statement": "Chlorella is among the most widely used microalgae in fish diets.",
+        "citation": {
+          "title": "Chlorella vulgaris as Protein Source in the Diets of African Catfish Clarias gariepinus",
+          "publisher": "Fishes (MDPI), 2017",
+          "url": "https://www.mdpi.com/2410-3888/2/4/17",
+          "quote": "Chlorella is one of the most utilized microalgae in fish diets",
+          "retrievedAt": "2026-12-08T19:08:37.684Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "bloomPotential: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "knownToxins: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "No source was found stating a quantitative salinity range for the genus, so the salinity field carries only the qualitative fresh/marine statement.",
+    "No source was found for bloom formation by Chlorella, so bloomPotential is null.",
+    "No source was found for toxins produced by Chlorella, so knownToxins is null."
+  ]
+}

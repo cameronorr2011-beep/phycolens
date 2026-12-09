@@ -1,0 +1,218 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 3202413,
+  "targetKey": "cryptomonas",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Cryptomonas Ehrenberg, 1831",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202413",
+        "retrievedAt": "2026-12-08T20:00:10.663Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Cryptomonas",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202413",
+        "retrievedAt": "2026-12-08T20:00:10.663Z"
+      }
+    },
+    "authorship": {
+      "value": "Ehrenberg, 1831",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202413",
+        "retrievedAt": "2026-12-08T20:00:10.663Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202413",
+        "retrievedAt": "2026-12-08T20:00:10.663Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202413",
+        "retrievedAt": "2026-12-08T20:00:10.663Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "rekylalg",
+          "language": "swe",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "クリプトモナス属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202413/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T20:00:10.663Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Chromista",
+          "key": 4
+        },
+        {
+          "rank": "phylum",
+          "name": "Cryptophyta",
+          "key": 69
+        },
+        {
+          "rank": "class",
+          "name": "Cryptophyceae",
+          "key": 257
+        },
+        {
+          "rank": "order",
+          "name": "Cryptomonadales",
+          "key": 1081
+        },
+        {
+          "rank": "family",
+          "name": "Cryptomonadaceae",
+          "key": 7116
+        },
+        {
+          "rank": "genus",
+          "name": "Cryptomonas",
+          "key": 3202413
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202413",
+        "retrievedAt": "2026-12-08T20:00:10.663Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 69204,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3202413&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:10.663Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "NL",
+          "name": "Netherlands",
+          "records": 28184
+        },
+        {
+          "code": "BR",
+          "name": "Brazil",
+          "records": 7513
+        },
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 7203
+        },
+        {
+          "code": "PL",
+          "name": "Poland",
+          "records": 4481
+        },
+        {
+          "code": "NZ",
+          "name": "New Zealand",
+          "records": 2655
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3202413&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:10.663Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "37f48e00-1fe8-11dc-b461-b8a03c50a862",
+          "title": "Dutch Foundation for Applied Water Research (STOWA) - Limnodata Neerlandica",
+          "records": 27168
+        },
+        {
+          "key": "9ba38fd3-e318-4623-bb86-2c5b5131ce9d",
+          "title": "ICES Phytoplankton Community dataset",
+          "records": 11380
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T20:00:10.663Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "The genus Cryptomonas is restricted to freshwater habitats.",
+        "citation": {
+          "title": "Ecology of Cryptophytes",
+          "publisher": "University of Cologne, Cryptophyte research pages (Hoef-Emden)",
+          "url": "https://uni-koeln.de/~aeb25/ecology.html",
+          "quote": "The genus Cryptomonas is restricted to freshwater habitats and comprises bright brownish, dark brownish to olive coloured species (Klaveness 1988; Hoef-Emden and Melkonian 2003).",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": null,
+    "bloomPotential": [
+      {
+        "statement": "Cryptophytes, the group containing Cryptomonas, can form blooms, and those blooms are not known to cause harm.",
+        "citation": {
+          "title": "Ecology of Cryptophytes",
+          "publisher": "University of Cologne, Cryptophyte research pages (Hoef-Emden)",
+          "url": "https://uni-koeln.de/~aeb25/ecology.html",
+          "quote": "Marine as well as freshwater cryptophytes may form blooms, but different from toxin-producing dinoflagellates or Cyanobacteria, cryptophyte blooms are not known to cause harm (Pedrós-Alió et al. 1987; Pithart 1997; Hammer et al. 2002; Al-Najjar et al. 2007).",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ],
+    "knownToxins": [
+      {
+        "statement": "Cryptophytes are described as non-toxic planktonic flagellates; no toxin is attributed to the group.",
+        "citation": {
+          "title": "Ecology of Cryptophytes",
+          "publisher": "University of Cologne, Cryptophyte research pages (Hoef-Emden)",
+          "url": "https://uni-koeln.de/~aeb25/ecology.html",
+          "quote": "As photosynthetic organisms they contribute to carbon dioxide fixation and as non-toxic planktonic flagellates they constitute important prey in the food chain.",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ],
+    "aquacultureUse": null
+  },
+  "notes": [
+    "salinityTolerance: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "aquacultureUse: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "The bloom and toxin statements are about cryptophytes as a group, not about Cryptomonas alone; both statements say so."
+  ]
+}

@@ -1,12 +1,25 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import maplibregl from "maplibre-gl";
+import StreetPhoto from "./StreetPhoto";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { bearingToCompass, formatCoord, offsetPoint } from "@/lib/geo";
 import type { EnvironmentSnapshot, SiteListItem } from "@/lib/types";
+import { EVIDENCE, EVIDENCE_META } from "@/lib/evidence";
+import { liveStateLabel, type CameraLiveness, type LiveCamera } from "@/lib/live-cameras";
 
 export type MapMode = "explore" | "find" | "person" | "add";
+
+/** A dated, keyless Sentinel-2 true-colour crop pinned to a searched box. */
+export interface ImageryOverlay {
+  url: string;
+  /** [west, south, east, north] the image is stretched across. */
+  bounds: [number, number, number, number];
+  date: string;
+  attribution: string;
+}
 
 export interface FocusTarget {
   lat: number;
@@ -14,6 +27,8 @@ export interface FocusTarget {
   zoom?: number;
   pitch?: number;
   bearing?: number;
+  /** When present, fit the bounds (search results) instead of a fixed zoom. */
+  bbox?: [number, number, number, number];
 }
 
 interface Props {
@@ -24,6 +39,7 @@ interface Props {
   person: { lat: number; lon: number } | null;
   firstPerson: boolean;
   projection: "globe" | "mercator";
+  imagery: ImageryOverlay | null;
   personEnvironment: EnvironmentSnapshot | null;
   personEnvLoading: boolean;
   personEnvError: string | null;
@@ -34,11 +50,97 @@ interface Props {
   onDropPerson: () => void;
   onExitFirstPerson: () => void;
   onCamera?: (c: { lat: number; lon: number; zoom: number; pitch: number; bearing: number }) => void;
+  cameras: LiveCamera[];
+  liveness: Record<string, CameraLiveness>;
+  camerasVisible: boolean;
+  liveOnly: boolean;
+  selectedCameraId: string | null;
+  evidenceVisible: boolean;
+  evidenceGenus: string;
+  areaClusterIndices: number[];
+  selectedClusterIndex: number | null;
+  colorByGenus: boolean;
+  bloom: { dataUrl: string; bbox: [number, number, number, number]; visible: boolean } | null;
+  onSelectCamera: (id: string) => void;
+  onSelectCluster: (index: number) => void;
+  /** An empty-map click: fly to the point and stand there, in person. */
+  onTravel: (lat: number, lon: number) => void;
+  /** Open the water-body panel for the point he is standing on. */
+  onWaterHere: (lat: number, lon: number) => void;
+  onBloomError?: (message: string | null) => void;
 }
 
 const IMAGERY_TILES = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}";
 // Proxied through /api/dem so the tiles arrive same-origin with CORS headers.
 const DEM_TILES = "/api/dem/{z}/{x}/{y}";
+const VECTOR_TILES = "https://tiles.openfreemap.org/planet";
+
+// 1 × 1 transparent PNG. The bloom ImageSource is replaced with the computed
+// NDCI raster at runtime; shipping a placeholder keeps the style valid first.
+const TRANSPARENT_PNG =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==";
+
+const STATE_COLOR = [
+  "match",
+  ["get", "state"],
+  "live",
+  "#35e0c4",
+  "snapshot",
+  "#f4b740",
+  "unavailable",
+  "#fb7185",
+  "#9dbac4",
+] as any;
+
+const AREA_COLOR = "#3ef08a";
+
+// A live feed is materially bigger and brighter than a still. The labels are
+// still present for every state, but snapshots and failures recede.
+const CAMERA_RADIUS = ["match", ["get", "state"], "live", 7.5, "snapshot", 3.2, "unavailable", 3, 3.4] as any;
+const CAMERA_OPACITY = ["match", ["get", "state"], "live", 1, "snapshot", 0.48, "unavailable", 0.38, 0.55] as any;
+const CAMERA_STROKE = ["match", ["get", "state"], "live", 2, "snapshot", 0.8, "unavailable", 0.8, 0.8] as any;
+const CAMERA_BADGE_SIZE = ["match", ["get", "state"], "live", 9, "snapshot", 7, "unavailable", 7, 7] as any;
+const CAMERA_BADGE_OPACITY = ["match", ["get", "state"], "live", 1, "snapshot", 0.55, "unavailable", 0.5, 0.7] as any;
+
+const KIND_COLOR = [
+  "match",
+  ["get", "kind"],
+  "data",
+  "#f4b740",
+  "editorial",
+  "#a78bfa",
+  "community",
+  "#7dd3fc",
+  "#35e0c4",
+] as any;
+
+// Ten distinguishable colours for the target genera. These are a reading aid,
+// not a biological classification.
+const GENUS_COLOR = [
+  "match",
+  ["get", "genus"],
+  "arthrospira",
+  "#f4b740",
+  "chlorella",
+  "#35e0c4",
+  "nannochloropsis",
+  "#7dd3fc",
+  "dunaliella",
+  "#fb7185",
+  "haematococcus",
+  "#f97316",
+  "porphyridium",
+  "#e879f9",
+  "tetraselmis",
+  "#a3e635",
+  "tisochrysis",
+  "#a78bfa",
+  "botryococcus",
+  "#facc15",
+  "scenedesmus",
+  "#2dd4bf",
+  "#9dbac4",
+] as any;
 
 const STYLE: any = {
   version: 8,
@@ -64,6 +166,11 @@ const STYLE: any = {
       maxzoom: 10,
       attribution: "Elevation: AWS Terrain Tiles (Mapzen)",
     },
+    openmaptiles: {
+      type: "vector",
+      url: VECTOR_TILES,
+      attribution: "Water: © OpenStreetMap contributors · OpenFreeMap · ODbL",
+    },
   },
   layers: [
     { id: "background", type: "background", paint: { "background-color": "#04070c" } },
@@ -83,6 +190,16 @@ const STYLE: any = {
       id: "shade",
       type: "background",
       paint: { "background-color": "#04202a", "background-opacity": 0.22 },
+    },
+    // A faint global water tint from planet-wide OSM vector tiles. It is a
+    // static tile build, not a live water extent, and the click panel asks
+    // Nominatim for the actual polygon rather than trusting the tile.
+    {
+      id: "water-tiles",
+      type: "fill",
+      source: "openmaptiles",
+      "source-layer": "water",
+      paint: { "fill-color": "#0d4650", "fill-opacity": 0.26 },
     },
   ],
 };
@@ -173,6 +290,181 @@ export default function MapCanvas(props: Props) {
         /* sky is cosmetic */
       }
 
+      // Bloom raster placeholder, above imagery and water, below pins.
+      map.addSource("bloom", {
+        type: "image",
+        url: TRANSPARENT_PNG,
+        // MapLibre image coordinates: top-left, top-right, bottom-right, bottom-left.
+        coordinates: [
+          [-83.4, 41.84],
+          [-83.25, 41.84],
+          [-83.25, 41.72],
+          [-83.4, 41.72],
+        ],
+      });
+      map.addLayer({
+        id: "bloom-layer",
+        type: "raster",
+        source: "bloom",
+        paint: { "raster-opacity": 0, "raster-fade-duration": 0 },
+      });
+
+      // All 476 occurrence clusters, shown only in evidence view. They are a
+      // separate layer from the 266 data-derived sites on purpose: this is the
+      // fuller evidence index, including clusters too small to be a site.
+      map.addSource("evidence", {
+        type: "geojson",
+        attribution: "Occurrence evidence: GBIF + OBIS",
+        data: {
+          type: "FeatureCollection",
+          features: EVIDENCE.map((cluster, index) => ({
+            type: "Feature" as const,
+            geometry: { type: "Point" as const, coordinates: [cluster.lon, cluster.lat] },
+            properties: {
+              ei: index,
+              genus: cluster.primaryGenus,
+              records: cluster.records,
+              name: [cluster.region, cluster.country].filter(Boolean).join(", ") || "open-water cluster",
+              r: 3 + Math.min(13, Math.log10(1 + cluster.records) * 7),
+            },
+          })),
+        },
+      });
+      map.addLayer({
+        id: "evidence-halo",
+        type: "circle",
+        source: "evidence",
+        layout: { visibility: "none" },
+        paint: {
+          "circle-radius": ["+", ["get", "r"], 5],
+          "circle-color": GENUS_COLOR,
+          "circle-opacity": 0.12,
+          "circle-blur": 1,
+        },
+      });
+      map.addLayer({
+        id: "evidence-points",
+        type: "circle",
+        source: "evidence",
+        layout: { visibility: "none" },
+        paint: {
+          "circle-radius": ["get", "r"],
+          "circle-color": GENUS_COLOR,
+          "circle-stroke-color": "#04070c",
+          "circle-stroke-width": 0.8,
+          "circle-opacity": 0.85,
+        },
+      });
+      map.addLayer({
+        id: "evidence-selected",
+        type: "circle",
+        source: "evidence",
+        layout: { visibility: "none" },
+        filter: ["==", ["get", "ei"], -1],
+        paint: {
+          "circle-radius": ["+", ["get", "r"], 4],
+          "circle-color": "rgba(0,0,0,0)",
+          "circle-stroke-color": "#e8f5f7",
+          "circle-stroke-width": 1.8,
+        },
+      });
+
+      // The curated live layer. Pins are coloured by evidence, not by provider,
+      // and the badge text is the state itself.
+      map.addSource("live-cameras", {
+        type: "geojson",
+        attribution: "Cameras: TfL JamCams · Caltrans CCTV",
+        data: { type: "FeatureCollection", features: [] },
+      });
+      map.addLayer({
+        id: "live-camera-halo",
+        type: "circle",
+        source: "live-cameras",
+        paint: {
+          "circle-radius": ["match", ["get", "state"], "live", 18, "snapshot", 7, "unavailable", 6, 8],
+          "circle-color": STATE_COLOR,
+          "circle-opacity": ["match", ["get", "state"], "live", 0.24, "snapshot", 0.07, "unavailable", 0.05, 0.07],
+          "circle-blur": 1,
+        },
+      });
+      map.addLayer({
+        id: "live-camera-points",
+        type: "circle",
+        source: "live-cameras",
+        paint: {
+          "circle-radius": CAMERA_RADIUS,
+          "circle-color": STATE_COLOR,
+          "circle-stroke-color": ["match", ["get", "state"], "live", "#eafff9", "#04070c"],
+          "circle-stroke-width": CAMERA_STROKE,
+          "circle-opacity": CAMERA_OPACITY,
+        },
+      });
+      map.addLayer({
+        id: "live-camera-live-ring",
+        type: "circle",
+        source: "live-cameras",
+        filter: ["==", ["get", "state"], "live"],
+        paint: {
+          "circle-radius": 11,
+          "circle-color": "rgba(0,0,0,0)",
+          "circle-stroke-color": "#7dffe7",
+          "circle-stroke-width": 2,
+          "circle-opacity": 0.9,
+        },
+      });
+      map.addLayer({
+        id: "live-camera-selected",
+        type: "circle",
+        source: "live-cameras",
+        filter: ["==", ["get", "id"], ""],
+        paint: {
+          "circle-radius": 9,
+          "circle-color": "rgba(0,0,0,0)",
+          "circle-stroke-color": "#e8f5f7",
+          "circle-stroke-width": 2,
+        },
+      });
+      map.addLayer({
+        id: "live-camera-badges",
+        type: "symbol",
+        source: "live-cameras",
+        minzoom: 1.1,
+        layout: {
+          "text-field": ["get", "badge"],
+          "text-size": CAMERA_BADGE_SIZE,
+          "text-offset": [0, 1.15],
+          "text-anchor": "top",
+          "text-font": ["Noto Sans Regular"],
+          "text-allow-overlap": false,
+        },
+        paint: {
+          "text-color": STATE_COLOR,
+          "text-opacity": CAMERA_BADGE_OPACITY,
+          "text-halo-color": "#04070c",
+          "text-halo-width": 1.8,
+        },
+      });
+      map.addLayer({
+        id: "live-camera-labels",
+        type: "symbol",
+        source: "live-cameras",
+        minzoom: 5.5,
+        filter: ["==", ["get", "state"], "live"],
+        layout: {
+          "text-field": ["get", "name"],
+          "text-size": 10,
+          "text-offset": [0, -1.35],
+          "text-anchor": "bottom",
+          "text-font": ["Noto Sans Regular"],
+          "text-allow-overlap": false,
+        },
+        paint: {
+          "text-color": "#7dffe7",
+          "text-halo-color": "#04070c",
+          "text-halo-width": 1.5,
+        },
+      });
+
       map.addSource("sites", {
         type: "geojson",
         data: { type: "FeatureCollection", features: [] },
@@ -183,18 +475,8 @@ export default function MapCanvas(props: Props) {
         source: "sites",
         paint: {
           "circle-radius": ["+", ["get", "r"], 7],
-          "circle-color": [
-            "match",
-            ["get", "kind"],
-            "data",
-            "#f4b740",
-            "editorial",
-            "#a78bfa",
-            "community",
-            "#7dd3fc",
-            "#35e0c4",
-          ],
-          "circle-opacity": 0.16,
+          "circle-color": KIND_COLOR,
+          "circle-opacity": 0.1,
           "circle-blur": 1,
         },
       });
@@ -204,20 +486,10 @@ export default function MapCanvas(props: Props) {
         source: "sites",
         paint: {
           "circle-radius": ["get", "r"],
-          "circle-color": [
-            "match",
-            ["get", "kind"],
-            "data",
-            "#f4b740",
-            "editorial",
-            "#a78bfa",
-            "community",
-            "#7dd3fc",
-            "#35e0c4",
-          ],
-          "circle-stroke-color": "#04070c",
-          "circle-stroke-width": 1.1,
-          "circle-opacity": 0.92,
+          "circle-color": "rgba(4,7,12,0.55)",
+          "circle-stroke-color": KIND_COLOR,
+          "circle-stroke-width": 1.6,
+          "circle-opacity": 0.95,
         },
       });
       map.addLayer({
@@ -252,6 +524,65 @@ export default function MapCanvas(props: Props) {
         },
       });
 
+      // Green evidence for the area the reader searched. This is a separate
+      // source from the global genus-coloured evidence view, so the search
+      // result can stay green while genus colours remain available elsewhere.
+      map.addSource("area-evidence", {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      });
+      map.addLayer({
+        id: "area-evidence-halo",
+        type: "circle",
+        source: "area-evidence",
+        layout: { visibility: "none" },
+        paint: {
+          "circle-radius": ["+", ["get", "r"], 7],
+          "circle-color": AREA_COLOR,
+          "circle-opacity": 0.16,
+          "circle-blur": 1,
+        },
+      });
+      map.addLayer({
+        id: "area-evidence-points",
+        type: "circle",
+        source: "area-evidence",
+        layout: { visibility: "none" },
+        paint: {
+          "circle-radius": ["+", ["get", "r"], 1.5],
+          "circle-color": AREA_COLOR,
+          "circle-stroke-color": "#04140a",
+          "circle-stroke-width": 1.2,
+          "circle-opacity": 0.96,
+        },
+      });
+      map.addLayer({
+        id: "area-evidence-selected",
+        type: "circle",
+        source: "area-evidence",
+        layout: { visibility: "none" },
+        filter: ["==", ["get", "ei"], -1],
+        paint: {
+          "circle-radius": ["+", ["get", "r"], 5],
+          "circle-color": "rgba(0,0,0,0)",
+          "circle-stroke-color": "#eafff9",
+          "circle-stroke-width": 2,
+        },
+      });
+
+      // Keep the live cameras on top of every habitat layer. The live ring is
+      // the at-a-glance signal; snapshots and failures are deliberately small.
+      for (const id of [
+        "live-camera-halo",
+        "live-camera-points",
+        "live-camera-live-ring",
+        "live-camera-selected",
+        "live-camera-badges",
+        "live-camera-labels",
+      ]) {
+        if (map.getLayer(id)) map.moveLayer(id);
+      }
+
       setReady(true);
       const c = map.getCenter();
       setCam({ zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing(), elevation: elevAt(map, c.lat, c.lng), lat: c.lat, lon: c.lng });
@@ -277,6 +608,23 @@ export default function MapCanvas(props: Props) {
     popupRef.current = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12 });
 
     map.on("click", (e) => {
+      const camera = map.queryRenderedFeatures(e.point, { layers: ["live-camera-points"] })[0];
+      if (camera?.properties?.id) {
+        cb.current.onSelectCamera(String(camera.properties.id));
+        return;
+      }
+      const area = map.queryRenderedFeatures(e.point, { layers: ["area-evidence-points"] })[0];
+      if (area?.properties?.ei != null) {
+        cb.current.onSelectCluster(Number(area.properties.ei));
+        return;
+      }
+      if (cb.current.evidenceVisible) {
+        const evidence = map.queryRenderedFeatures(e.point, { layers: ["evidence-points"] })[0];
+        if (evidence?.properties?.ei != null) {
+          cb.current.onSelectCluster(Number(evidence.properties.ei));
+          return;
+        }
+      }
       const features = map.queryRenderedFeatures(e.point, { layers: ["sites-circle"] });
       const slug = features[0]?.properties?.slug;
       if (slug) {
@@ -286,6 +634,7 @@ export default function MapCanvas(props: Props) {
       if (modeRef.current === "find") cb.current.onPickPoint(e.lngLat.lat, e.lngLat.lng, elevAt(map, e.lngLat.lat, e.lngLat.lng));
       else if (modeRef.current === "add") cb.current.onAddPoint(e.lngLat.lat, e.lngLat.lng);
       else if (modeRef.current === "person") cb.current.onPersonMove(e.lngLat.lat, e.lngLat.lng, elevAt(map, e.lngLat.lat, e.lngLat.lng));
+      else cb.current.onTravel(e.lngLat.lat, e.lngLat.lng);
     });
 
     const showPopup = (e: maplibregl.MapMouseEvent & { features?: maplibregl.MapGeoJSONFeature[] }) => {
@@ -307,6 +656,62 @@ export default function MapCanvas(props: Props) {
       if (modeRef.current === "explore") showPopup(e as any);
     });
     map.on("mouseleave", "sites-circle", () => {
+      map.getCanvas().style.cursor = "";
+      popupRef.current?.remove();
+    });
+
+    map.on("mousemove", "live-camera-points", (e) => {
+      const feature = e.features?.[0];
+      if (!feature || !popupRef.current) return;
+      map.getCanvas().style.cursor = "pointer";
+      const properties = feature.properties as any;
+      popupRef.current
+        .setLngLat(e.lngLat)
+        .setHTML(
+          `<div style="font-weight:600;margin-bottom:2px">${String(properties.name).replace(/[<>&]/g, "")}</div>` +
+            `<div style="color:#9dbac4;font-size:11px">${String(properties.badge)} · fixed public camera</div>`,
+        )
+        .addTo(map);
+    });
+    map.on("mouseleave", "live-camera-points", () => {
+      map.getCanvas().style.cursor = "";
+      popupRef.current?.remove();
+    });
+
+    map.on("mousemove", "area-evidence-points", (e) => {
+      const feature = e.features?.[0];
+      if (!feature || !popupRef.current) return;
+      map.getCanvas().style.cursor = "pointer";
+      const properties = feature.properties as any;
+      popupRef.current
+        .setLngLat(e.lngLat)
+        .setHTML(
+          `<div style="font-weight:600;margin-bottom:2px">${String(properties.name).replace(/[<>&]/g, "")}</div>` +
+            `<div style="color:#9dbac4;font-size:11px">${Number(properties.records)} target-genus records</div>` +
+            `<div style="color:#3ef08a;font-size:10px">in this search area · click for all inputs</div>`,
+        )
+        .addTo(map);
+    });
+    map.on("mouseleave", "area-evidence-points", () => {
+      map.getCanvas().style.cursor = "";
+      popupRef.current?.remove();
+    });
+
+    map.on("mousemove", "evidence-points", (e) => {
+      const feature = e.features?.[0];
+      if (!feature || !popupRef.current) return;
+      map.getCanvas().style.cursor = "pointer";
+      const properties = feature.properties as any;
+      popupRef.current
+        .setLngLat(e.lngLat)
+        .setHTML(
+          `<div style="font-weight:600;margin-bottom:2px">${String(properties.name).replace(/[<>&]/g, "")}</div>` +
+            `<div style="color:#9dbac4;font-size:11px">${Number(properties.records)} target-genus records</div>` +
+            `<div style="color:#6f8f99;font-size:10px">GBIF + OBIS · harvested ${EVIDENCE_META.generatedAt.slice(0, 10)}</div>`,
+        )
+        .addTo(map);
+    });
+    map.on("mouseleave", "evidence-points", () => {
       map.getCanvas().style.cursor = "";
       popupRef.current?.remove();
     });
@@ -333,6 +738,7 @@ export default function MapCanvas(props: Props) {
           slug: s.slug,
           name: s.name,
           kind: s.kind,
+          genus: s.primaryGenus ?? "",
           records: s.records,
           r: 4 + Math.min(15, Math.sqrt(Math.max(1, s.records)) * 0.95),
         },
@@ -343,6 +749,41 @@ export default function MapCanvas(props: Props) {
     else map.once("load", apply);
   }, [props.sites, ready]);
 
+  // --- dated Sentinel-2 true-colour overlay --------------------------------
+  // One image per acquisition rather than an XYZ pyramid: a scene is a single
+  // dated observation, and an image source keeps the date provably attached to
+  // the pixels on screen. It sits under the site markers so they stay clickable.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current) return;
+    const apply = () => {
+      if (map.getLayer("sentinel-truecolour")) map.removeLayer("sentinel-truecolour");
+      if (map.getSource("sentinel-truecolour")) map.removeSource("sentinel-truecolour");
+      if (!props.imagery) return;
+      const [west, south, east, north] = props.imagery.bounds;
+      map.addSource("sentinel-truecolour", {
+        type: "image",
+        url: props.imagery.url,
+        coordinates: [
+          [west, north],
+          [east, north],
+          [east, south],
+          [west, south],
+        ],
+      });
+      map.addLayer(
+        {
+          id: "sentinel-truecolour",
+          type: "raster",
+          source: "sentinel-truecolour",
+          paint: { "raster-opacity": 0.96, "raster-fade-duration": 0 },
+        },
+        map.getLayer("sites-halo") ? "sites-halo" : undefined,
+      );
+    };
+    apply();
+  }, [props.imagery, ready]);
+
   // --- selection -----------------------------------------------------------
   useEffect(() => {
     const map = mapRef.current;
@@ -351,26 +792,177 @@ export default function MapCanvas(props: Props) {
     map.setFilter("sites-selected", ["==", ["get", "slug"], props.selectedSlug ?? ""]);
   }, [props.selectedSlug, ready]);
 
-  // --- fly-to --------------------------------------------------------------
-  const lastFocus = useRef<FocusTarget | null>(null);
+  // --- live cameras --------------------------------------------------------
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !props.focus) return;
-    // A late site load must not yank the camera out from under the ground view.
-    if (props.firstPerson) return;
-    // Each focus target is flown to once, not again when first-person ends.
-    if (lastFocus.current === props.focus) return;
-    lastFocus.current = props.focus;
-    map.flyTo({
-      center: [props.focus.lon, props.focus.lat],
-      zoom: props.focus.zoom ?? 5.5,
-      pitch: props.focus.pitch ?? 45,
-      bearing: props.focus.bearing ?? 0,
-      duration: 2100,
-      curve: 1.42,
-      essential: true,
-    });
-  }, [props.focus, props.firstPerson]);
+    if (!map) return;
+    const apply = () => {
+      const source = map.getSource("live-cameras") as maplibregl.GeoJSONSource | undefined;
+      if (!source) return;
+      source.setData({
+        type: "FeatureCollection",
+        features: props.cameras.map((camera) => {
+          const status = props.liveness[camera.id];
+          const state = status?.state ?? "checking";
+          return {
+            type: "Feature" as const,
+            geometry: { type: "Point" as const, coordinates: [camera.lon, camera.lat] },
+            properties: {
+              id: camera.id,
+              name: camera.name,
+              badge: liveStateLabel(state),
+              state,
+            },
+          };
+        }),
+      } as any);
+
+      const stateFilter = props.liveOnly ? (["==", ["get", "state"], "live"] as any) : null;
+      for (const layer of ["live-camera-halo", "live-camera-points", "live-camera-badges"]) {
+        if (map.getLayer(layer)) map.setFilter(layer, stateFilter);
+      }
+      if (map.getLayer("live-camera-live-ring")) map.setFilter("live-camera-live-ring", ["==", ["get", "state"], "live"]);
+      if (map.getLayer("live-camera-labels")) map.setFilter("live-camera-labels", ["==", ["get", "state"], "live"]);
+      const visibility = props.camerasVisible ? "visible" : "none";
+      for (const layer of [
+        "live-camera-halo",
+        "live-camera-points",
+        "live-camera-live-ring",
+        "live-camera-selected",
+        "live-camera-badges",
+        "live-camera-labels",
+      ]) {
+        if (map.getLayer(layer)) map.setLayoutProperty(layer, "visibility", visibility);
+      }
+    };
+    if (loadedRef.current) apply();
+    else map.once("load", apply);
+  }, [props.cameras, props.liveness, props.liveOnly, props.camerasVisible, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current || !map.getLayer("live-camera-selected")) return;
+    const selected = props.selectedCameraId ?? "";
+    map.setFilter(
+      "live-camera-selected",
+      props.liveOnly
+        ? ["all", ["==", ["get", "id"], selected], ["==", ["get", "state"], "live"]]
+        : ["==", ["get", "id"], selected],
+    );
+  }, [props.selectedCameraId, props.liveOnly, ready]);
+
+  // --- occurrence evidence -------------------------------------------------
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current) return;
+    const visibility = props.evidenceVisible ? "visible" : "none";
+    for (const layer of ["evidence-halo", "evidence-points", "evidence-selected"]) {
+      if (map.getLayer(layer)) map.setLayoutProperty(layer, "visibility", visibility);
+    }
+    const genus: any = props.evidenceGenus ? ["==", ["get", "genus"], props.evidenceGenus] : null;
+    for (const layer of ["evidence-halo", "evidence-points"]) {
+      if (map.getLayer(layer)) map.setFilter(layer, genus);
+    }
+    if (map.getLayer("evidence-selected")) {
+      map.setFilter("evidence-selected", [
+        "all",
+        ...(genus ? [genus] : []),
+        ["==", ["get", "ei"], props.selectedClusterIndex ?? -1],
+      ]);
+    }
+  }, [props.evidenceVisible, props.evidenceGenus, props.selectedClusterIndex, ready]);
+
+  // --- searched-area evidence ---------------------------------------------
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current) return;
+    const source = map.getSource("area-evidence") as maplibregl.GeoJSONSource | undefined;
+    if (!source) return;
+    const features = props.areaClusterIndices
+      .map((index) => {
+        const cluster = EVIDENCE[index];
+        if (!cluster) return null;
+        return {
+          type: "Feature" as const,
+          geometry: { type: "Point" as const, coordinates: [cluster.lon, cluster.lat] },
+          properties: {
+            ei: index,
+            genus: cluster.primaryGenus,
+            records: cluster.records,
+            name: [cluster.region, cluster.country].filter(Boolean).join(", ") || "open-water cluster",
+            r: 3.5 + Math.min(10, Math.log10(1 + cluster.records) * 5.5),
+          },
+        };
+      })
+      .filter(Boolean);
+    source.setData({ type: "FeatureCollection", features } as any);
+    const visibility = props.areaClusterIndices.length ? "visible" : "none";
+    for (const layer of ["area-evidence-halo", "area-evidence-points", "area-evidence-selected"]) {
+      if (map.getLayer(layer)) map.setLayoutProperty(layer, "visibility", visibility);
+    }
+  }, [props.areaClusterIndices, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current || !map.getLayer("area-evidence-selected")) return;
+    map.setFilter("area-evidence-selected", ["==", ["get", "ei"], props.selectedClusterIndex ?? -1]);
+  }, [props.selectedClusterIndex, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current) return;
+    const color = props.colorByGenus ? GENUS_COLOR : KIND_COLOR;
+    if (map.getLayer("sites-halo")) map.setPaintProperty("sites-halo", "circle-color", color);
+    if (map.getLayer("sites-circle")) {
+      map.setPaintProperty("sites-circle", "circle-stroke-color", color);
+      map.setPaintProperty("sites-circle", "circle-color", "rgba(4,7,12,0.55)");
+    }
+  }, [props.colorByGenus, ready]);
+
+  // --- bloom overlay -------------------------------------------------------
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current) return;
+    if (!props.bloom) {
+      if (map.getLayer("bloom-layer")) map.setPaintProperty("bloom-layer", "raster-opacity", 0);
+      return;
+    }
+    const [w, s, e, n] = props.bloom.bbox;
+    const source = map.getSource("bloom") as any;
+    const layer = map.getLayer("bloom-layer") ? "bloom-layer" : null;
+    const show = () => {
+      if (layer) map.setPaintProperty(layer, "raster-opacity", props.bloom?.visible ? 0.8 : 0);
+      props.onBloomError?.(null);
+    };
+    if (!source || typeof source.updateImage !== "function") {
+      if (layer) map.setPaintProperty(layer, "raster-opacity", 0);
+      props.onBloomError?.("The map's bloom image source is unavailable, so the statistics cannot be drawn over the basemap.");
+      return;
+    }
+    try {
+      const pending = source.updateImage({
+        url: props.bloom.dataUrl,
+        coordinates: [
+          [w, n],
+          [e, n],
+          [e, s],
+          [w, s],
+        ],
+      });
+      // MapLibre returns a promise here; a try/catch alone cannot see its rejection.
+      if (pending && typeof pending.then === "function") {
+        pending.then(show).catch((error: Error) => {
+          if (layer) map.setPaintProperty(layer, "raster-opacity", 0);
+          props.onBloomError?.(`The bloom raster could not be applied: ${error.message}`);
+        });
+      } else {
+        show();
+      }
+    } catch (error) {
+      if (layer) map.setPaintProperty(layer, "raster-opacity", 0);
+      props.onBloomError?.(`The bloom raster could not be applied: ${(error as Error).message}`);
+    }
+  }, [props.bloom, ready]);
 
   // --- projection and terrain ----------------------------------------------
   // MapLibre's globe renderer and raster terrain do not compose reliably, so
@@ -421,7 +1013,9 @@ export default function MapCanvas(props: Props) {
           window.setTimeout(start, 250);
           return;
         }
-        map.jumpTo({ center: target, zoom: 12.6, pitch: 8, bearing: map.getBearing() });
+        // Street scale: about 3–4 m per screen pixel at this latitude, close
+        // enough that roads, fields and shorelines read as places, not regions.
+        map.jumpTo({ center: target, zoom: 15.2, pitch: 8, bearing: map.getBearing() });
         // Tilt only once the destination tiles are in and the height reading has
         // stopped changing; tilting earlier leaves rectangular DEM holes.
         let checks = 0;
@@ -434,7 +1028,7 @@ export default function MapCanvas(props: Props) {
             window.setTimeout(tilt, 250);
             return;
           }
-          map.easeTo({ pitch: 76, duration: 1400, essential: true });
+          map.easeTo({ pitch: 80, duration: 1400, essential: true });
           window.setTimeout(() => {
             map.resize();
             map.triggerRepaint();
@@ -455,6 +1049,43 @@ export default function MapCanvas(props: Props) {
       map.easeTo({ zoom: 5, pitch: 0, bearing: 0, duration: 1600, essential: true });
     }
   }, [props.firstPerson, props.person]);
+
+  // --- fly-to --------------------------------------------------------------
+  // Declared after the first-person effect so a search or bloom fly-to wins
+  // over the exit-from-ground easeTo in the same render.
+  const lastFocus = useRef<FocusTarget | null>(null);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !props.focus) return;
+    // A late site load must not yank the camera out from under the ground view.
+    if (props.firstPerson) return;
+    // Each focus target is flown to once, not again when first-person ends.
+    if (lastFocus.current === props.focus) return;
+    lastFocus.current = props.focus;
+    map.stop();
+    if (props.focus.bbox) {
+      const [w, s, e, n] = props.focus.bbox;
+      map.setPitch(props.focus.pitch ?? 0);
+      map.setBearing(props.focus.bearing ?? 0);
+      map.fitBounds(
+        [
+          [w, s],
+          [e, n],
+        ],
+        { padding: 80, duration: 1800, maxZoom: 12 },
+      );
+      return;
+    }
+    map.flyTo({
+      center: [props.focus.lon, props.focus.lat],
+      zoom: props.focus.zoom ?? 5.5,
+      pitch: props.focus.pitch ?? 45,
+      bearing: props.focus.bearing ?? 0,
+      duration: 2100,
+      curve: 1.42,
+      essential: true,
+    });
+  }, [props.focus, props.firstPerson]);
 
   // --- person marker -------------------------------------------------------
   useEffect(() => {
@@ -506,6 +1137,37 @@ export default function MapCanvas(props: Props) {
     cb.current.onPersonMove(lat, lon, elevAt(map, lat, lon));
   }, []);
 
+  // --- drag to look ---------------------------------------------------------
+  // In the ground view a transparent layer owns the pointer, so a drag turns
+  // the head instead of sliding the map. The HUD sits above it and keeps its
+  // buttons; walking stays on WASD, the arrows and the on-screen controls.
+  const lookDrag = useRef<{ id: number; x: number; y: number; bearing: number; pitch: number } | null>(null);
+
+  const startLook = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const map = mapRef.current;
+    if (!map) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    lookDrag.current = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY,
+      bearing: map.getBearing(),
+      pitch: map.getPitch(),
+    };
+  };
+
+  const moveLook = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = lookDrag.current;
+    const map = mapRef.current;
+    if (!drag || !map || drag.id !== event.pointerId) return;
+    map.setBearing(drag.bearing - (event.clientX - drag.x) * 0.22);
+    map.setPitch(Math.max(35, Math.min(85, drag.pitch - (event.clientY - drag.y) * 0.22)));
+  };
+
+  const endLook = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (lookDrag.current?.id === event.pointerId) lookDrag.current = null;
+  };
+
   const look = useCallback((dPitch: number, dBearing: number) => {
     const map = mapRef.current;
     if (!map) return;
@@ -554,6 +1216,19 @@ export default function MapCanvas(props: Props) {
         </div>
       ) : null}
 
+      {props.firstPerson ? (
+        <div
+          className="absolute inset-0 z-10 cursor-grab active:cursor-grabbing"
+          style={{ touchAction: "none" }}
+          onPointerDown={startLook}
+          onPointerMove={moveLook}
+          onPointerUp={endLook}
+          onPointerCancel={endLook}
+          role="presentation"
+          aria-label="Drag to look around the ground view"
+        />
+      ) : null}
+
       {/* drop-the-person card */}
       {props.mode === "person" && !props.firstPerson ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-28 z-20 flex justify-center px-3 md:bottom-24">
@@ -586,7 +1261,7 @@ export default function MapCanvas(props: Props) {
           <div className="glass rounded-xl p-3 shadow-2xl">
             <div className="flex items-start justify-between gap-2">
               <div>
-                <div className="text-[10px] uppercase tracking-[0.16em] text-aqua">Low over the terrain</div>
+                <div className="text-[10px] uppercase tracking-[0.16em] text-aqua">On the ground</div>
                 <div className="tabular text-[11px] text-foam">{formatCoord(props.person.lat, props.person.lon)}</div>
                 <div className="tabular text-[10px] text-mist/70">
                   {cam.elevation != null ? `${cam.elevation} m elevation` : "elevation loading"} · {Math.round(cam.zoom * 10) / 10} zoom
@@ -631,10 +1306,18 @@ export default function MapCanvas(props: Props) {
               <button type="button" onClick={() => look(8, 0)} aria-label="Look up" className="rounded-md border border-line bg-deep/70 px-2 py-1.5 text-[11px] text-foam hover:border-aqua/60">⌃</button>
               <button type="button" onClick={() => look(-8, 0)} aria-label="Look down" className="rounded-md border border-line bg-deep/70 px-2 py-1.5 text-[11px] text-foam hover:border-aqua/60">⌄</button>
             </div>
-            <button type="button" onClick={props.onExitFirstPerson} className="mt-1.5 w-full rounded-md border border-line/80 py-1.5 text-[10px] uppercase tracking-[0.14em] text-mist hover:border-rose/50 hover:text-rose">
-              Exit to orbit
+            <StreetPhoto lat={props.person.lat} lon={props.person.lon} />
+            <button
+              type="button"
+              onClick={() => props.onWaterHere(props.person!.lat, props.person!.lon)}
+              className="mt-1.5 w-full rounded-md border border-line bg-deep/70 py-1.5 text-[10px] text-foam hover:border-aqua/60"
+            >
+              Water body at this point
             </button>
-            <p className="mt-1 text-center text-[9px] text-mist/40">drag to look · W/S walk · A/D strafe · Q/E turn</p>
+            <button type="button" onClick={props.onExitFirstPerson} className="mt-1.5 w-full rounded-md border border-line/80 py-1.5 text-[10px] uppercase tracking-[0.14em] text-mist hover:border-rose/50 hover:text-rose">
+              Back to globe
+            </button>
+            <p className="mt-1 text-center text-[9px] text-mist/40">drag to look · W/S walk · A/D strafe · Q/E turn · Esc out</p>
           </div>
         </div>
       ) : null}

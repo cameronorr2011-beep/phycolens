@@ -18,3 +18,5 @@ tsconfig.tsbuildinfo
 /.wrangler/
 shots/
 public/export/
+
+data/prediction-traits.json

@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 2641141,
+  "targetKey": "nannochloris",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Nannochloris Naumann, 1921",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2641141",
+        "retrievedAt": "2026-12-08T20:00:01.050Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Nannochloris",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2641141",
+        "retrievedAt": "2026-12-08T20:00:01.050Z"
+      }
+    },
+    "authorship": {
+      "value": "Naumann, 1921",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2641141",
+        "retrievedAt": "2026-12-08T20:00:01.050Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2641141",
+        "retrievedAt": "2026-12-08T20:00:01.050Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2641141",
+        "retrievedAt": "2026-12-08T20:00:01.050Z"
+      }
+    },
+    "commonNames": {
+      "value": [],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2641141/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T20:00:01.050Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Plantae",
+          "key": 6
+        },
+        {
+          "rank": "phylum",
+          "name": "Chlorophyta",
+          "key": 36
+        },
+        {
+          "rank": "class",
+          "name": "Trebouxiophyceae",
+          "key": 332
+        },
+        {
+          "rank": "order",
+          "name": "Chlorellales",
+          "key": 1359
+        },
+        {
+          "rank": "family",
+          "name": "Chlorellaceae",
+          "key": 4852
+        },
+        {
+          "rank": "genus",
+          "name": "Nannochloris",
+          "key": 2641141
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2641141",
+        "retrievedAt": "2026-12-08T20:00:01.050Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 3104,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2641141&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:01.050Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 850
+        },
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 604
+        },
+        {
+          "code": "SA",
+          "name": "Saudi Arabia",
+          "records": 90
+        },
+        {
+          "code": "PF",
+          "name": "French Polynesia",
+          "records": 82
+        },
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 81
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2641141&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:01.050Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "9fc74265-28a7-4d62-97ea-33eb5588562e",
+          "title": "Australian Microbiome 18S (Eukaryote) Dataset of Aquatic Samples",
+          "records": 629
+        },
+        {
+          "key": "d596fccb-2319-42eb-b13b-986c932780ad",
+          "title": "Amplicon sequencing of Tara Oceans DNA samples corresponding to size fractions for protists.",
+          "records": 553
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T20:00:01.050Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "The Nannochloris desiccata strain UTEX 2526 was originally found in a desiccated microbial mat collected from a salt marsh in Laguna Figueroa, Baja California.",
+        "citation": {
+          "title": "Nannochloris desiccata UTEX 2526 — genome portal",
+          "publisher": "JGI Phycocosm (US Department of Energy Joint Genome Institute)",
+          "url": "https://phycocosm.jgi.doe.gov/Nandes2526_1",
+          "quote": "originally found as part of, and regrown from, a desiccated microbial mat collected from a salt marsh in Laguna Figueroa, Baja California",
+          "retrievedAt": "2026-12-08T19:51:43.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "The Nannochloris desiccata strain UTEX 2526 grows well at brackish to marine salinities.",
+        "citation": {
+          "title": "Nannochloris desiccata UTEX 2526 — genome portal",
+          "publisher": "JGI Phycocosm (US Department of Energy Joint Genome Institute)",
+          "url": "https://phycocosm.jgi.doe.gov/Nandes2526_1",
+          "quote": "This isolate is truly axenic and grows well in brackish to marine salinities.",
+          "retrievedAt": "2026-12-08T19:51:43.000Z"
+        }
+      }
+    ],
+    "bloomPotential": null,
+    "knownToxins": null,
+    "aquacultureUse": [
+      {
+        "statement": "Nannochloris sp. was used as live feed at several densities for the rotifer Brachionus plicatilis, a standard larval feed organism in aquaculture.",
+        "citation": {
+          "title": "The Effects of Microalgae as Live Food for Brachionus plicatilis (Rotifer) in Intensive Culture System",
+          "publisher": "PubMed Central (US National Library of Medicine)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5893227/",
+          "quote": "Nannochloris sp., Tetraselmis sp., Isochrysis sp., Chlorella sp., and Nannochloropsis sp. were used as feed at different algae densities",
+          "retrievedAt": "2026-12-08T19:51:43.000Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "bloomPotential: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "knownToxins: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "The habitat and salinity claims come from one strain (N. desiccata UTEX 2526) isolated from a salt marsh, not from the whole genus."
+  ]
+}

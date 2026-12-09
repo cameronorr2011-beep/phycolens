@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 2638624,
+  "targetKey": "picochlorum",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Picochlorum W.J.Henley, J.L.Hironaka, L.Guillou, M.A.Buchheim, J.A.Buchheim, M.W.Fawley & K.P.Fawley, 2004",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2638624",
+        "retrievedAt": "2026-12-08T20:00:14.748Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Picochlorum",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2638624",
+        "retrievedAt": "2026-12-08T20:00:14.748Z"
+      }
+    },
+    "authorship": {
+      "value": "W.J.Henley, J.L.Hironaka, L.Guillou, M.A.Buchheim, J.A.Buchheim, M.W.Fawley & K.P.Fawley, 2004",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2638624",
+        "retrievedAt": "2026-12-08T20:00:14.748Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2638624",
+        "retrievedAt": "2026-12-08T20:00:14.748Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2638624",
+        "retrievedAt": "2026-12-08T20:00:14.748Z"
+      }
+    },
+    "commonNames": {
+      "value": [],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2638624/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T20:00:14.748Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Plantae",
+          "key": 6
+        },
+        {
+          "rank": "phylum",
+          "name": "Chlorophyta",
+          "key": 36
+        },
+        {
+          "rank": "class",
+          "name": "Trebouxiophyceae",
+          "key": 332
+        },
+        {
+          "rank": "order",
+          "name": "Chlorellales",
+          "key": 1359
+        },
+        {
+          "rank": "genus",
+          "name": "Picochlorum",
+          "key": 2638624
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/2638624",
+        "retrievedAt": "2026-12-08T20:00:14.748Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 8889,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2638624&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:14.748Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 6443
+        },
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 1214
+        },
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 442
+        },
+        {
+          "code": "SA",
+          "name": "Saudi Arabia",
+          "records": 129
+        },
+        {
+          "code": "DK",
+          "name": "Denmark",
+          "records": 92
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=2638624&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T20:00:14.748Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "9fc74265-28a7-4d62-97ea-33eb5588562e",
+          "title": "Australian Microbiome 18S (Eukaryote) Dataset of Aquatic Samples",
+          "records": 6050
+        },
+        {
+          "key": "9a228813-6288-4aba-a8f8-480e425b5f62",
+          "title": "Spatiotemporal Baltic Sea area 18S metabarcoding from three projects performed in 2015-2017 (+storage test 2019)",
+          "records": 797
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T20:00:14.748Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Picochlorum oklahomense was isolated from a temporary saline pool in the Great Salt Plains, Oklahoma, and the related strain Picochlorum SE3 from a pond of seasonally variable salinity in the San Elijo Lagoon estuary, California.",
+        "citation": {
+          "title": "Genomic Analysis of Picochlorum Species Reveals How Microalgae May Adapt to Variable Environments",
+          "publisher": "Molecular Biology and Evolution (Oxford), 2018",
+          "url": "https://academic.oup.com/mbe/article/35/11/2702/5089240",
+          "quote": "was isolated from a temporary saline pool in the Great Salt Plains, Oklahoma, USA",
+          "retrievedAt": "2026-12-08T19:50:58.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "Picochlorum renovo grows at sea-salt concentrations from 8.75 to 107.5 g/L, the upper end being about three times seawater.",
+        "citation": {
+          "title": "Development of a high-productivity, halophilic, thermotolerant microalga Picochlorum renovo",
+          "publisher": "Communications Biology (Nature), 2019",
+          "url": "https://www.nature.com/articles/s42003-019-0620-2",
+          "quote": "exhibits broad salinity tolerance (growth at 107.5 g L −1 salinity)",
+          "retrievedAt": "2026-12-08T19:50:58.000Z"
+        }
+      }
+    ],
+    "bloomPotential": null,
+    "knownToxins": null,
+    "aquacultureUse": null
+  },
+  "notes": [
+    "bloomPotential: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "knownToxins: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "aquacultureUse: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "The habitat claim names two strains: P. oklahomense and Picochlorum SE3. The salinity claim is about P. renovo."
+  ]
+}

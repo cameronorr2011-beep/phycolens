@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 3207519,
+  "targetKey": "gymnodinium",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Gymnodinium F.Stein, 1878",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3207519",
+        "retrievedAt": "2026-12-08T19:59:52.417Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Gymnodinium",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3207519",
+        "retrievedAt": "2026-12-08T19:59:52.417Z"
+      }
+    },
+    "authorship": {
+      "value": "F.Stein, 1878",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3207519",
+        "retrievedAt": "2026-12-08T19:59:52.417Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3207519",
+        "retrievedAt": "2026-12-08T19:59:52.417Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3207519",
+        "retrievedAt": "2026-12-08T19:59:52.417Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "ギムノジニウム属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "ハダカオビムシ属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        },
+        {
+          "name": "ギムノディニウム属",
+          "language": "jpn",
+          "source": "WRiMS"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3207519/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:59:52.417Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Chromista",
+          "key": 4
+        },
+        {
+          "rank": "phylum",
+          "name": "Myzozoa",
+          "key": 8770992
+        },
+        {
+          "rank": "class",
+          "name": "Dinophyceae",
+          "key": 9049014
+        },
+        {
+          "rank": "order",
+          "name": "Gymnodiniales",
+          "key": 8920583
+        },
+        {
+          "rank": "family",
+          "name": "Gymnodiniaceae",
+          "key": 7476073
+        },
+        {
+          "rank": "genus",
+          "name": "Gymnodinium",
+          "key": 3207519
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3207519",
+        "retrievedAt": "2026-12-08T19:59:52.417Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 252562,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3207519&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:52.417Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 50522
+        },
+        {
+          "code": "FR",
+          "name": "France",
+          "records": 35125
+        },
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 21160
+        },
+        {
+          "code": "DE",
+          "name": "Germany",
+          "records": 20381
+        },
+        {
+          "code": "EE",
+          "name": "Estonia",
+          "records": 10793
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3207519&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:59:52.417Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "9fc74265-28a7-4d62-97ea-33eb5588562e",
+          "title": "Australian Microbiome 18S (Eukaryote) Dataset of Aquatic Samples",
+          "records": 56906
+        },
+        {
+          "key": "9ba38fd3-e318-4623-bb86-2c5b5131ce9d",
+          "title": "ICES Phytoplankton Community dataset",
+          "records": 54755
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:59:52.417Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Gymnodinium catenatum, the toxic species in this genus, is found in bays and estuaries throughout the world.",
+        "citation": {
+          "title": "Gymnodinium catenatum — Global Invasive Species Database species profile",
+          "publisher": "IUCN ISSG Global Invasive Species Database",
+          "url": "https://www.iucngisd.org/gisd/species.php?sc=645",
+          "quote": "A nektonic species (capable of independently moving about the water column and currents) G. catenatum is found in bays and estuaries throughout the world.",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "For Tasmanian strains of Gymnodinium catenatum the recorded salinity limits are 15 to 35.5 ppt, with survival between 15 and 34 psu.",
+        "citation": {
+          "title": "Gymnodinium catenatum — Global Invasive Species Database species profile",
+          "publisher": "IUCN ISSG Global Invasive Species Database",
+          "url": "https://www.iucngisd.org/gisd/species.php?sc=645",
+          "quote": "Minimum salinity is 15 ppt, maximum is 35.5 ppt. Survives 15-34 psu (Tasmanian strains).",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ],
+    "bloomPotential": [
+      {
+        "statement": "Gymnodinium catenatum is a bloom-forming species; the source describes the species, not the whole genus.",
+        "citation": {
+          "title": "Gymnodinium catenatum — Global Invasive Species Database species profile",
+          "publisher": "IUCN ISSG Global Invasive Species Database",
+          "url": "https://www.iucngisd.org/gisd/species.php?sc=645",
+          "quote": "Gymnodinium catenatum is a toxic, bloom forming species of microalgae.",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ],
+    "knownToxins": [
+      {
+        "statement": "Gymnodinium catenatum is the only gymnodinioid known to produce paralytic shellfish toxins; the toxin is made by the cell, not acquired from a product.",
+        "citation": {
+          "title": "Paralytic Toxin Producing Dinoflagellates in Latin America: Ecology and Physiology",
+          "publisher": "Frontiers in Marine Science, 2019",
+          "url": "https://www.frontiersin.org/journals/marine-science/articles/10.3389/fmars.2019.00042/full",
+          "quote": "Gymnodinium catenatum is the only gymnodinioid known to produce PSTs.",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ],
+    "aquacultureUse": [
+      {
+        "statement": "Blooms of Gymnodinium catenatum have caused mass mortality at shrimp farms.",
+        "citation": {
+          "title": "Gymnodinium catenatum — Global Invasive Species Database species profile",
+          "publisher": "IUCN ISSG Global Invasive Species Database",
+          "url": "https://www.iucngisd.org/gisd/species.php?sc=645",
+          "quote": "Mass mortality has occurred at shrimp farms that have been affected by blooms of G. catenatum (Alonso-Rodríguez & Páez-Osuna, 2003).",
+          "retrievedAt": "2026-12-08T19:52:30.000Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "All claims name Gymnodinium catenatum, the toxic, bloom-forming species; the genus contains further species for which no such claim was found.",
+    "The aquaculture statement is about farm mortality caused by the bloom, not use of the alga as feed."
+  ]
+}

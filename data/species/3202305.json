@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "gbifKey": 3202305,
+  "targetKey": "tisochrysis",
+  "status": "draft",
+  "reviewed": false,
+  "reviewer": null,
+  "reviewedAt": null,
+  "summary": null,
+  "data": {
+    "acceptedScientificName": {
+      "value": "Isochrysis Parke, 1949",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202305",
+        "retrievedAt": "2026-12-08T19:14:36.897Z"
+      }
+    },
+    "canonicalName": {
+      "value": "Isochrysis",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202305",
+        "retrievedAt": "2026-12-08T19:14:36.897Z"
+      }
+    },
+    "authorship": {
+      "value": "Parke, 1949",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202305",
+        "retrievedAt": "2026-12-08T19:14:36.897Z"
+      }
+    },
+    "rank": {
+      "value": "GENUS",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202305",
+        "retrievedAt": "2026-12-08T19:14:36.897Z"
+      }
+    },
+    "taxonomicStatus": {
+      "value": "ACCEPTED",
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202305",
+        "retrievedAt": "2026-12-08T19:14:36.897Z"
+      }
+    },
+    "commonNames": {
+      "value": [
+        {
+          "name": "イソクリシス属",
+          "language": "jpn",
+          "source": "Catalogue of Life"
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202305/vernacularNames?limit=12",
+        "retrievedAt": "2026-12-08T19:14:36.897Z"
+      }
+    },
+    "taxonomyPath": {
+      "value": [
+        {
+          "rank": "kingdom",
+          "name": "Chromista",
+          "key": 4
+        },
+        {
+          "rank": "phylum",
+          "name": "Haptophyta",
+          "key": 70
+        },
+        {
+          "rank": "class",
+          "name": "Prymnesiophyceae",
+          "key": 258
+        },
+        {
+          "rank": "order",
+          "name": "Isochrysidales",
+          "key": 1085
+        },
+        {
+          "rank": "family",
+          "name": "Isochrysidaceae",
+          "key": 2907
+        },
+        {
+          "rank": "genus",
+          "name": "Isochrysis",
+          "key": 3202305
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/species/3202305",
+        "retrievedAt": "2026-12-08T19:14:36.897Z"
+      }
+    },
+    "globalGeoreferencedRecords": {
+      "value": 1405,
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3202305&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:36.897Z"
+      }
+    },
+    "countries": {
+      "value": [
+        {
+          "code": "SA",
+          "name": "Saudi Arabia",
+          "records": 170
+        },
+        {
+          "code": "SE",
+          "name": "Sweden",
+          "records": 162
+        },
+        {
+          "code": "US",
+          "name": "United States",
+          "records": 133
+        },
+        {
+          "code": "AU",
+          "name": "Australia",
+          "records": 131
+        },
+        {
+          "code": "BM",
+          "name": "Bermuda",
+          "records": 35
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/occurrence/search?taxonKey=3202305&limit=0&hasCoordinate=true&hasGeospatialIssue=false&occurrenceStatus=PRESENT&facet=country&facet=datasetKey&facetLimit=20",
+        "retrievedAt": "2026-12-08T19:14:36.897Z"
+      },
+      "note": "Top 5 of 20 countries in a COUNTRY facet: a lower bound, not the full list."
+    },
+    "topDatasets": {
+      "value": [
+        {
+          "key": "d596fccb-2319-42eb-b13b-986c932780ad",
+          "title": "Amplicon sequencing of Tara Oceans DNA samples corresponding to size fractions for protists.",
+          "records": 539
+        },
+        {
+          "key": "9a228813-6288-4aba-a8f8-480e425b5f62",
+          "title": "Spatiotemporal Baltic Sea area 18S metabarcoding from three projects performed in 2015-2017 (+storage test 2019)",
+          "records": 140
+        }
+      ],
+      "source": {
+        "name": "GBIF API",
+        "url": "https://api.gbif.org/v1/dataset/{key}",
+        "retrievedAt": "2026-12-08T19:14:36.897Z"
+      },
+      "note": "Top 2 by record count from a DATASET_KEY facet; each title fetched from its dataset key."
+    }
+  },
+  "biology": {
+    "habitat": [
+      {
+        "statement": "Isochrysis galbana is described as a marine haptophyte microalga.",
+        "citation": {
+          "title": "Cultivation of Isochrysis galbana in Phototrophic, Heterotrophic, and Mixotrophic Conditions",
+          "publisher": "PubMed Central (PMC3872383)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3872383",
+          "quote": "This study examined the requirement of environmental conditions and the growth of a haptophyceae marine microalgae Isochrysis galbana in the media with organic carbon.",
+          "retrievedAt": "2026-12-08T19:08:55.032Z"
+        }
+      }
+    ],
+    "salinityTolerance": [
+      {
+        "statement": "Isochrysis galbana grew across salinities from 10 to 65‰, with 35‰ optimal in that study.",
+        "citation": {
+          "title": "Cultivation of Isochrysis galbana in Phototrophic, Heterotrophic, and Mixotrophic Conditions",
+          "publisher": "PubMed Central (PMC3872383)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3872383",
+          "quote": "I. galbana could grow in a wide range of salinities from 10 to 65‰, but the 35‰ salinity was optimal.",
+          "retrievedAt": "2026-12-08T19:08:55.032Z"
+        }
+      }
+    ],
+    "bloomPotential": null,
+    "knownToxins": null,
+    "aquacultureUse": [
+      {
+        "statement": "Isochrysis sp. (clone T-Iso) and Isochrysis galbana were among eight algal species that together supplied over 90% of the algal culture volume in a survey of 23 bivalve hatcheries.",
+        "citation": {
+          "title": "2.5. Use of micro-algae in aquaculture",
+          "publisher": "FAO",
+          "url": "https://www.fao.org/4/w3732e/w3732e08.htm",
+          "quote": "Eight algal species (Isochrysis sp., clone T-Iso; C. gracilis; C. calcitrans; T. suecica; T. pseudonana, clone 3H; P. lutheri; I. galbana; S. costatum) were widely used and represented over 90% of the volume of algal culture produced in 23 facilities.",
+          "retrievedAt": "2026-12-08T19:08:55.032Z"
+        }
+      }
+    ]
+  },
+  "notes": [
+    "bloomPotential: no source found — no document supports this field for this taxon, so it is null rather than inferred.",
+    "knownToxins: no source found — no document supports this field for this taxon, so it is null rather than inferred."
+  ]
+}
