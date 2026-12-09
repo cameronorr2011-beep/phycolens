@@ -111,7 +111,7 @@ The panel shows both the observation timestamp and the fetch timestamp, refreshe
 
 This works anywhere on Earth because it uses the same keyless Esri World Imagery and AWS Terrain Tiles as the globe; it does not wait for a camera to exist nearby. **Stand here** (the pin mode) is still available for placing a point without a click prediction.
 
-**Street photo where it exists.** If `MAPILLARY_TOKEN` or a Street View key (`GOOGLE_STREETVIEW_KEY`, `GOOGLE_MAPS_API_KEY` or `STREETVIEW_API_KEY`) is set, the HUD checks for a real street-level photo within 60 m and offers it with its date and attribution. With no key, no coverage or a failed check it says so and keeps the tile ground view. Google images are proxied through `/api/streetimagery/photo`, so the key never reaches the browser. None of these sources covers most of these habitats.
+**Street photo where it exists.** The HUD checks for a real street-level photo within 500 m and offers it with its date and credit line. KartaView runs first and needs no key. `MAPILLARY_TOKEN` (a client token, not a client secret) and a Street View key (`GOOGLE_STREETVIEW_KEY`, `GOOGLE_MAPS_API_KEY` or `STREETVIEW_API_KEY`) are optional and only run when set. With no photo, no coverage or a failed check the panel says so, names the distance searched, and keeps the tile ground view. Google images are proxied through `/api/streetimagery/photo`, so the key never reaches the browser. None of these sources covers most of these habitats.
 
 ---
 
