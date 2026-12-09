@@ -1,14 +1,22 @@
 "use client";
 
 import { useState } from "react";
-import type { Prediction, HabitatInput, TaxaPrediction } from "@/lib/predict/types";
+import type { Prediction, HabitatInput, TaxaPrediction, BloomBand, BloomNowSection } from "@/lib/predict/types";
 import { Badge, Callout, Section, Stat } from "./ui";
 
 export type PredictUiState =
   | { state: "idle" }
   | { state: "loading"; lat: number; lon: number }
   | { state: "error"; lat: number; lon: number; message: string }
-  | { state: "ready"; lat: number; lon: number; body: Prediction };
+  | {
+      state: "ready";
+      lat: number;
+      lon: number;
+      body: Prediction;
+      /** Null while /api/bloom is still running; a section when it answers. */
+      bloom: BloomNowSection | null;
+      bloomError: string | null;
+    };
 
 const STATE_TONE: Record<HabitatInput["state"], "aqua" | "neutral" | "amber"> = {
   measured: "aqua",
@@ -80,7 +88,7 @@ export default function PredictPanel({
         {state.state === "loading" ? (
           <div className="flex items-center gap-2 px-3 py-6 text-[11px] text-mist">
             <span className="h-2 w-2 animate-pulse rounded-full bg-aqua" />
-            Checking water, temperature, terrain and cached records…
+            Checking water, temperature, terrain, cached records and the latest clear scene…
           </div>
         ) : null}
 
@@ -93,13 +101,27 @@ export default function PredictPanel({
           </div>
         ) : null}
 
-        {state.state === "ready" ? <Ready body={state.body} onFly={onFly} onJump={onJump} /> : null}
+        {state.state === "ready" ? (
+          <Ready body={state.body} bloom={state.bloom} bloomError={state.bloomError} onFly={onFly} onJump={onJump} />
+        ) : null}
       </div>
     </div>
   );
 }
 
-function Ready({ body, onFly, onJump }: { body: Prediction; onFly: (lat: number, lon: number) => void; onJump: (lat: number, lon: number) => void }) {
+function Ready({
+  body,
+  bloom,
+  bloomError,
+  onFly,
+  onJump,
+}: {
+  body: Prediction;
+  bloom: BloomNowSection | null;
+  bloomError: string | null;
+  onFly: (lat: number, lon: number) => void;
+  onJump: (lat: number, lon: number) => void;
+}) {
   const { water, habitat, inputs, missing, prior, taxa, notes, methodology } = body;
   const [showAllTaxa, setShowAllTaxa] = useState(false);
   const ranked = showAllTaxa ? taxa.ranked : taxa.ranked.slice(0, 6);
@@ -277,6 +299,8 @@ function Ready({ body, onFly, onJump }: { body: Prediction; onFly: (lat: number,
         </Section>
       ) : null}
 
+      <BloomNowBlock bloom={bloom} error={bloomError} />
+
       <Section title="Ranked taxa" hint="score out of 10, with the reason">
         {ranked.length ? (
           <>
@@ -338,6 +362,93 @@ function Ready({ body, onFly, onJump }: { body: Prediction; onFly: (lat: number,
         </a>
       </div>
     </>
+  );
+}
+
+const BLOOM_WORDS: Record<BloomBand, string> = {
+  none: "no signal",
+  low: "low",
+  moderate: "moderate",
+  high: "high",
+};
+
+/**
+ * BLOOM NOW: the current NDCI, its scene and age, the water pixel count and the
+ * four-week trend. All four cut points are drafts and the block says so. Empty
+ * states name the reason and the number of days since the last clear scene.
+ */
+function BloomNowBlock({ bloom, error }: { bloom: BloomNowSection | null; error: string | null }) {
+  if (error) {
+    return (
+      <Section title="Bloom now" hint="Sentinel-2 NDCI · 20 days">
+        <p className="break-words text-[10px] leading-snug text-amber-200/80">
+          The bloom look-up failed: {error}. This is a lookup failure, not a finding about the water, so no band is shown.
+        </p>
+      </Section>
+    );
+  }
+  if (!bloom) {
+    return (
+      <Section title="Bloom now" hint="Sentinel-2 NDCI · 20 days">
+        <p className="flex items-center gap-2 text-[10px] leading-snug text-mist/70">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-aqua" />
+          Checking the latest clear Sentinel-2 scene…
+        </p>
+      </Section>
+    );
+  }
+
+  const band = bloom.band;
+  const tone = band === "high" ? "rose" : band === "moderate" ? "amber" : band === "low" ? "community" : "neutral";
+  const colour = band === "high" ? "text-rose" : band === "moderate" ? "text-amber-300" : band === "low" ? "text-sky" : "text-mist";
+  const thresholds = bloom.thresholds;
+  const trend = bloom.trend;
+
+  return (
+    <Section title="Bloom now" hint="Sentinel-2 NDCI · 20 days">
+      {bloom.status === "measured" && bloom.ndci != null && bloom.scene ? (
+        <>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className={`tabular text-3xl font-semibold leading-none ${colour}`}>{bloom.ndci.toFixed(3)}</span>
+            <span className="pb-0.5 text-[10px] text-mist/60">NDCI</span>
+            <Badge tone={tone}>{BLOOM_WORDS[band ?? "none"]}</Badge>
+            <span className="ml-auto text-[9px] uppercase tracking-wide text-amber-200/70">draft</span>
+          </div>
+          <p className="tabular mt-1.5 break-words text-[10px] leading-snug text-mist/75">
+            Scene {bloom.scene.date} · {bloom.scene.ageDays === 0 ? "today" : `${bloom.scene.ageDays} day${bloom.scene.ageDays === 1 ? "" : "s"} old`} · cloud{" "}
+            {bloom.scene.cloudPct != null ? `${bloom.scene.cloudPct}%` : "not reported"}
+          </p>
+          <p className="tabular break-words text-[10px] leading-snug text-mist/75">
+            {bloom.waterPixels.toLocaleString("en-US")} water px of {bloom.validPixels.toLocaleString("en-US")} valid · {bloom.windowKm} km window
+          </p>
+          <p className="mt-1 break-words text-[10px] leading-snug text-mist/70">
+            {trend.direction === "unknown" || trend.delta == null
+              ? "Trend: no earlier clear scene 20–30 days back."
+              : `Trend: ${trend.direction} ${trend.delta >= 0 ? "+" : ""}${trend.delta.toFixed(3)} vs ${trend.previousDate} (${trend.gapDays} days earlier).`}
+          </p>
+        </>
+      ) : (
+        <p className="break-words text-[10px] leading-snug text-mist/75">{bloom.summary}</p>
+      )}
+
+      <p className="mt-2 break-words text-[10px] leading-snug text-amber-200/80">{bloom.safety}</p>
+      <p className="tabular mt-1 text-[9px] leading-snug text-mist/40">
+        Bands: none &lt; {thresholds.low} · low {thresholds.low}–{thresholds.moderate} · moderate {thresholds.moderate}–{thresholds.high} · high ≥{" "}
+        {thresholds.high}. Draft cuts — a human must review them.
+      </p>
+      {bloom.notes.length ? (
+        <details className="mt-1">
+          <summary className="cursor-pointer text-[9px] text-mist/40">how this was read</summary>
+          <ul className="mt-1 space-y-0.5">
+            {bloom.notes.map((note) => (
+              <li key={note} className="break-words text-[9px] leading-snug text-mist/50">
+                · {note}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+    </Section>
   );
 }
 

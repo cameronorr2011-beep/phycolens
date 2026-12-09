@@ -128,6 +128,49 @@ export interface TaxaSection {
   note: string;
 }
 
+/** Four fixed NDCI bands. Every cut point is a draft pending human review. */
+export type BloomBand = "none" | "low" | "moderate" | "high";
+
+/**
+ * BLOOM NOW: the current Sentinel-2 NDCI at the clicked point, the scene it
+ * came from, and the four-week trend. A missing value is missing, never zero.
+ */
+export interface BloomNowSection {
+  status: "measured" | "no-scene" | "no-water-pixels" | "incomplete" | "skipped";
+  band: BloomBand | null;
+  /** Median NDCI over the water pixels, or null when no band is shown. */
+  ndci: number | null;
+  scene: {
+    id: string;
+    date: string;
+    ageDays: number;
+    cloudPct: number | null;
+    tileId: string | null;
+    stacItemUrl: string;
+  } | null;
+  trend: {
+    direction: "rising" | "falling" | "flat" | "unknown";
+    delta: number | null;
+    previousNdci: number | null;
+    previousDate: string | null;
+    previousAgeDays: number | null;
+    gapDays: number | null;
+  };
+  windowKm: number;
+  /** 20 m sampled pixels whose JRC mask pixel is water. */
+  waterPixels: number;
+  /** 20 m sampled pixels with finite B04, B05 and B08. */
+  validPixels: number;
+  /** Water pixels that produced a finite NDCI. */
+  observedPixels: number;
+  lastClearScene: { date: string; ageDays: number; cloudPct: number | null } | null;
+  thresholds: { low: number; moderate: number; high: number };
+  draft: true;
+  summary: string;
+  safety: string;
+  notes: string[];
+}
+
 /**
  * The short written readout. `source: "groq"` means a model wrote the words;
  * `"template"` means the deterministic text was used because AI mode is off, no
