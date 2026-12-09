@@ -201,14 +201,17 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
   });
 
   const pickPoint = useCallback(
-    (lat: number, lon: number, elevation: number | null) => {
+    (lat: number, lon: number, _elevation: number | null) => {
       setCoordLat(lat.toFixed(4));
       setCoordLon(lon.toFixed(4));
-      void runPointAssessment(lat, lon, elevation);
+      // One click, one panel: the prediction panel. The old strain finder stays
+      // available only from typed coordinates, so two panels never both show a
+      // /10 for the same click.
+      setPanel(null);
       void prediction.at(lat, lon);
       setFocus({ lat, lon, zoom: Math.max(4.2, Math.min(7, camera.zoom)), pitch: 35 });
     },
-    [camera.zoom, runPointAssessment, prediction.at],
+    [camera.zoom, prediction.at],
   );
 
   const assessTyped = useCallback(() => {
