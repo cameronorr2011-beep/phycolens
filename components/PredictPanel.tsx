@@ -398,6 +398,17 @@ function BloomNowBlock({ bloom, error }: { bloom: BloomNowSection | null; error:
     );
   }
 
+  if (!Array.isArray(bloom.notes) || typeof bloom.safety !== "string" || typeof bloom.summary !== "string" || !bloom.thresholds) {
+    return (
+      <Section title="Bloom now" hint="Sentinel-2 NDCI · 20 days">
+        <p className="break-words text-[10px] leading-snug text-amber-200/80">
+          The bloom route returned an answer this panel cannot read, so no band is shown. That is a lookup failure, not a finding
+          about the water.
+        </p>
+      </Section>
+    );
+  }
+
   const band = bloom.band;
   const tone = band === "high" ? "rose" : band === "moderate" ? "amber" : band === "low" ? "community" : "neutral";
   const colour = band === "high" ? "text-rose" : band === "moderate" ? "text-amber-300" : band === "low" ? "text-sky" : "text-mist";
@@ -423,7 +434,7 @@ function BloomNowBlock({ bloom, error }: { bloom: BloomNowSection | null; error:
           </p>
           <p className="mt-1 break-words text-[10px] leading-snug text-mist/70">
             {trend.direction === "unknown" || trend.delta == null
-              ? "Trend: no earlier clear scene 20–30 days back."
+              ? "Trend: not shown — no comparable clear scene was read."
               : `Trend: ${trend.direction} ${trend.delta >= 0 ? "+" : ""}${trend.delta.toFixed(3)} vs ${trend.previousDate} (${trend.gapDays} days earlier).`}
           </p>
         </>

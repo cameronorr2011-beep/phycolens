@@ -82,7 +82,7 @@ message for that case is the open item; the tile fetch itself is not at fault.
 Branch cut from `main` at `d473386` on 2026-12-09. It publishes the BLOOM NOW
 code and docs that run on the live tree but were not in the repository.
 
-### Files on this branch
+### The four published files
 
 | Path | What it does |
 | --- | --- |
@@ -111,30 +111,31 @@ their own window.
 Every threshold in `docs/prediction.md` is a draft for human review. A "none"
 band is not a safe-water result.
 
-### What this branch cannot do yet
+### What the branch now carries
 
-The four files do not build on `main`. `npm run typecheck` stops with four
-errors, and `npm run build` stops with the first of them:
-
-```
-lib/predict/bloomnow.ts(37,10): error TS2305: Module '"./jrc"' has no exported member 'readJrcOccurrenceMask'.
-lib/predict/bloomnow.ts(47,8): error TS2307: Cannot find module './bloom-view' or its corresponding type declarations.
-lib/predict/bloomnow.ts(48,15): error TS2305: Module '"./types"' has no exported member 'BloomBand'.
-lib/predict/bloomnow.ts(48,26): error TS2305: Module '"./types"' has no exported member 'BloomNowSection'.
-```
-
-`readJrcWater` exists on `main`; the mask reader that BLOOM NOW shares with the
-click water check does not. Three supporting pieces are still only on the live
-tree:
+The first two commits (`ac76a21`, `948b4f6`) published the four files only. They
+did not build: three supporting pieces were still only on the live tree, and
+`AGENT-CONSENSUS.md` says that `bloomnow.ts` and the route are the only gap.
+That was not correct. The pieces are on the branch now, adapted to `main`:
 
 - `lib/predict/bloom-view.ts` — thresholds, safety line, draft note, and the
   empty and incomplete builders.
 - the `BloomBand` and `BloomNowSection` types in `lib/predict/types.ts`.
-- `readJrcOccurrenceMask` in `lib/predict/jrc.ts`.
+- `readJrcOccurrenceMask` in `lib/predict/jrc.ts`, next to the existing
+  `readJrcWater` and sharing its tile cache.
+- the BLOOM NOW block in `components/PredictPanel.tsx`, between the GBIF section
+  and the ranked taxa.
+- the three-call fetch in `components/usePredictionClick.tsx`: `/api/predict`,
+  then `/api/bloom`, then the trend call.
 
-The panel block in `components/PredictPanel.tsx` and the three-call fetch in
-`components/usePredictionClick.tsx` are also not on `main`. `AGENT-CONSENSUS.md`
-says that `bloomnow.ts` and the route are the only gap; that is not correct.
+`main`'s own work is kept. The modelled bloom density section, the AI readout,
+`MapCanvas`, `MapApp`, `/api/version` and the deploy-check scripts are unchanged.
+BLOOM NOW is additive, and `lib/predict/engine.ts` is not touched: the bloom
+read runs in its own route and never inside the habitat engine.
 
-This branch is source and docs only. It is not deployed, and it does not replace
-the live tree until the supporting pieces land with it.
+### Checks on the branch head
+
+- `npm run typecheck` — exit 0.
+- `npm run build` — exit 0, with `/api/bloom` in the route list.
+
+This branch is source and docs only. It is not deployed.
