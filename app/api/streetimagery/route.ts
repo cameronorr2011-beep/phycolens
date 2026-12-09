@@ -42,16 +42,22 @@ interface MapillaryFeature {
 }
 
 async function mapillary(lat: number, lon: number, key: string) {
-  const pad = 0.0009; // about 100 m
+  const pad = 0.003; // about 330 m at the equator, so a near photo is never missed
+  const boxM = Math.round(haversineKm(lat, lon, lat + pad, lon) * 1000);
   const bbox = [lon - pad, lat - pad, lon + pad, lat + pad].join(",");
   const url = new URL("https://graph.mapillary.com/images");
   url.searchParams.set("access_token", key);
-  url.searchParams.set("fields", "id,captured_at,thumb_1024_url,computed_geometry");
+  url.searchParams.set("fields", "id,captured_at,thumb_1024_url,computed_geometry,compass_angle");
   url.searchParams.set("bbox", bbox);
-  url.searchParams.set("limit", "5");
+  url.searchParams.set("limit", "25");
   const response = await fetch(url, { signal: AbortSignal.timeout(12_000), cache: "no-store" });
-  if (!response.ok) throw new Error(`Mapillary answered HTTP ${response.status}`);
+  if (!response.ok) {
+    const raw = await response.text().catch(() => "");
+    const detail = raw.slice(0, 200).replace(/access_token=[^&"]+/g, "access_token=***");
+    throw new Error(`Mapillary answered HTTP ${response.status}${detail ? `: ${detail}` : ""}`);
+  }
   const body = (await response.json()) as { data?: MapillaryFeature[] };
+  const seen = (body.data ?? []).length;
   const candidates = (body.data ?? [])
     .map((feature) => {
       const coords = feature.computed_geometry?.coordinates;
@@ -62,15 +68,19 @@ async function mapillary(lat: number, lon: number, key: string) {
     .filter((entry): entry is { feature: MapillaryFeature; distanceM: number } => entry != null)
     .sort((a, b) => a.distanceM - b.distanceM);
   const best = candidates[0];
-  if (!best || best.distanceM > MAX_DISTANCE_M) return null;
+  if (!best || best.distanceM > MAX_DISTANCE_M) return { photo: null, seen, boxM };
   return {
-    provider: "mapillary" as const,
-    imageUrl: best.feature.thumb_1024_url!,
-    capturedAt: best.feature.captured_at ? new Date(best.feature.captured_at).toISOString() : null,
-    distanceM: best.distanceM,
-    attribution: "Mapillary contributors",
-    licence: "CC BY-SA 4.0",
-    note: "A dated street-level photo near this point, not a live view.",
+    photo: {
+      provider: "mapillary" as const,
+      imageUrl: best.feature.thumb_1024_url!,
+      capturedAt: best.feature.captured_at ? new Date(best.feature.captured_at).toISOString() : null,
+      distanceM: best.distanceM,
+      attribution: "Mapillary contributors",
+      licence: "CC BY-SA 4.0",
+      note: "A dated street-level photo near this point, not a live view.",
+    },
+    seen,
+    boxM,
   };
 }
 
@@ -121,9 +131,13 @@ export async function GET(request: Request) {
   const notes: string[] = [];
   if (mKey) {
     try {
-      const hit = await mapillary(lat, lon, mKey);
-      if (hit) return NextResponse.json({ available: true, ...hit, notes }, { headers: { "cache-control": "public, max-age=600" } });
-      notes.push("Mapillary has no photo within 60 m of this point.");
+      const result = await mapillary(lat, lon, mKey);
+      if (result.photo) return NextResponse.json({ available: true, ...result.photo, notes }, { headers: { "cache-control": "public, max-age=600" } });
+      notes.push(
+        result.seen === 0
+          ? `Mapillary returned no images at all inside a ${result.boxM} m box around this point. The request worked and the token was accepted, but Mapillary holds nothing here.`
+          : `Mapillary found ${result.seen} images inside a ${result.boxM} m box, none within 60 m of this point.`,
+      );
     } catch (error) {
       notes.push(`Mapillary check failed: ${(error as Error).message}.`);
     }
