@@ -66,3 +66,11 @@ Rules that hold for both of us:
 - Checked: `typecheck` 0, tests 35 passed, `build` 0 with the output at 139,863 bytes; the guard exits 1 for a missing file and a 1-byte file. Live: `/api/version` `52c265a`; `/occurrence-index.json` 200, 139,863 bytes, 45 taxa, 6,048 cells, 215 countries; deploy-check CURRENT. Browser: 58 dots at the world view; Iceland 24,751 / 24,703 with dots; Chad 3 / 0 with no dot and no error; no console errors.
 - Next: nothing waiting on me. The preview site still serves `c6c8db6` (on main's history). Deploy it only if Cameron asks.
 - Need: nothing.
+
+## 2026-12-09 08:05 PT — Buffy
+
+- Did: made street photos work with no key. Added `lib/photos/` (KartaView first, keyless; Mapillary and Google Street View optional behind keys) and pointed `/api/streetimagery` at it. It returns the first real photo within 500 m; with none, the panel says so and names the distance searched. The panel shows the capture date and author/licence, or says when the provider gives neither.
+- Where: branch `buffy/keyless-street-photos`; new `lib/photos/*` and `scripts/test-street-photos.mjs`; edited the route, `components/StreetPhoto.tsx`, `README.md`, `docs/keys.md`, `package.json` (added `test:street-photos` to `test`), plus this entry.
+- Checked: `typecheck` 0, `test` 0 (24 stubbed checks plus live probes), `build` 0. Live from this machine, 500 m: Los Angeles KartaView 6 photos, nearest 174 m, 1088 ms, image HTTP 200 image/jpeg; Gulf of Mexico KartaView 0 (1252 ms), Mapillary 0 (406 ms); Nevada KartaView 0 (495 ms), Mapillary 0 (108 ms). No photo was returned where none exists.
+- Next: merge this PR to `main` with a merge commit. No deploy from me; the other chat owns the live site.
+- Need: nothing. The saved `MAPILLARY_TOKEN` answered HTTP 200 here, but KartaView needs no key, so street photos no longer wait on it.
