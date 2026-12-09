@@ -83,6 +83,12 @@ export default function MethodologyPage() {
             station — it is the centre of a group of records.
           </p>
           <p className="text-[12px] leading-relaxed text-mist/80">
+            The teal map dots come from a separate, world-wide index: for each of the 43 target taxa, GBIF occurrence search is asked for records with
+            coordinates, no geospatial issue and a present status, one page per country, capped at 10,000 records per taxon. Records are grouped into 0.5°
+            cells, so each dot is one cell with its sample count. A country totals line shows GBIF&apos;s own country count, including records without
+            coordinates; those never become a dot. A missing dot means no georeferenced record in that cell for a target taxon, not absence.
+          </p>
+          <p className="text-[12px] leading-relaxed text-mist/80">
             Sea-surface salinity and temperature attached to OBIS records (including values parsed from occurrence remarks) are aggregated to a median per
             cluster, and are displayed with the count of observations behind them.
           </p>
@@ -198,7 +204,7 @@ export default function MethodologyPage() {
           <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-mist">7. Limits you should assume</h2>
           <ul className="list-disc space-y-1.5 pl-5 text-[12px] leading-relaxed text-mist/80">
             <li>Occurrence records measure sampling effort. Well-studied coasts look richer than remote basins regardless of biology.</li>
-            <li>One page of up to 300 records per taxon per source is harvested. GBIF holds far more for some genera; clusters are therefore illustrative of where records exist, not a complete census.</li>
+            <li>Occurrence dots are a capped GBIF sample: one 100-record page per country per taxon, then spread pages up to 10,000 records per taxon. A dot is presence evidence, not a census, and its number is the sample count behind that 0.5° cell.</li>
             <li>Nutrients and accessibility are proxies. There is no keyless global nutrient raster in this build, and this is stated on every score that uses them.</li>
             <li>Salinity is only real where a site or an OBIS record supplies it. Inland points without measurements get a flagged assumption, and coastal oceanic points fall back to 35 PSU.</li>
             <li>Live conditions are modelled Open-Meteo fields, not a buoy at the site. Marine variables are unavailable inland.</li>
