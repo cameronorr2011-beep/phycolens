@@ -22,6 +22,7 @@ import { lookupWater, waterTypeFrom } from "./water";
 import { readTerrain, type TerrainResult } from "./terrain";
 import { priorFor } from "./prior";
 import { PROFILED_TAXA, TRAITS, type TaxonTrait, type WaterClass } from "./traits";
+import { densityReadout } from "./density";
 import type { HabitatInput, HabitatScore, MissingInput, Prediction, TaxaPrediction } from "./types";
 
 export const METHODOLOGY_VERSION = "1.0.0";
@@ -284,6 +285,23 @@ export async function predictPoint(lat: number, lon: number): Promise<Prediction
 
   const ranked = dry ? [] : rankTaxa({ waterType: water.waterType.value, waterTempC, prior });
 
+  // The density band and algal kind are final numbers from this model. Groq
+  // only writes words about them; it never sees a task to compute them.
+  const density = densityReadout({
+    waterType: water.waterType.value,
+    temperatureC: tempC,
+    temperatureSub: inputs.find((input) => input.key === "temperature")?.sub ?? null,
+    temperatureState: tempState,
+    uvMax: env?.today?.uvMax ?? env?.current.uvIndex ?? null,
+    shortwaveWm2: env?.current.shortwaveWm2 ?? null,
+    dischargeM3s: env?.riverDischargeM3s ?? null,
+    precipMm: env?.today?.precipSumMm ?? null,
+    nearbyRecords: prior.total,
+    habitatScore10: habitat.score10,
+    dry,
+    ranked: ranked.slice(0, 6).map((taxon) => ({ targetKey: taxon.targetKey ?? "", name: taxon.name, score10: taxon.score10 })),
+  });
+
   const notes: string[] = [];
   if (dry) notes.push("A dry click produces no habitat score and no taxon ranking. That is the whole answer.");
   if (water.section.status === "near-water") notes.push("The score is for the nearest water body, not for the clicked point on land.");
@@ -308,6 +326,7 @@ export async function predictPoint(lat: number, lon: number): Promise<Prediction
           ? "No profiled taxon has a prior record or a matching trait here, so the list is empty rather than filled with made-up candidates."
           : `${ranked.length} profiled taxa scored. Catalogue-only genera are scored only when their records appear in the cached index; a genus that is not profiled and has no cached records is not listed.`,
     },
+    density,
     notes,
     methodology: { version: METHODOLOGY_VERSION, weights: WEIGHTS.map((entry) => ({ ...entry })), docUrl: "/api/predict?docs=1" },
   };

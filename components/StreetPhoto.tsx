@@ -56,9 +56,15 @@ export default function StreetPhoto({ lat, lon }: { lat: number; lon: number }) 
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="mt-1.5 w-full rounded-md border border-sky/40 bg-sky/10 px-2 py-1.5 text-[10px] text-sky hover:bg-sky/15"
+          className="mt-1.5 w-full rounded-md border border-sky/40 bg-sky/10 px-2 py-1.5 text-left text-[10px] text-sky hover:bg-sky/15"
         >
-          Real street photo · {state.info.provider === "google" ? "Street View" : "Mapillary"} · {state.info.distanceM} m away
+          <span className="block">
+            Real street photo · {state.info.provider === "google" ? "Street View" : "Mapillary"} · {state.info.distanceM} m away
+          </span>
+          <span className="block text-[8px] text-mist/60">
+            {state.info.capturedAt ? `Captured ${state.info.capturedAt.slice(0, 10)} · ` : "Date not given · "}
+            {state.info.attribution} · {state.info.licence}
+          </span>
         </button>
         {open ? (
           <div className="fixed inset-0 z-[60] flex items-center justify-center bg-abyss/85 p-3" role="dialog" aria-label="Street-level photo">
@@ -93,10 +99,11 @@ export default function StreetPhoto({ lat, lon }: { lat: number; lon: number }) 
   }
 
   if (state.status === "none" || state.status === "error") {
-    const reason = state.status === "none" ? state.reason : `Street photo check failed: ${state.message}.`;
+    const full = state.status === "none" ? state.reason : `Street photo check failed: ${state.message}.`;
+    const reason = full.length > 190 ? `${full.slice(0, 187).trimEnd()}…` : full;
     return (
-      <p className="mt-1.5 text-[9px] leading-snug text-mist/40" title={reason}>
-        Street photo: none here · the tile ground view is the view.
+      <p className="mt-1.5 text-[9px] leading-snug text-mist/50" title={full}>
+        Street photo: none here — {reason} The tile ground view is the view.
       </p>
     );
   }

@@ -3,6 +3,8 @@
 import { useMemo } from "react";
 import { EVIDENCE, EVIDENCE_META } from "@/lib/evidence";
 import { GENERA, genusLabel } from "@/lib/genera";
+import { otherCountryRecords } from "@/lib/other-cultures";
+import speciesIndexFile from "@/data/species/index.json";
 import taxaFile from "@/data/target-taxa.json";
 import { formatCount } from "@/lib/format";
 import { Badge, Callout } from "./ui";
@@ -24,6 +26,9 @@ interface TargetTaxon {
 
 const TAXA = (taxaFile as unknown as { taxa: TargetTaxon[]; generatedAt: string }).taxa;
 const TAXA_GENERATED = (taxaFile as unknown as { generatedAt: string }).generatedAt;
+const SPECIES_INDEX = speciesIndexFile as unknown as {
+  taxa: { targetKey: string; globalGeoreferencedRecords: number | null; countryCount: number }[];
+};
 
 /**
  * The GBIF/OBIS evidence view.
@@ -242,6 +247,72 @@ export default function EvidencePanel({
   );
 }
 
+/**
+ * The same genus, recorded in other countries. Built from the committed
+ * GBIF + OBIS cluster index, with the species profile totals as context. No
+ * record is invented and an empty answer says so.
+ */
+function OtherCultures({ cluster }: { cluster: (typeof EVIDENCE)[number] }) {
+  const result = otherCountryRecords(cluster, EVIDENCE, 10);
+  const genus = result.genus ? genusLabel(result.genus) : "this genus";
+  const profiles = result.genus
+    ? SPECIES_INDEX.taxa.filter((entry) => entry.targetKey === result.genus)
+    : [];
+  const globalRecords = profiles.reduce((sum, entry) => sum + (entry.globalGeoreferencedRecords ?? 0), 0);
+  const profileCountries = profiles.reduce((max, entry) => Math.max(max, entry.countryCount), 0);
+
+  return (
+    <section className="mt-2 border-t border-line/60 pt-2">
+      <div className="flex items-baseline justify-between gap-2">
+        <h4 className="text-[9px] font-semibold uppercase tracking-[0.14em] text-aqua/80">Microalgae from other cultures</h4>
+        <span className="shrink-0 text-[8px] text-mist/40">GBIF + OBIS</span>
+      </div>
+      <p className="mt-0.5 text-[9px] leading-snug text-mist/50">
+        The same genus, {genus}, as recorded in other countries. The target set is genus-level.
+      </p>
+
+      {result.originUnknown ? (
+        <p className="mt-1.5 text-[9px] leading-snug text-mist/60">
+          This record names no country, so a same-genus comparison by country cannot be made.
+        </p>
+      ) : result.entries.length === 0 ? (
+        <p className="mt-1.5 text-[9px] leading-snug text-mist/60">
+          No other country has a GBIF/OBIS record of {genus} in this index. That is a gap in the record set, not proof that it is
+          absent.
+        </p>
+      ) : (
+        <>
+          <ul className="mt-1.5 space-y-1">
+            {result.entries.map((entry) => (
+              <li
+                key={`${entry.country}-${entry.region ?? ""}-${entry.latestYear ?? ""}-${entry.records}`}
+                className="rounded-md border border-line/40 bg-deep/30 px-2 py-1"
+              >
+                <div className="flex items-baseline gap-1.5">
+                  <span className="truncate text-[10px] text-foam">{entry.country}</span>
+                  {entry.region ? <span className="truncate text-[9px] text-mist/45">{entry.region}</span> : null}
+                  <span className="tabular ml-auto shrink-0 text-[9px] text-amber">{formatCount(entry.records)}</span>
+                </div>
+                <p className="tabular text-[8px] text-mist/50">
+                  {entry.source} · {entry.latestYear ? `latest record ${entry.latestYear}` : "no date in the record"}
+                  {entry.earliestYear && entry.earliestYear !== entry.latestYear ? ` · from ${entry.earliestYear}` : ""}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-1 text-[8px] leading-snug text-mist/40">
+            Showing {result.entries.length} of {result.total} record groups in {result.countries.length} other countr
+            {result.countries.length === 1 ? "y" : "ies"}. A count is records, not abundance.
+            {globalRecords > 0
+              ? ` Species profiles: ${formatCount(globalRecords)} georeferenced GBIF records for this target genus, in at least ${profileCountries} countries (top-country facet, a lower bound).`
+              : ""}
+          </p>
+        </>
+      )}
+    </section>
+  );
+}
+
 function ClusterDetail({ cluster, onFly }: { cluster: (typeof EVIDENCE)[number]; onFly: () => void }) {
   const genera = Object.entries(cluster.genera).sort((a, b) => b[1] - a[1]);
   const totalGenera = genera.reduce((sum, [, count]) => sum + count, 0);
@@ -318,6 +389,8 @@ function ClusterDetail({ cluster, onFly }: { cluster: (typeof EVIDENCE)[number];
         Aggregate of real harvested records. A cluster centre is not a station, a bloom, or proof of a species at this exact point. Attached salinity and
         temperature medians appear only when OBIS supplied observations.
       </p>
+
+      <OtherCultures cluster={cluster} />
     </section>
   );
 }

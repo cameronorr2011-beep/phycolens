@@ -125,8 +125,16 @@ function Ready({ body, onFly, onJump }: { body: Prediction; onFly: (lat: number,
       {body.readout ? (
         <div className="border-b border-line/60 bg-deep/30 px-3 py-2.5">
           <div className="flex flex-wrap items-center gap-1.5 text-[9px] uppercase tracking-[0.14em] text-mist/50">
-            <span className="h-1 w-1 rounded-full bg-sky" />
-            {body.readout.source === "groq" ? `Written readout · ${body.readout.model}` : "Readout · template (no Groq key)"}
+            <span className={`h-1 w-1 rounded-full ${body.readout.source === "groq" ? "bg-aqua" : "bg-mist/50"}`} />
+            {body.readout.source === "groq"
+              ? `AI mode on · written by ${body.readout.model}`
+              : body.readout.cause === "ai-off"
+                ? "AI mode off · deterministic template, no Groq request"
+                : body.readout.cause === "rate-limited"
+                  ? "AI mode on · template (hourly Groq limit reached)"
+                  : body.readout.cause === "no-key"
+                    ? "AI mode on · template (no Groq key set)"
+                    : "AI mode on · template (Groq call failed)"}
           </div>
           <p className="mt-1 break-words text-[11px] leading-relaxed text-foam/90">{body.readout.text}</p>
           <p className="mt-1 text-[9px] leading-snug text-mist/40">
@@ -134,6 +142,38 @@ function Ready({ body, onFly, onJump }: { body: Prediction; onFly: (lat: number,
           </p>
         </div>
       ) : null}
+
+      <Section title="Bloom density and kind" hint="modelled from the inputs below, not measured">
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge tone={body.density.band === "dense" ? "aqua" : body.density.band === "moderate" ? "amber" : "neutral"}>
+            {body.density.band ?? "no band"}
+          </Badge>
+          <span className="text-[10px] text-mist/70">{body.density.sentence}</span>
+        </div>
+        <div className="mt-2 rounded-md border border-line/60 bg-deep/40 px-2 py-1.5">
+          <p className="text-[10px] text-mist/70">
+            Kind: <span className="font-medium text-foam">{body.density.type.label ?? "not claimed"}</span>
+            {body.density.type.genera.length ? <span className="text-mist/55"> · {body.density.type.genera.join(", ")}</span> : null}
+          </p>
+          <p className="mt-0.5 text-[9px] leading-snug text-mist/45">{body.density.type.note}</p>
+        </div>
+        <ul className="mt-2 space-y-1">
+          {body.density.factors.map((factor) => (
+            <li key={factor.key} className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className="text-[10px] font-medium text-foam">{factor.label}</span>
+                <span className="tabular ml-auto text-[9px] text-mist/50">
+                  {factor.score == null ? "no value" : `${Math.round(factor.score * 100)}/100`}
+                </span>
+                <Badge tone={STATE_TONE[factor.state]}>{factor.state}</Badge>
+              </div>
+              <p className="break-words text-[9px] text-mist/65">{factor.value}</p>
+              <p className="break-words text-[8px] leading-snug text-mist/35">{factor.source}</p>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-2 text-[9px] leading-snug text-mist/45">{body.density.note}</p>
+      </Section>
 
       <Section title="Water lookup" hint="three checks, in order">
         <ul className="space-y-1.5">

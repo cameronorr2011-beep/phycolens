@@ -3,6 +3,7 @@ import { predictPoint } from "@/lib/predict/engine";
 import { resolveTaxonName } from "@/lib/predict/resolve";
 import { validLatLon } from "@/lib/geo";
 import { pointReadout } from "@/lib/readout";
+import { readoutMode, readoutPlan } from "@/lib/readout-policy";
 import { fingerprint, rateLimit } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +20,12 @@ export const dynamic = "force-dynamic";
  *
  * `readout` is written by Groq from the finished facts when a key is set, and
  * by the deterministic template otherwise. It is words about the numbers; it
- * cannot change one. `?text=0` skips it.
+ * cannot change one.
+ *
+ * `?ai=0` turns the model off for this response: the route returns the
+ * deterministic template and makes no Groq request. `?text=0` skips the
+ * readout entirely, as before. A plain link with no parameters still uses the
+ * model when a key is set, so existing links and tests keep working.
  */
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -47,11 +53,16 @@ export async function GET(request: Request) {
     const resolved = taxon ? await resolveTaxonName(taxon) : null;
 
     let readout = null;
-    if (url.searchParams.get("text") !== "0") {
+    const mode = readoutMode(url.searchParams.get("text"), url.searchParams.get("ai"));
+    const plan = readoutPlan(mode);
+    if (plan.includeReadout && mode === "template") {
+      // AI mode is off. Return the template without touching Groq.
+      readout = await pointReadout(prediction, false, "ai-off");
+    } else if (plan.callModel) {
       // One readout per click is cheap, but keep one client from using the key
       // as a free text service. Over budget means template text, not an error.
       const budget = rateLimit(`predict-text:${await fingerprint(request, "predict-text")}`, 60, 60 * 60 * 1000);
-      readout = await pointReadout(prediction, budget.ok);
+      readout = await pointReadout(prediction, budget.ok, "rate-limited");
     }
 
     return NextResponse.json(

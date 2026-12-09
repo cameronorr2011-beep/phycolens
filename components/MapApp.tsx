@@ -231,6 +231,28 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
   const [evidenceGenus, setEvidenceGenus] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
 
+  // AI mode: off by default. Off means a click never reaches Groq; the server
+  // returns the deterministic template and the panel says so.
+  const [aiMode, setAiMode] = useState(false);
+  useEffect(() => {
+    try {
+      setAiMode(window.localStorage.getItem("phycolens.aiMode") === "1");
+    } catch {
+      /* storage can be blocked; the default stays off */
+    }
+  }, []);
+  const toggleAiMode = () => {
+    setAiMode((value) => {
+      const next = !value;
+      try {
+        window.localStorage.setItem("phycolens.aiMode", next ? "1" : "0");
+      } catch {
+        /* the switch still works for this page */
+      }
+      return next;
+    });
+  };
+
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [site, setSite] = useState<Site | null>(null);
   const [siteResult, setSiteResult] = useState<AssessmentResponse | null>(null);
@@ -592,20 +614,29 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
     setPanel("evidence");
   }, []);
 
-  const selectCluster = useCallback(
-    (index: number) => {
-      const cluster = EVIDENCE[index];
-      if (!cluster) return;
-      setFirstPerson(false);
-      setMode("explore");
-      setPanel("evidence");
-      setEvidenceVisible(true);
-      setSelectedCluster(index);
-      setColorByGenus(false);
-      setFocus({ lat: cluster.lat, lon: cluster.lon, zoom: 5.2, pitch: 20 });
-    },
-    [searchArea],
-  );
+  /**
+   * A discovery dot is a place, not just a card. Clicking one drops the camera
+   * onto the cluster's exact coordinate, opens the street-level view there and
+   * shows the other-country records for its genus. The evidence panel stays
+   * open beside the ground view.
+   */
+  const selectCluster = useCallback((index: number) => {
+    const cluster = EVIDENCE[index];
+    if (!cluster) return;
+    setEvidenceVisible(true);
+    setSelectedCluster(index);
+    setColorByGenus(false);
+    setPanel("evidence");
+    setMode("explore");
+    setCoordLat(cluster.lat.toFixed(4));
+    setCoordLon(cluster.lon.toFixed(4));
+    setPerson({ lat: cluster.lat, lon: cluster.lon });
+    setProjection("mercator"); // the street view needs the flat terrain surface
+    setFirstPerson(true);
+    setToast(
+      `Standing at ${[cluster.region, cluster.country].filter(Boolean).join(", ") || "the cluster point"}. The panel lists the same genus from other countries.`,
+    );
+  }, []);
 
   useEffect(() => {
     if (!toast) return;
@@ -762,6 +793,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
   }, []);
 
   const prediction = usePredictionClick({
+    aiMode,
     onFlyTo: (lat, lon) => setFocus({ lat, lon, zoom: 6.2, pitch: 50 }),
   });
 
@@ -943,7 +975,11 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
           setViewerId(id);
           setPanel(null);
         }}
-        onSelectCluster={selectCluster}
+        onSelectCluster={(index) => {
+          // A marker click is a jump to a place, not another point readout.
+          prediction.close();
+          selectCluster(index);
+        }}
         onTravel={travelTo}
         onWaterHere={(lat, lon) => void openWater(lat, lon)}
       />
@@ -1016,6 +1052,23 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
             aria-expanded={searchOpen}
           >
             ⌕
+          </button>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={aiMode}
+            className={toolBtn(aiMode)}
+            onClick={toggleAiMode}
+            title={
+              aiMode
+                ? "AI mode is on: the readout is written by Groq from final numbers"
+                : "AI mode is off: no Groq request is made; the readout is the deterministic template"
+            }
+          >
+            <span className={`h-1.5 w-1.5 rounded-full ${aiMode ? "bg-aqua shadow-[0_0_6px_rgba(53,224,196,0.9)]" : "bg-mist/40"}`} />
+            <span className="hidden sm:inline">AI mode</span>
+            <span className="sm:hidden">AI</span>
+            <span className="tabular text-[9px] opacity-70">{aiMode ? "on" : "off"}</span>
           </button>
           <button
             type="button"
