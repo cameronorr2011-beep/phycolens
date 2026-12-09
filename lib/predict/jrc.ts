@@ -267,6 +267,86 @@ export async function fetchJrcTile(url: string, timeoutMs = 12_000): Promise<Jrc
   }
 }
 
+/**
+ * Occurrence mask over a small area.
+ *
+ * The bloom reader samples the JRC occurrence tile at every Sentinel-2 pixel in
+ * a 3 km window. Preloading the few zoom-10 tiles that cover the window keeps
+ * that loop synchronous, and shares the tile bytes with the point reader's
+ * cache. A sample is a percentage from 0 to 100, or null when the tile pixel is
+ * not on the occurrence ramp.
+ */
+export interface JrcOccurrenceMask {
+  at(lat: number, lon: number): number | null;
+  tiles: number;
+}
+
+const maskDecodeCache = new Map<string, { expires: number; png: DecodedPng }>();
+const MASK_TTL_MS = 60 * 60 * 1000;
+
+export async function readJrcOccurrenceMask(
+  lat: number,
+  lon: number,
+  spanDeg: number,
+): Promise<{ ok: true; mask: JrcOccurrenceMask } | { ok: false; reason: string }> {
+  const corners: [number, number][] = [
+    [lat, lon],
+    [lat - spanDeg, lon - spanDeg],
+    [lat + spanDeg, lon - spanDeg],
+    [lat - spanDeg, lon + spanDeg],
+    [lat + spanDeg, lon + spanDeg],
+  ];
+  const keys = new Set<string>();
+  for (const [pLat, pLon] of corners) {
+    if (pLat < -78 || pLat > 60) return { ok: false, reason: "the point is outside the JRC mosaic (78°N–60°S)" };
+    const tile = tileFor(pLat, pLon, FIXED_ZOOM);
+    keys.add(`${tile.x}/${tile.y}`);
+  }
+
+  const decoded = new Map<string, DecodedPng>();
+  for (const key of keys) {
+    const [x, y] = key.split("/").map(Number);
+    const url = `${BUCKET}/${RELEASE}/occurrence/${FIXED_ZOOM}/${x}/${y}.png`;
+    const memo = maskDecodeCache.get(url);
+    if (memo && memo.expires > Date.now()) {
+      decoded.set(key, memo.png);
+      continue;
+    }
+    const got = await fetchJrcTile(url, 10_000);
+    if (!got.ok || !got.bytes) return { ok: false, reason: `the JRC occurrence tile could not be read (${got.status ?? got.error ?? "unknown"})` };
+    let png: DecodedPng;
+    try {
+      png = decodePng(got.bytes);
+    } catch (error) {
+      return { ok: false, reason: `the JRC occurrence tile could not be decoded (${(error as Error).message})` };
+    }
+    maskDecodeCache.set(url, { expires: Date.now() + MASK_TTL_MS, png });
+    decoded.set(key, png);
+  }
+
+  return {
+    ok: true,
+    mask: {
+      tiles: decoded.size,
+      at(sampleLat: number, sampleLon: number): number | null {
+        const tile = tileFor(sampleLat, sampleLon, FIXED_ZOOM);
+        const png = decoded.get(`${tile.x}/${tile.y}`);
+        if (!png) return null;
+        const offset = (tile.py * png.width + tile.px) * png.channels;
+        const r = png.data[offset] ?? 0;
+        const g = png.data[offset + 1] ?? 0;
+        const b = png.data[offset + 2] ?? 0;
+        const a = png.channels === 4 ? (png.data[offset + 3] ?? 0) : 255;
+        const transparent = a < WATER_ALPHA && r + g + b < 24;
+        if (transparent) return 0;
+        const ramp = g <= 2 && Math.abs(r + b - 255) <= 6 && Math.abs(a - b) <= 3;
+        if (!ramp) return null;
+        return Math.round((a / 255) * 1000) / 10;
+      },
+    },
+  };
+}
+
 const CACHE_TTL_MS = 30 * 60 * 1000;
 type CacheEntry = { expires: number; value: JrcWater };
 const globalStore = globalThis as unknown as { __phycoJrcCache?: Map<string, CacheEntry> };
