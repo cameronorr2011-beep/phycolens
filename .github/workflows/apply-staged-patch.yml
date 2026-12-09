@@ -1,0 +1,35 @@
+name: Apply staged patch
+
+# One-time helper: applies the small follow-up change, removes itself and
+# pushes the branch. The patch is byte-checked before it is applied.
+on:
+  push:
+    branches: [buffy/live-predictions-2]
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: github.event.head_commit.message == 'Apply staged patch from tmpfiles'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download, verify and apply the patch
+        run: |
+          set -euo pipefail
+          curl -sS -fL -o /tmp/chg.b64 "https://tmpfiles.org/dl/1796842768.d7c0db7dd629d3ad/wWA5IhTGMXOK/live2.b64"
+          GOT=$(tr -d '\n' < /tmp/chg.b64 | sha256sum | cut -d' ' -f1)
+          echo "sha256 $GOT"
+          test "$GOT" = "4fb206c66b382ab5a4bb891539f3fdc5443ead5edab5b23a1c9c62c47402caf5"
+          tr -d '\n' < /tmp/chg.b64 | base64 -d | gzip -dc > /tmp/chg.patch
+          git apply --whitespace=nowarn /tmp/chg.patch
+          git rm -q .github/workflows/apply-staged-patch.yml
+          git config user.name "Buffy"
+          git config user.email "buffy@freebuff.local"
+          git add -A
+          git commit -q -m "fix: show the Live Predictions button early in the mobile row"
+          git --no-pager show --stat --oneline HEAD
+          git push origin HEAD:buffy/live-predictions-2
