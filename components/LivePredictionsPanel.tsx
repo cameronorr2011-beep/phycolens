@@ -265,11 +265,14 @@ export default function LivePredictionsPanel({
   lat,
   lon,
   weatherOn,
+  cell,
   onClose,
 }: {
   lat: number;
   lon: number;
   weatherOn: boolean;
+  /** The cyan GBIF cell under the click, when there was one. */
+  cell?: { n: number; t: string; c: string | null } | null;
   onClose: () => void;
 }) {
   const [live, setLive] = useState<Read<unknown> | null>(null);
@@ -384,6 +387,14 @@ export default function LivePredictionsPanel({
       <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
         <div className="space-y-2.5 px-3 py-2.5">
           <BloomNow bloom={bloom} status={bloomStatus} ndci={bloomNdci} date={bloomDate} brief={brief} loading={!live || live.status === "loading"} />
+
+          {cell ? (
+            <CellNote
+              cell={cell}
+              newest={species?.rows.find((row) => row.key === "newest")?.value ?? null}
+              loading={!live || live.status === "loading"}
+            />
+          ) : null}
 
           {weatherOn ? (
             <WeatherNow
@@ -521,6 +532,38 @@ function plainBloomNote(note: string | null, measured: boolean): string {
     return "The newest clear scene could not be read here. No value is shown rather than a guess.";
   }
   return clean || "No note came with the bloom block.";
+}
+
+function CellNote({
+  cell,
+  newest,
+  loading,
+}: {
+  cell: { n: number; t: string; c: string | null };
+  newest: string | null;
+  loading: boolean;
+}) {
+  return (
+    <Section title="Occurrence cell" hint="0.5° GBIF box">
+      <div className="rounded-md border border-line/70 bg-deep/40 px-2.5 py-2 text-[10px] leading-snug">
+        <p className="text-[11px] font-medium text-foam">Records in this box: {cell.n.toLocaleString("en-US")}</p>
+        <p className="mt-1 break-words text-mist/70">
+          Main taxon: {cell.t || "not named"}
+          {cell.c ? ` · ${cell.c}` : ""}
+        </p>
+        <p className="mt-1 break-words text-mist/60">
+          {newest
+            ? `Newest observation near this point: ${shortDate(newest)}`
+            : loading
+              ? "Reading the newest observation…"
+              : "No newest observation date near this point."}
+        </p>
+        <p className="mt-1 text-[9px] leading-snug text-mist/40">
+          One dot is a 0.5° box with at least one target-genus record, not one record.
+        </p>
+      </div>
+    </Section>
+  );
 }
 
 function WeatherNow({
