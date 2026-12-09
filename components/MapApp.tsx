@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { MapMode, FocusTarget } from "./MapCanvas";
 import type { AssessmentResponse, EnvironmentSnapshot, Site, SiteListItem } from "@/lib/types";
 import SitePanel from "./SitePanel";
+import { usePredictionClick } from "./usePredictionClick";
 import SiteDialog from "./SiteDialog";
 import HistoryDialog from "./HistoryDialog";
 import AssessmentView from "./AssessmentView";
@@ -191,14 +192,19 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
     }
   }, []);
 
+  const prediction = usePredictionClick({
+    onFlyTo: (lat, lon) => setFocus({ lat, lon, zoom: 6.2, pitch: 50 }),
+  });
+
   const pickPoint = useCallback(
     (lat: number, lon: number, elevation: number | null) => {
       setCoordLat(lat.toFixed(4));
       setCoordLon(lon.toFixed(4));
       void runPointAssessment(lat, lon, elevation);
+      void prediction.at(lat, lon);
       setFocus({ lat, lon, zoom: Math.max(4.2, Math.min(7, camera.zoom)), pitch: 35 });
     },
-    [camera.zoom, runPointAssessment],
+    [camera.zoom, runPointAssessment, prediction.at],
   );
 
   const assessTyped = useCallback(() => {
@@ -508,6 +514,8 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
           <div className="mt-1">Data generated {new Date(dataGeneratedAt).toISOString().slice(0, 10)}.</div>
         </div>
       </aside>
+
+      {prediction.open ? <div className={PANEL}>{prediction.panel}</div> : null}
 
       {/* panels */}
       {panel === "site" ? (
