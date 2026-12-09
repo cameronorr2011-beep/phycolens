@@ -49,6 +49,10 @@ export interface BloomResult {
   size: number;
   imageDataUrl: string;
   stats: BloomStats;
+  /** Water pixels drawn in the bloom palette. 0 means the map shows the wash. */
+  colouredPixels: number;
+  /** True when the map shows the neutral wash instead of bloom colours. */
+  washed: boolean;
   loadedAt: string;
 }
 
@@ -232,6 +236,16 @@ function percentile(sorted: number[], fraction: number): number {
   return sorted[Math.min(sorted.length - 1, Math.floor(fraction * sorted.length))];
 }
 
+/** The low cut-off. Display only: this value is unchanged and feeds no score. */
+const NDCI_LOW_CUTOFF = 0.05;
+
+/**
+ * Faint plain grey-blue, for water that was measured but sits at or below the
+ * low cut-off. It is deliberately outside the bloom palette so a clear-water
+ * result cannot be read as a bloom.
+ */
+const NEUTRAL_WASH: [number, number, number, number] = [110, 132, 152, 56];
+
 function palette(ndci: number): [number, number, number, number] {
   if (ndci > 0.3) return [200, 35, 50, 224];
   if (ndci > 0.2) return [240, 120, 35, 208];
@@ -262,6 +276,8 @@ export async function loadBloom(
   const size = BLOOM_SIZE;
   const ndci = new Float32Array(size * size);
   const water = new Uint8Array(size * size);
+  /** 1 where a real NDCI was computed, so the wash never covers unread water. */
+  const measured = new Uint8Array(size * size);
   const values: number[] = [];
   let waterPixels = 0;
 
@@ -275,6 +291,7 @@ export async function loadBloom(
     const value = (re - r) / (re + r);
     if (!Number.isFinite(value) || value <= -1 || value >= 1) continue;
     ndci[i] = value;
+    measured[i] = 1;
     values.push(value);
   }
 
@@ -288,20 +305,31 @@ export async function loadBloom(
   canvas.height = size;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas 2D is unavailable in this browser");
+  values.sort((a, b) => a - b);
+  let colouredPixels = 0;
+  for (let i = 0; i < ndci.length; i += 1) {
+    if (measured[i] && ndci[i] > NDCI_LOW_CUTOFF) colouredPixels += 1;
+  }
+  // A handful of single pixels above the cut-off in otherwise clear water is
+  // noise, not a bloom. The wash is used when no pixel passes, and when the
+  // scene's median reading is itself at or below the low cut-off.
+  const washed = colouredPixels === 0 || percentile(values, 0.5) <= NDCI_LOW_CUTOFF;
+
   const image = ctx.createImageData(size, size);
   for (let i = 0; i < ndci.length; i += 1) {
-    if (!water[i]) continue;
+    if (!measured[i]) continue;
     const value = ndci[i];
-    if (!Number.isFinite(value) || value <= 0.05) continue;
-    const [rr, gg, bb, aa] = palette(value);
-    image.data[i * 4] = rr;
-    image.data[i * 4 + 1] = gg;
-    image.data[i * 4 + 2] = bb;
-    image.data[i * 4 + 3] = aa;
+    let px: [number, number, number, number] | null = null;
+    if (washed) px = NEUTRAL_WASH;
+    else if (value > NDCI_LOW_CUTOFF) px = palette(value);
+    if (!px) continue;
+    image.data[i * 4] = px[0];
+    image.data[i * 4 + 1] = px[1];
+    image.data[i * 4 + 2] = px[2];
+    image.data[i * 4 + 3] = px[3];
   }
   ctx.putImageData(image, 0, 0);
 
-  values.sort((a, b) => a - b);
   const [w, s, e, n] = box;
   const meanLat = (s + n) / 2;
   const widthKm = (e - w) * 111.32 * Math.cos((meanLat * Math.PI) / 180);
@@ -326,6 +354,8 @@ export async function loadBloom(
     size,
     imageDataUrl: canvas.toDataURL("image/png"),
     stats,
+    colouredPixels,
+    washed,
     loadedAt: new Date().toISOString(),
   };
 }
