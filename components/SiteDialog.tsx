@@ -107,7 +107,15 @@ export default function SiteDialog({
             });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Save failed");
+      if (!res.ok) {
+        const failed = Array.isArray(data.review?.rules)
+          ? data.review.rules
+              .filter((rule: any) => rule.pass === false)
+              .map((rule: any) => `${rule.title}: ${rule.reason}`)
+              .join(" ")
+          : "";
+        throw new Error(failed ? `${data.error} ${failed}` : data.error || "Save failed");
+      }
       onSaved(data.site as Site, mode === "create");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Save failed");

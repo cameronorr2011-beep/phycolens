@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { ensureDb, getDb, type RatingRow, type RevisionRow, type SiteRow } from "@/lib/db";
 import { toSite } from "@/lib/site-view";
-import { editorName, fingerprint, rateLimit, reviewState } from "@/lib/api";
+import { editorName, fingerprint, moderatorKeyMatches, rateLimit } from "@/lib/api";
+import { buildEditReviewInput, moderatorReview, reviewDeclineMessage, reviewEdit } from "@/lib/edits/review";
+import { saveEditReview } from "@/lib/edits/store";
 import type { SitePayload } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -38,9 +40,41 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
   const now = new Date().toISOString();
   const nextRev = row.current_revision + 1;
   const snapshot = JSON.parse(revRow.snapshot_json) as SitePayload;
-  // A revert is an edit too: public ones queue for review, trusted ones do not.
-  const payload: SitePayload = { ...snapshot, editor, ...reviewState(request, nextRev, now) };
   const summary = typeof body.summary === "string" && body.summary.trim() ? body.summary.trim().slice(0, 300) : `Reverted to revision ${target}`;
+
+  // A revert is an edit too. It goes through the same review, but not the
+  // duplicate rule: restoring older content is the point of a revert.
+  const reviewInput = await buildEditReviewInput({ ...snapshot, summary });
+  const trusted = moderatorKeyMatches(request);
+  const review = trusted
+    ? moderatorReview("Revert submitted with the moderator key; the machine review was skipped.")
+    : await reviewEdit(reviewInput, null);
+  const reviewId = crypto.randomUUID();
+
+  if (review.verdict === "decline") {
+    await saveEditReview(db, {
+      id: reviewId,
+      siteSlug: slug,
+      revision: null,
+      baseRevision: row.current_revision,
+      editor,
+      summary,
+      review,
+      proposed: { ...snapshot, editor },
+      textKey: reviewInput.textKey,
+      createdAt: now,
+    });
+    return NextResponse.json({ error: reviewDeclineMessage(review), review, declined: true }, { status: 422 });
+  }
+
+  const held = review.verdict === "hold";
+  const payload: SitePayload = {
+    ...snapshot,
+    editor,
+    reviewPending: held,
+    reviewPendingRevision: held ? nextRev : null,
+    reviewPendingAt: held ? now : null,
+  };
 
   const update = await db.run(
     `UPDATE sites SET payload = ?, name = ?, lat = ?, lon = ?, current_revision = ?, updated_at = ? WHERE id = ? AND current_revision = ?`,
@@ -59,8 +93,21 @@ export async function POST(request: Request, context: { params: Promise<{ slug: 
     },
   ]);
 
+  await saveEditReview(db, {
+    id: reviewId,
+    siteSlug: slug,
+    revision: nextRev,
+    baseRevision: row.current_revision,
+    editor,
+    summary,
+    review,
+    proposed: payload,
+    textKey: reviewInput.textKey,
+    createdAt: now,
+  });
+
   const ratings = await db.all<RatingRow>("SELECT * FROM ratings WHERE site_id = ?", [row.id]);
   const allRevs = await db.all<RevisionRow>("SELECT * FROM revisions WHERE site_id = ? ORDER BY rev DESC", [row.id]);
   const freshRows = await db.all<SiteRow>("SELECT * FROM sites WHERE id = ?", [row.id]);
-  return NextResponse.json({ site: toSite(freshRows[0], ratings, allRevs.length), revision: nextRev });
+  return NextResponse.json({ site: toSite(freshRows[0], ratings, allRevs.length), revision: nextRev, review });
 }

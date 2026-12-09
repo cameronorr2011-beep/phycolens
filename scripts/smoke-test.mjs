@@ -110,6 +110,9 @@ const run = async () => {
     }),
   });
   check("POST /api/sites", created.status === 201 && created.body.site?.slug, created.body.site?.slug);
+  const createReview = created.body.review;
+  check("new site reply carries the edit review", Boolean(createReview) && ["accept", "hold"].includes(createReview.verdict), `${createReview?.verdict} via ${createReview?.source}`);
+  check("edit review scores every rule", (createReview?.rules?.length ?? 0) === 7, `${createReview?.rules?.length} rules`);
 
   const newSite = await json(`/api/sites/${created.body.site.slug}`);
   check("community site is flagged unreviewed", newSite.body.site?.unreviewed === true);
@@ -127,7 +130,12 @@ const run = async () => {
     }),
   });
   check("PATCH creates revision 2", edited.status === 200 && edited.body.revision === 2, `revision ${edited.body.revision}`);
-  check("public edit is marked pending review", edited.body.site?.reviewPending === true, `rev ${edited.body.site?.reviewPendingRevision}`);
+  const editReview = edited.body.review;
+  if (editReview?.verdict === "hold") {
+    check("held public edit is marked pending review", edited.body.site?.reviewPending === true, `rev ${edited.body.site?.reviewPendingRevision}`);
+  } else {
+    check("accepted public edit is visible without a pending flag", edited.body.site?.reviewPending === false, `verdict ${editReview?.verdict}`);
+  }
 
   const stale = await json(`/api/sites/${created.body.site.slug}`, {
     method: "PATCH",
@@ -159,8 +167,19 @@ const run = async () => {
   check("moderation queue is public", mod.status === 200 && Array.isArray(mod.body.recentEdits), `${mod.body.recentEdits?.length} recent edits`);
   check("moderation reports whether a key is configured", typeof mod.body.enabled === "boolean", `enabled=${mod.body.enabled}`);
   check("queue exposes a pending-review list", Array.isArray(mod.body.pending), `${mod.body.pending?.length} pending`);
-  check("the public edit is in the pending queue", (mod.body.pending ?? []).some((p) => p.slug === created.body.site.slug));
-  check("pending sites are not double-listed as unreviewed", !(mod.body.unreviewed ?? []).some((u) => u.slug === created.body.site.slug));
+  check(
+    "moderation queue exposes the machine review",
+    Array.isArray(mod.body.reviews) && mod.body.reviews.some((r) => r.slug === created.body.site.slug),
+    `${mod.body.reviews?.length} reviews`,
+  );
+  if (editReview?.verdict === "hold") {
+    check("the public edit is in the pending queue", (mod.body.pending ?? []).some((p) => p.slug === created.body.site.slug));
+    check("pending sites are not double-listed as unreviewed", !(mod.body.unreviewed ?? []).some((u) => u.slug === created.body.site.slug));
+    const pendingItem = (mod.body.pending ?? []).find((p) => p.slug === created.body.site.slug);
+    check("pending edit shows its review next to it", Boolean(pendingItem?.review?.review?.rules?.length), pendingItem?.review?.verdict);
+  } else {
+    check("an accepted edit is not in the pending queue", !(mod.body.pending ?? []).some((p) => p.slug === created.body.site.slug));
+  }
 
   const modKey = process.env.PHYCOLENS_MODERATOR_KEY || "";
 
@@ -221,16 +240,23 @@ const run = async () => {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ revision: back.body.site.currentRevision, editor: "smoke editor", changes: { habitat: "Second public edit" } }),
     });
-    check("a later public edit queues for review again", secondEdit.body.site?.reviewPending === true, `rev ${secondEdit.body.revision}`);
-    const hidePending = await json("/api/moderation", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-moderator-key": modKey },
-      body: JSON.stringify({ action: "hide-revision", slug: created.body.site.slug, revision: secondEdit.body.revision, note: "smoke hiding pending rev" }),
-    });
+    const secondHeld = secondEdit.body.review?.verdict === "hold";
     check(
-      "hiding a revision does not fake-settle a live pending edit",
-      hidePending.status === 200 && (hidePending.body.pending ?? []).some((p) => p.slug === created.body.site.slug),
+      "a later public edit follows its review verdict",
+      secondHeld ? secondEdit.body.site?.reviewPending === true : secondEdit.body.site?.reviewPending === false,
+      `verdict ${secondEdit.body.review?.verdict}`,
     );
+    if (secondHeld) {
+      const hidePending = await json("/api/moderation", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-moderator-key": modKey },
+        body: JSON.stringify({ action: "hide-revision", slug: created.body.site.slug, revision: secondEdit.body.revision, note: "smoke hiding pending rev" }),
+      });
+      check(
+        "hiding a revision does not fake-settle a live pending edit",
+        hidePending.status === 200 && (hidePending.body.pending ?? []).some((p) => p.slug === created.body.site.slug),
+      );
+    }
   } else if (mod.body.enabled) {
     console.log("  SKIP  privileged moderation checks — set PHYCOLENS_MODERATOR_KEY in the test env to run them");
   }

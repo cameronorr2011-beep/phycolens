@@ -3,7 +3,9 @@ import { ensureDb, getDb, type RatingRow, type SiteRow } from "@/lib/db";
 import { toSite } from "@/lib/site-view";
 import { EVIDENCE_META } from "@/lib/evidence";
 import { SEED_GENERATED_AT } from "@/lib/seed-data";
-import { editorName, fingerprint, rateLimit, sanitiseSiteInput, slugifyName } from "@/lib/api";
+import { editorName, fingerprint, moderatorKeyMatches, rateLimit, sanitiseSiteInput, slugifyName } from "@/lib/api";
+import { buildEditReviewInput, moderatorReview, reviewDeclineMessage, reviewEdit } from "@/lib/edits/review";
+import { findAcceptedDuplicate, saveEditReview } from "@/lib/edits/store";
 import type { SiteListItem, SitePayload } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -118,13 +120,41 @@ export async function POST(request: Request) {
     datasetCount: 0,
     recordSources: {},
     editor,
-    // A new public site has no prior revision to fall back on, so it always
-    // starts pending; approve-site is the moderator's path to clear it.
+    // A new community site is never human-reviewed at birth. The machine review
+    // below decides whether it is visible now or held for a person.
     unreviewed: true,
-    reviewPending: true,
-    reviewPendingRevision: 1,
-    reviewPendingAt: now,
   };
+
+  // Groq reviews the text before the site becomes visible. A moderator key
+  // bypasses the machine: a person always overrides it.
+  const reviewInput = await buildEditReviewInput({ ...payload, summary });
+  const trusted = moderatorKeyMatches(request);
+  const duplicate = trusted ? null : await findAcceptedDuplicate(db, reviewInput.textKey);
+  const review = trusted
+    ? moderatorReview("New site submitted with the moderator key; the machine review was skipped.")
+    : await reviewEdit(reviewInput, duplicate ? { id: duplicate.id, summary: duplicate.summary } : null);
+  const reviewId = crypto.randomUUID();
+
+  if (review.verdict === "decline") {
+    await saveEditReview(db, {
+      id: reviewId,
+      siteSlug: slug,
+      revision: null,
+      baseRevision: null,
+      editor,
+      summary,
+      review,
+      proposed: payload,
+      textKey: reviewInput.textKey,
+      createdAt: now,
+    });
+    return NextResponse.json({ error: reviewDeclineMessage(review), review, declined: true }, { status: 422 });
+  }
+
+  const held = review.verdict === "hold";
+  payload.reviewPending = held;
+  payload.reviewPendingRevision = held ? 1 : null;
+  payload.reviewPendingAt = held ? now : null;
 
   await db.batch([
     {
@@ -138,5 +168,18 @@ export async function POST(request: Request) {
     },
   ]);
 
-  return NextResponse.json({ site: { ...payload, slug } }, { status: 201 });
+  await saveEditReview(db, {
+    id: reviewId,
+    siteSlug: slug,
+    revision: 1,
+    baseRevision: null,
+    editor,
+    summary,
+    review,
+    proposed: payload,
+    textKey: reviewInput.textKey,
+    createdAt: now,
+  });
+
+  return NextResponse.json({ site: { ...payload, slug }, review }, { status: 201 });
 }

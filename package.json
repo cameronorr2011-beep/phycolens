@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "fetch:data": "node scripts/fetch-occurrences.mjs",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:edit-review": "node scripts/test-edit-review.mjs"
   },
   "dependencies": {
     "@mapbox/vector-tile": "^2.0.5",

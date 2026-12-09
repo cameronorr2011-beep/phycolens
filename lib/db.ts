@@ -103,6 +103,25 @@ CREATE TABLE IF NOT EXISTS moderation_log (
 );
 
 CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT NOT NULL);
+
+-- Every automatic review of a community edit, accepted or not. The verdict and
+-- the per-rule reasons are kept with the edit so the queue can show them.
+CREATE TABLE IF NOT EXISTS edit_reviews (
+  id TEXT PRIMARY KEY,
+  site_slug TEXT NOT NULL,
+  revision INTEGER,
+  base_revision INTEGER,
+  editor TEXT,
+  summary TEXT,
+  verdict TEXT NOT NULL,
+  review_json TEXT NOT NULL,
+  proposed_json TEXT,
+  text_key TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS edit_reviews_site_idx ON edit_reviews(site_slug);
+CREATE INDEX IF NOT EXISTS edit_reviews_created_idx ON edit_reviews(created_at);
+CREATE INDEX IF NOT EXISTS edit_reviews_verdict_idx ON edit_reviews(verdict);
 `;
 
 function d1Driver(db: any): Db {
