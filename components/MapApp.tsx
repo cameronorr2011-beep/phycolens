@@ -22,6 +22,8 @@ import { EVIDENCE } from "@/lib/evidence";
 import { BLOOM_BBOX, BLOOM_PLACE } from "@/lib/bloom";
 import { haversineKm } from "@/lib/geo";
 import { Badge } from "./ui";
+import LivePredictionsPanel from "./LivePredictionsPanel";
+import type { LiveMode } from "./LiveModeSwitch";
 
 const MapCanvas = dynamic(() => import("./MapCanvas"), {
   ssr: false,
@@ -252,6 +254,13 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
       return next;
     });
   };
+
+  // Live Predictions: one three-way mode, the point it reads, and whether a
+  // Groq key answered. The panel fetches /api/live and /api/predict itself.
+  const [liveMode, setLiveMode] = useState<LiveMode>("predictions");
+  const [liveOpen, setLiveOpen] = useState(false);
+  const [livePoint, setLivePoint] = useState<{ lat: number; lon: number } | null>(null);
+  const [aiAvailable, setAiAvailable] = useState<boolean | null>(null);
 
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [site, setSite] = useState<Site | null>(null);
@@ -821,15 +830,32 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
     (lat: number, lon: number, _elevation: number | null) => {
       setCoordLat(lat.toFixed(4));
       setCoordLon(lon.toFixed(4));
+      setLivePoint({ lat, lon });
       // One click, one panel: the prediction panel. The old strain finder stays
       // available only from typed coordinates, so two panels never both show a
       // /10 for the same click.
       setPanel(null);
-      void prediction.at(lat, lon);
+      if (liveOpen) prediction.close();
+      else void prediction.at(lat, lon);
       setFocus({ lat, lon, zoom: Math.max(4.2, Math.min(7, camera.zoom)), pitch: 35 });
     },
-    [camera.zoom, prediction.at],
+    [camera.zoom, liveOpen, prediction.at, prediction.close],
   );
+
+  /** Open the Live Predictions panel for the last point the reader clicked. */
+  const openLivePredictions = useCallback(() => {
+    const point =
+      livePoint ??
+      (prediction.state.state === "idle"
+        ? { lat: camera.lat, lon: camera.lon }
+        : { lat: prediction.state.lat, lon: prediction.state.lon });
+    setLivePoint(point);
+    setFirstPerson(false);
+    setMode("explore");
+    setPanel(null);
+    prediction.close();
+    setLiveOpen(true);
+  }, [livePoint, prediction.state, prediction.close, camera.lat, camera.lon]);
 
   const assessTyped = useCallback(() => {
     const lat = Number(coordLat);
@@ -1026,7 +1052,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
           </div>
         </div>
 
-        <div className="glass pointer-events-auto hidden items-center gap-3 rounded-xl px-3 py-1.5 md:flex">
+        <div className="glass pointer-events-auto hidden items-center gap-3 rounded-xl px-3 py-1.5 min-[1400px]:flex">
           <div>
             <div className="tabular text-[11px] text-foam">{filtered.length}</div>
             <div className="text-[8px] uppercase tracking-wider text-mist/60">sites</div>
@@ -1066,9 +1092,9 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
             }
           >
             <span className={`h-1.5 w-1.5 rounded-full ${aiMode ? "bg-aqua shadow-[0_0_6px_rgba(53,224,196,0.9)]" : "bg-mist/40"}`} />
-            <span className="hidden sm:inline">AI mode</span>
+            <span className="hidden sm:inline">{aiAvailable === false ? "AI unavailable" : "AI mode"}</span>
             <span className="sm:hidden">AI</span>
-            <span className="tabular text-[9px] opacity-70">{aiMode ? "on" : "off"}</span>
+            <span className="tabular text-[9px] opacity-70">{aiAvailable === false ? "—" : aiMode ? "on" : "off"}</span>
           </button>
           <button
             type="button"
@@ -1081,12 +1107,12 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
             }}
           >
             <span className="h-1.5 w-1.5 rounded-full bg-aqua" />
-            <span className="hidden sm:inline">Finder</span>
+            <span className="hidden xl:inline">Finder</span>
           </button>
           <button type="button" className={toolBtn(mode === "person" || firstPerson)} onClick={startPerson}>
             <span className="h-1.5 w-1.5 rounded-full bg-sky" />
-            <span className="hidden sm:inline">Stand here</span>
-            <span className="sm:hidden">Stand</span>
+            <span className="hidden xl:inline">Stand here</span>
+            <span className="xl:hidden">Stand</span>
           </button>
           <button
             type="button"
@@ -1097,7 +1123,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
             }}
           >
             <span className="text-sm leading-none">+</span>
-            <span>Add site</span>
+            <span className="hidden xl:inline">Add site</span>
           </button>
           <button
             type="button"
@@ -1106,7 +1132,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
             title={projection === "globe" ? "Switch to flat terrain view (3D relief)" : "Switch to globe view"}
           >
             {projection === "globe" ? "◍" : "▭"}
-            <span>{projection === "globe" ? "Globe" : "Terrain"}</span>
+            <span className="hidden xl:inline">{projection === "globe" ? "Globe" : "Terrain"}</span>
           </button>
           <button
             type="button"
@@ -1125,6 +1151,15 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
           >
             <span className="h-1.5 w-1.5 rounded-full bg-sky" />
             <span>Evidence</span>
+          </button>
+          <button
+            type="button"
+            className={`${toolBtn(liveOpen)} hidden lg:flex`}
+            onClick={openLivePredictions}
+            title="Live Predictions: current weather, blooms, newest records and the /10 score"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-aqua" />
+            <span className="whitespace-nowrap">Live Predictions</span>
           </button>
           <details className="pointer-events-auto relative">
             <summary className={`${toolBtn(false)} list-none`} aria-label="More links">
@@ -1241,6 +1276,15 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
           className="shrink-0 rounded-full border border-line/60 bg-panel/60 px-2.5 py-1 text-[10px] text-mist/80 backdrop-blur"
         >
           Evidence
+        </button>
+        <button
+          type="button"
+          onClick={openLivePredictions}
+          className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-medium backdrop-blur ${
+            liveOpen ? "border-aqua/60 bg-aqua/15 text-aqua" : "border-line/60 bg-panel/60 text-mist/80"
+          }`}
+        >
+          Live Predictions
         </button>
       </div>
 
@@ -1638,6 +1682,21 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
               </>
             ) : null}
           </div>
+        </div>
+      ) : null}
+
+      {/* Live Predictions: one panel, one three-way switch */}
+      {liveOpen ? (
+        <div className={PANEL}>
+          <LivePredictionsPanel
+            lat={livePoint?.lat ?? camera.lat}
+            lon={livePoint?.lon ?? camera.lon}
+            mode={liveMode}
+            aiMode={aiMode}
+            onModeChange={setLiveMode}
+            onClose={() => setLiveOpen(false)}
+            onAiAvailability={setAiAvailable}
+          />
         </div>
       ) : null}
 
