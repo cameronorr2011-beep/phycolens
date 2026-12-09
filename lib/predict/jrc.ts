@@ -21,8 +21,8 @@
 import { inflateSync } from "node:zlib";
 
 const BUCKET = "https://storage.googleapis.com/global-surface-water";
-const RELEASES = ["maptiles", "tiles2021"] as const;
-const ZOOMS = [13, 12, 11, 10, 8] as const;
+const RELEASE = "maptiles";
+const FIXED_ZOOM = 10;
 const TILE_PX = 256;
 /** Alpha below this is treated as no water coverage at the point. */
 const WATER_ALPHA = 16;
@@ -171,7 +171,7 @@ export function tileFor(lat: number, lon: number, zoom: number): { x: number; y:
 
 export interface JrcLayerReading {
   layer: "occurrence" | "seasonality";
-  release: (typeof RELEASES)[number];
+  release: string;
   zoom: number;
   tile: { z: number; x: number; y: number; px: number; py: number };
   rgba: [number, number, number, number];
@@ -209,6 +209,63 @@ export type JrcWater =
       legendSource: typeof JRC_LEGEND_SOURCE;
     }
   | { ok: false; lat: number; lon: number; checkedAt: string; reason: string; attempts: JrcAttempt[] };
+
+/**
+ * Tile cache, shared by the point reader and the 10 km scan.
+ *
+ * At 112 m per pixel one tile covers about 28 km, so every click in a region
+ * reuses the same few tiles. Keeping them in the isolate and in the Workers
+ * Cache API turns a repeat click into zero tile subrequests, which matters
+ * because a Worker has a hard subrequest cap per request.
+ */
+const TILE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
+const tileMemory = new Map<string, { bytes: Uint8Array; expires: number }>();
+
+export interface JrcTileFetch {
+  ok: boolean;
+  bytes: Uint8Array | null;
+  status: number | null;
+  cached: boolean;
+  error: string | null;
+}
+
+export async function fetchJrcTile(url: string, timeoutMs = 12_000): Promise<JrcTileFetch> {
+  const memory = tileMemory.get(url);
+  if (memory && memory.expires > Date.now()) {
+    return { ok: true, bytes: memory.bytes, status: 200, cached: true, error: null };
+  }
+
+  const store = (globalThis as unknown as { caches?: { default?: Cache } }).caches?.default;
+  if (store) {
+    const hit = await store.match(url).catch(() => undefined);
+    if (hit) {
+      const bytes = new Uint8Array(await hit.arrayBuffer());
+      tileMemory.set(url, { bytes, expires: Date.now() + TILE_TTL_MS });
+      return { ok: true, bytes, status: 200, cached: true, error: null };
+    }
+  }
+
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs), headers: { accept: "image/png" } });
+    if (!response.ok) return { ok: false, bytes: null, status: response.status, cached: false, error: null };
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    tileMemory.set(url, { bytes, expires: Date.now() + TILE_TTL_MS });
+    if (store && bytes.length < 4_000_000) {
+      await store
+        .put(url, new Response(bytes, { headers: { "cache-control": "public, max-age=2592000" } }))
+        .catch(() => undefined);
+    }
+    return { ok: true, bytes, status: 200, cached: false, error: null };
+  } catch (error) {
+    return {
+      ok: false,
+      bytes: null,
+      status: null,
+      cached: false,
+      error: (error as Error).name === "TimeoutError" ? "timed out" : (error as Error).message,
+    };
+  }
+}
 
 const CACHE_TTL_MS = 30 * 60 * 1000;
 type CacheEntry = { expires: number; value: JrcWater };
@@ -251,70 +308,63 @@ export async function readJrcWater(lat: number, lon: number): Promise<JrcWater> 
   const attempts: JrcAttempt[] = [];
   const readings: Partial<Record<"occurrence" | "seasonality", JrcLayerReading>> = {};
 
+  // Fixed cost: one release, one zoom, one tile per layer. Two fetches, always.
+  // A missing tile means "no data at this zoom", which is an honest answer and
+  // costs one fetch. There is no 404 hunt across zooms or releases.
   for (const layer of ["occurrence", "seasonality"] as const) {
-    for (const release of RELEASES) {
-      let found = false;
-      for (const zoom of ZOOMS) {
-        const t = tileFor(lat, lon, zoom);
-        const got = await fetchTile(layer, release, zoom, t.x, t.y);
-        if (!got.bytes) {
-          attempts.push({ layer, release, zoom, status: got.status, error: got.error });
-          continue;
-        }
-        let decoded: DecodedPng;
-        try {
-          decoded = decodePng(got.bytes);
-        } catch (error) {
-          attempts.push({ layer, release, zoom, status: got.status, error: (error as Error).message });
-          continue;
-        }
-        const offset = (t.py * decoded.width + t.px) * decoded.channels;
-        const r = decoded.data[offset] ?? 0;
-        const g = decoded.data[offset + 1] ?? 0;
-        const b = decoded.data[offset + 2] ?? 0;
-        const a = decoded.channels === 4 ? (decoded.data[offset + 3] ?? 0) : 255;
+    const t = tileFor(lat, lon, FIXED_ZOOM);
+    const url = `${BUCKET}/${RELEASE}/${layer}/${FIXED_ZOOM}/${t.x}/${t.y}.png`;
+    const got = await fetchJrcTile(url, 12_000);
+    if (!got.ok || !got.bytes) {
+      attempts.push({ layer, release: RELEASE, zoom: FIXED_ZOOM, status: got.status, error: got.error });
+      continue;
+    }
+    let decoded: DecodedPng;
+    try {
+      decoded = decodePng(got.bytes);
+    } catch (error) {
+      attempts.push({ layer, release: RELEASE, zoom: FIXED_ZOOM, status: got.status, error: (error as Error).message });
+      continue;
+    }
+    const offset = (t.py * decoded.width + t.px) * decoded.channels;
+    const r = decoded.data[offset] ?? 0;
+    const g = decoded.data[offset + 1] ?? 0;
+    const b = decoded.data[offset + 2] ?? 0;
+    const a = decoded.channels === 4 ? (decoded.data[offset + 3] ?? 0) : 255;
 
-        if (layer === "occurrence") {
-          // The rendered occurrence ramp keeps r = 255-a and b = a. Anything
-          // else is not a water-occurrence pixel.
-          const transparent = a < WATER_ALPHA && r + g + b < 24;
-          const ramp = g <= 2 && Math.abs(r + b - 255) <= 6 && Math.abs(a - b) <= 3;
-          const matched = transparent || ramp;
-          readings.occurrence = {
-            layer,
-            release,
-            zoom,
-            tile: { z: zoom, x: t.x, y: t.y, px: t.px, py: t.py },
-            rgba: [r, g, b, a],
-            value: !transparent && ramp ? Math.round((a / 255) * 1000) / 10 : 0,
-            unit: "%",
-            method: transparent ? "not-water" : ramp ? "alpha-ramp" : "not-water",
-            paletteDistance: 0,
-            matched,
-            sourceUrl: got.url,
-          };
-        } else {
-          const transparent = a < WATER_ALPHA;
-          const near = nearestMonth(r, g, b);
-          const matched = transparent || near.distance <= MAX_PALETTE_DISTANCE;
-          readings.seasonality = {
-            layer,
-            release,
-            zoom,
-            tile: { z: zoom, x: t.x, y: t.y, px: t.px, py: t.py },
-            rgba: [r, g, b, a],
-            value: !transparent && matched ? near.value : 0,
-            unit: "months",
-            method: transparent ? "not-water" : matched ? "palette" : "not-water",
-            paletteDistance: Number(near.distance.toFixed(1)),
-            matched,
-            sourceUrl: got.url,
-          };
-        }
-        found = true;
-        break;
-      }
-      if (found) break;
+    if (layer === "occurrence") {
+      const transparent = a < WATER_ALPHA && r + g + b < 24;
+      const ramp = g <= 2 && Math.abs(r + b - 255) <= 6 && Math.abs(a - b) <= 3;
+      readings.occurrence = {
+        layer,
+        release: RELEASE,
+        zoom: FIXED_ZOOM,
+        tile: { z: FIXED_ZOOM, x: t.x, y: t.y, px: t.px, py: t.py },
+        rgba: [r, g, b, a],
+        value: !transparent && ramp ? Math.round((a / 255) * 1000) / 10 : 0,
+        unit: "%",
+        method: transparent ? "not-water" : ramp ? "alpha-ramp" : "not-water",
+        paletteDistance: 0,
+        matched: transparent || ramp,
+        sourceUrl: url,
+      };
+    } else {
+      const transparent = a < WATER_ALPHA;
+      const near = nearestMonth(r, g, b);
+      const matched = transparent || near.distance <= MAX_PALETTE_DISTANCE;
+      readings.seasonality = {
+        layer,
+        release: RELEASE,
+        zoom: FIXED_ZOOM,
+        tile: { z: FIXED_ZOOM, x: t.x, y: t.y, px: t.px, py: t.py },
+        rgba: [r, g, b, a],
+        value: !transparent && matched ? near.value : 0,
+        unit: "months",
+        method: transparent ? "not-water" : matched ? "palette" : "not-water",
+        paletteDistance: Number(near.distance.toFixed(1)),
+        matched,
+        sourceUrl: url,
+      };
     }
   }
 
