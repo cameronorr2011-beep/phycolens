@@ -1108,6 +1108,24 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
             {projection === "globe" ? "◍" : "▭"}
             <span>{projection === "globe" ? "Globe" : "Terrain"}</span>
           </button>
+          <button
+            type="button"
+            className={`${toolBtn(panel === "bloom")} hidden lg:flex`}
+            onClick={openBloom}
+            title="Bloom evidence: read a Sentinel-2 scene for the area you searched"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-amber" />
+            <span>Bloom</span>
+          </button>
+          <button
+            type="button"
+            className={`${toolBtn(panel === "evidence")} hidden lg:flex`}
+            onClick={openEvidence}
+            title="Occurrence evidence: every habitat cluster from real records"
+          >
+            <span className="h-1.5 w-1.5 rounded-full bg-sky" />
+            <span>Evidence</span>
+          </button>
           <details className="pointer-events-auto relative">
             <summary className={`${toolBtn(false)} list-none`} aria-label="More links">
               ⋯
