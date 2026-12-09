@@ -550,6 +550,7 @@ async function main() {
       countryPage: COUNTRY_PAGE,
       strategy: "one 100-record page per country (densest first), then up to two spread pages per country while the cap allows; two Southern Ocean pages per taxon; GBIF offset capped at 99,000",
       caveat: "This is a capped sample of GBIF, not a mirror. Country totals below are GBIF counts, not sample sizes.",
+
     },
     cache: { dir: CACHE_DIR, files: cacheFiles.length, bytes: cacheBytes, version: CACHE_VERSION },
     indexPath: INDEX_FILE,
