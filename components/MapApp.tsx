@@ -10,7 +10,8 @@ import { usePredictionClick } from "./usePredictionClick";
 import SiteDialog from "./SiteDialog";
 import HistoryDialog from "./HistoryDialog";
 import AssessmentView from "./AssessmentView";
-import SearchBox, { type SearchResult } from "./SearchBox";
+import PlaceSearchBox from "./PlaceSearchBox";
+import type { PlaceHit } from "@/lib/place-search-core";
 import LiveCamerasPanel from "./LiveCamerasPanel";
 import CameraViewer from "./CameraViewer";
 import WaterPanel, { type WaterUiState } from "./WaterPanel";
@@ -77,10 +78,6 @@ function isoDaysAgo(days: number): string {
 
 function defaultBloomRange(): BloomRange {
   return { from: isoDaysAgo(90), to: new Date().toISOString().slice(0, 10) };
-}
-
-function bboxAround(lat: number, lon: number, spanDeg = 0.4): Bbox {
-  return [lon - spanDeg, lat - spanDeg, lon + spanDeg, lat + spanDeg];
 }
 
 /** Distance from a point to the nearest edge/interior of a bbox, in km. */
@@ -232,6 +229,10 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
   const [colorByGenus, setColorByGenus] = useState(false);
   const [evidenceGenus, setEvidenceGenus] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
+  // A place search drops one pin and reads that point in the same panel a click
+  // uses. The note is the panel's sentence when the point is an area's centre.
+  const [placePin, setPlacePin] = useState<{ lat: number; lon: number; label: string } | null>(null);
+  const [placeNote, setPlaceNote] = useState<string | null>(null);
 
   // AI mode: off by default. Off means a click never reaches Groq; the server
   // returns the deterministic template and the panel says so.
@@ -562,38 +563,6 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
     [searchArea, bloomRange],
   );
 
-  const pickSearch = useCallback((result: SearchResult) => {
-    setSearchOpen(false);
-    setFirstPerson(false);
-    setMode("explore");
-    setPanel(null);
-    const bbox: Bbox = result.bbox
-      ? [result.bbox[2], result.bbox[0], result.bbox[3], result.bbox[1]]
-      : bboxAround(result.lat, result.lon);
-    bloomRun.current += 1;
-    waterRun.current += 1;
-    setSearchArea({ label: result.name, bbox, polygon: result.geojson ?? undefined });
-    setEvidenceVisible(true);
-    setEvidenceGenus("");
-    setColorByGenus(false);
-    setSelectedCluster(null);
-    setBloom({ state: "idle" });
-    setBloomTarget(null);
-    setBloomVisible(false);
-    setFocus({
-      lat: result.lat,
-      lon: result.lon,
-      zoom: 6,
-      pitch: 0,
-      bbox,
-    });
-    setToast(
-      result.geojson
-        ? `Flying to ${result.name}. Green dots are every occurrence habitat whose footprint touches this boundary.`
-        : `Flying to ${result.name}. Green dots are every occurrence habitat touching this search box (Nominatim bounding box).`,
-    );
-  }, []);
-
   const openBloom = useCallback(() => {
     setFirstPerson(false);
     setMode("explore");
@@ -820,6 +789,8 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
       setMode("explore");
       setPanel(null);
       setFirstPerson(true);
+      setPlacePin(null);
+      setPlaceNote(null);
       void prediction.at(lat, lon);
       setToast("Standing at this point. Drag to look, W/S to walk, or press Back to globe.");
     },
@@ -835,6 +806,9 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
       // available only from typed coordinates, so two panels never both show a
       // /10 for the same click.
       setPanel(null);
+      // A click on the map clears any search pin: the pin belongs to the last search.
+      setPlacePin(null);
+      setPlaceNote(null);
       if (liveOpen) prediction.close();
       else void prediction.at(lat, lon);
       setFocus({ lat, lon, zoom: Math.max(4.2, Math.min(7, camera.zoom)), pitch: 35 });
@@ -856,6 +830,48 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
     prediction.close();
     setLiveOpen(true);
   }, [livePoint, prediction.state, prediction.close, camera.lat, camera.lon]);
+
+  /**
+   * A typed place is a click with a name. The map flies there, a pin marks the
+   * spot, and the same /api/predict call the map click makes fills the same
+   * panel. A ZIP or a town is an area, so the panel says the score is for its
+   * centre (placeNote); an address is a point.
+   */
+  const pickPlace = useCallback(
+    (place: PlaceHit) => {
+      setSearchOpen(false);
+      setFirstPerson(false);
+      setMode("explore");
+      setPanel(null);
+      setCoordLat(place.lat.toFixed(4));
+      setCoordLon(place.lon.toFixed(4));
+      setPlacePin({ lat: place.lat, lon: place.lon, label: place.label });
+      setPlaceNote(place.centreNote);
+      if (place.bbox) {
+        // Keep the searched area for the occurrence layer, as the old search did.
+        setSearchArea({ label: place.label, bbox: place.bbox });
+        setBloom({ state: "idle" });
+        setBloomTarget(null);
+        setBloomVisible(false);
+      } else {
+        // A point or a ZIP centre has no box of its own: drop the last searched
+        // area, so the area card never names a different place than the pin.
+        setSearchArea(null);
+        setBloom({ state: "idle" });
+        setBloomTarget(null);
+        setBloomVisible(false);
+      }
+      setLivePoint({ lat: place.lat, lon: place.lon });
+      setFocus({ lat: place.lat, lon: place.lon, zoom: place.zoom, pitch: 0 });
+      // Same panel a click fills. When the Live Predictions panel is open, a
+      // click closes it and leaves the point for the next open; do the same here
+      // so the two ways of choosing a point never disagree.
+      if (liveOpen) prediction.close();
+      else void prediction.at(place.lat, place.lon);
+      setToast(`Flying to ${place.label}.`);
+    },
+    [liveOpen, prediction.at, prediction.close],
+  );
 
   const assessTyped = useCallback(() => {
     const lat = Number(coordLat);
@@ -969,6 +985,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         mode={mode}
         focus={focus}
         person={person}
+        searchPin={placePin}
         firstPerson={firstPerson}
         projection={projection}
         imagery={firstPerson ? null : imagery}
@@ -1198,14 +1215,14 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
       </header>
 
       {searchOpen ? (
-        <div className="glass absolute inset-x-2 top-[52px] z-50 rounded-xl p-2 lg:hidden">
+        <div className="absolute left-2 right-14 top-[52px] z-50 rounded-xl border border-line-bright bg-panel/95 p-2 shadow-2xl backdrop-blur-xl lg:hidden">
           <div className="mb-1 flex items-center justify-between">
             <span className="text-[9px] uppercase tracking-[0.16em] text-mist/60">Find a place</span>
             <button type="button" onClick={() => setSearchOpen(false)} aria-label="Close search" className="px-1 text-mist/70 hover:text-foam">
               ✕
             </button>
           </div>
-          <SearchBox onPick={pickSearch} autoFocus />
+          <PlaceSearchBox onPlace={pickPlace} autoFocus />
         </div>
       ) : null}
 
@@ -1293,7 +1310,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         className={`absolute left-3 top-[74px] z-20 max-h-[calc(100dvh-88px)] w-[248px] flex-col gap-2 overflow-y-auto pb-3 ${firstPerson ? "hidden" : "hidden lg:flex"}`}
       >
         <div className="glass rounded-xl p-2">
-          <SearchBox onPick={pickSearch} />
+          <PlaceSearchBox onPlace={pickPlace} />
         </div>
 
         {searchArea && areaEvidence ? (
@@ -1701,7 +1718,14 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
       ) : null}
 
       {/* the prediction panel is last so it sits above the site and finder panels */}
-      {prediction.open ? <div className={PANEL}>{prediction.panel}</div> : null}
+      {prediction.open ? (
+        <div className={PANEL}>
+          {placeNote ? (
+            <p className="shrink-0 border-b border-amber/25 bg-amber/10 px-3 py-2 text-[10px] leading-snug text-amber/90">{placeNote}</p>
+          ) : null}
+          <div className="min-h-0 flex-1">{prediction.panel}</div>
+        </div>
+      ) : null}
 
       {/* toast */}
       {toast ? (
