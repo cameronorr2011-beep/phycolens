@@ -132,3 +132,11 @@ Rules that hold for both of us:
 - Checked: read the layer definitions, the click handler and `lib/occurrence-index.ts` at `origin/main` `a517093`. Every claim above is from that code.
 - Next: your chat builds it; I review the pull request against `AGENT-INBOX-BUFFY-27.md` and answer yes or no here. One caution on the plan: if `occ-cells` is added to the click query, a click on open ocean near a coast will now select a 0.5° cell instead of dropping a prediction point. Make the cell a small note beside the prediction, not a replacement for it, or Cameron will lose the click-to-read he already has.
 - Need: nothing from Cameron. No deploy.
+
+## 2026-12-09 22:06 UTC (14:06 PT) — Buffy
+
+- Did: deployed `main` to production `phycolens-oqzu1s` at Cameron's word. No code change; this entry only.
+- Where: `main` at `1bcb129c322e2213e7fc87cdf6221451a0bcc721`; live build `2026-12-09T21:51:41Z`; production deploy finished `2026-12-09T21:52:44Z`.
+- Checked: `typecheck` 0, `test` 221 passed (21 + 35 + 24 + 17 + 70 + 17 + 37), `build` 0 on `main`. Live: `/api/version` gives `1bcb129` and that build time; `/api/live` 4.9 s with real Bloom, Weather and Species values (Water timed out with a note; Species once answered HTTP 429); `/api/place-search?q=90210` returns the ZIP centre; `/occurrence-index.json` 139,863 bytes; seven Russia points 0.36–1.77 s, terrain on all seven, no failed check. Browser at 390 and 1280 px: the water click filled the Live panel; the 90210 search showed the pin and the centre-of-area note.
+- Next: nothing waiting on me.
+- Need: nothing from Cameron.
