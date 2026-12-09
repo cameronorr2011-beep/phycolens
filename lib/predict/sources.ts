@@ -85,6 +85,11 @@ function reasonOf(got: FetchedText): string {
   return got.status ? `HTTP ${got.status}` : "no answer";
 }
 
+/** A timeout means the source was not heard; it is not a failed request. */
+function timedOut(got: FetchedText): boolean {
+  return got.status === null && got.error != null && /^no answer within/.test(got.error);
+}
+
 interface Csv {
   header: string[];
   rows: string[][];
@@ -226,10 +231,12 @@ async function readChlorophyll(lat: number, lon: number): Promise<SourceCheck> {
     return {
       id: "chla",
       label: LABEL_CHLA,
-      status: isErddapNoMatch(first) ? "no-value" : "failed",
+      status: isErddapNoMatch(first) ? "no-value" : timedOut(first) ? "not-read" : "failed",
       detail: isErddapNoMatch(first)
         ? "No chlorophyll cell inside the 0.2° box. The point is probably outside the ocean grid."
-        : `The chlorophyll request failed: ${reasonOf(first)}.`,
+        : timedOut(first)
+          ? `Not read: the chlorophyll request got ${reasonOf(first)}. No value is invented.`
+          : `The chlorophyll request failed: ${reasonOf(first)}.`,
       observedAt: null,
       source: SOURCE_CHLA,
       url: firstUrl,
@@ -265,10 +272,12 @@ async function readChlorophyll(lat: number, lon: number): Promise<SourceCheck> {
     return {
       id: "chla",
       label: LABEL_CHLA,
-      status: isErddapNoMatch(second) ? "no-value" : "failed",
+      status: isErddapNoMatch(second) ? "no-value" : timedOut(second) ? "not-read" : "failed",
       detail: isErddapNoMatch(second)
         ? `No valid chlorophyll cell in the 0.2° box in the 8 days to ${latest.slice(0, 10)}. No value is invented.`
-        : `The look-back request failed: ${reasonOf(second)}. No value is invented.`,
+        : timedOut(second)
+          ? `Not read: the look-back request got ${reasonOf(second)}. No value is invented.`
+          : `The look-back request failed: ${reasonOf(second)}. No value is invented.`,
       observedAt: null,
       source: SOURCE_CHLA,
       url: secondUrl,
@@ -302,10 +311,12 @@ async function readGebco(lat: number, lon: number): Promise<SourceCheck> {
     return {
       id: "gebco",
       label: LABEL_GEBCO,
-      status: isErddapNoMatch(got) ? "no-value" : "failed",
+      status: isErddapNoMatch(got) ? "no-value" : timedOut(got) ? "not-read" : "failed",
       detail: isErddapNoMatch(got)
         ? "No GEBCO cell at this point."
-        : `The depth request failed: ${reasonOf(got)}.`,
+        : timedOut(got)
+          ? `Not read: the depth request got ${reasonOf(got)}. No depth is shown.`
+          : `The depth request failed: ${reasonOf(got)}.`,
       observedAt: null,
       source: SOURCE_GEBCO,
       url,
@@ -368,8 +379,10 @@ async function readInat(lat: number, lon: number): Promise<SourceCheck> {
     return {
       id: "inat",
       label: LABEL_INAT,
-      status: "failed",
-      detail: `The iNaturalist request failed: ${reasonOf(got)}.`,
+      status: timedOut(got) ? "not-read" : "failed",
+      detail: timedOut(got)
+        ? `Not read: the iNaturalist request got ${reasonOf(got)}. No count is shown.`
+        : `The iNaturalist request failed: ${reasonOf(got)}.`,
       observedAt: null,
       source: SOURCE_INAT,
       url,
@@ -529,14 +542,15 @@ export async function readSourceChecks(args: SourceRequest): Promise<SourceSecti
 
   const read = checks.filter((check) => check.status === "read").length;
   const empty = checks.filter((check) => check.status === "no-value").length;
+  const notRead = checks.filter((check) => check.status === "not-read").length;
   const value: SourceSection = {
     point,
     checkedAt,
     checks,
     summary:
       read === 0
-        ? `None of the three sources had a value here${empty ? `; ${empty} answered with no value` : ""}. Each line says why, and no value was guessed.`
-        : `${read} of 3 sources answered with a value${empty ? `; ${empty} answered with no value here` : ""}. Each value carries its own date and request URL.`,
+        ? `None of the three sources had a value here${empty ? `; ${empty} answered with no value` : ""}${notRead ? `; ${notRead} not read` : ""}. Each line says why, and no value was guessed.`
+        : `${read} of 3 sources answered with a value${empty ? `; ${empty} answered with no value here` : ""}${notRead ? `; ${notRead} not read` : ""}. Each value carries its own date and request URL.`,
     note: "Keyless sources only: NOAA CoastWatch ERDDAP and iNaturalist. Chlorophyll is a proxy for algal biomass, not a nutrient measurement. GEBCO depth is the seabed. iNaturalist counts observations, not abundance.",
   };
   cache.set(key, { expires: Date.now() + CACHE_TTL_MS, value });
