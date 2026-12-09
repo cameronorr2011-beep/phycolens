@@ -8,6 +8,9 @@
  * single data/occurrence-index.json.gz, or the same gzip as base64 text in part
  * files, is accepted. A missing file is a warning, not a failure: the map then
  * says the index could not be loaded.
+ *
+ * A committed public/occurrence-index.json wins. The unpack runs only when the
+ * served file is absent, so a file that is checked in is not replaced.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
@@ -15,6 +18,11 @@ import { gunzipSync } from "node:zlib";
 const SINGLE = "data/occurrence-index.json.gz";
 const PART = (n) => `data/occurrence-index.json.gz.part${n}`;
 const OUT = "public/occurrence-index.json";
+
+if (existsSync(OUT)) {
+  console.log(`unpack-occurrence-index: ${OUT} is committed, so the gzip was not used.`);
+  process.exit(0);
+}
 
 const parts = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(PART).filter((path) => existsSync(path));
 
