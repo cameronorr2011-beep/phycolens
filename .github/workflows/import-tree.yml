@@ -1,0 +1,32 @@
+name: Import the merged PhycoLens tree
+on:
+  push:
+    branches: [buffy/import-main]
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Fetch every branch
+        run: git fetch origin '+refs/heads/*:refs/remotes/origin/*'
+      - name: Unpack the merged tree from the deployed archive
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/tree.zip" "https://phycolens-oqzu1s-preview.freebuff.site/export/phl-main-64bc4debf82b.zip"
+          unzip -q -o "$RUNNER_TEMP/tree.zip" -d .
+          git add -A
+          echo "staged files: $(git diff --cached --name-only | wc -l)"
+      - name: Commit with every branch as a parent and push main
+        run: |
+          tree=$(git write-tree)
+          parents="-p HEAD"
+          for branch in buffy/satellite-keyless buffy/data-sources buffy/map-live-cameras buffy/click-panel-v2 buffy/click-panel; do
+            parents="$parents -p origin/$branch"
+          done
+          commit=$(git commit-tree "$tree" $parents -m "Merge every branch and ship the first-person ground view" -m "Satellite imagery, species profiles, water, data sources, cameras, the click prediction engine and the click-to-travel ground view, with Groq-written readouts that cannot change a score.")
+          git push origin "$commit:refs/heads/main"
+          echo "pushed $commit to main"
