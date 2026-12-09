@@ -44,7 +44,7 @@ export function usePredictionClick(options: PredictionClickOptions = {}): Predic
         headers: { accept: "application/json" },
       });
       if (!response.ok) throw new Error(`/api/predict answered HTTP ${response.status}`);
-      const body = (await response.json()) as Prediction & { ok?: boolean; error?: string };
+      const body = (await response.json()) as Prediction | { ok: false; error?: string };
       if (run !== runs.current) return;
       if (body.ok === false) throw new Error(body.error ?? "the route returned no prediction");
       setState({ state: "ready", lat, lon, body });
