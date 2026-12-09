@@ -9,6 +9,7 @@ import { bearingToCompass, formatCoord, offsetPoint } from "@/lib/geo";
 import type { EnvironmentSnapshot, SiteListItem } from "@/lib/types";
 import { EVIDENCE, EVIDENCE_META } from "@/lib/evidence";
 import { liveStateLabel, type CameraLiveness, type LiveCamera } from "@/lib/live-cameras";
+import { useOccurrenceLayer } from "./useOccurrenceLayer";
 
 export type MapMode = "explore" | "find" | "person" | "add";
 
@@ -225,6 +226,9 @@ export default function MapCanvas(props: Props) {
   // on style load instead of holding a dimmed map for seconds.
   const [styleReady, setStyleReady] = useState(false);
   const [cam, setCam] = useState({ zoom: 1.4, pitch: 0, bearing: 0, elevation: null as number | null, lat: 0, lon: 0 });
+
+  // 0.5° GBIF cells for the current view, and the country totals at the centre.
+  const occ = useOccurrenceLayer(cam);
 
   const cb = useRef(props);
   cb.current = props;
@@ -462,6 +466,44 @@ export default function MapCanvas(props: Props) {
           "text-color": "#7dffe7",
           "text-halo-color": "#04070c",
           "text-halo-width": 1.5,
+        },
+      });
+
+      map.addSource("occ-grid", {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      });
+      map.addLayer({
+        id: "occ-cells",
+        type: "circle",
+        source: "occ-grid",
+        paint: {
+          // A dot is one 0.5° cell, not one record. It grows with the count but
+          // stops at a readable size so dense coasts do not become a carpet.
+          "circle-radius": ["interpolate", ["linear"], ["get", "n"], 1, 2.4, 10, 4.2, 100, 6.5, 1000, 9.5],
+          "circle-color": "#2dd4bf",
+          "circle-opacity": 0.82,
+          "circle-stroke-color": "#04121b",
+          "circle-stroke-width": 0.5,
+        },
+      });
+      map.addLayer({
+        id: "occ-counts",
+        type: "symbol",
+        source: "occ-grid",
+        minzoom: 5.2,
+        layout: {
+          "text-field": ["to-string", ["get", "n"]],
+          "text-size": 9,
+          "text-offset": [0, 0.95],
+          "text-anchor": "top",
+          "text-font": ["Noto Sans Regular"],
+          "text-allow-overlap": false,
+        },
+        paint: {
+          "text-color": "#bff7ee",
+          "text-halo-color": "#04121b",
+          "text-halo-width": 1.2,
         },
       });
 
@@ -724,6 +766,19 @@ export default function MapCanvas(props: Props) {
     };
   }, []);
 
+  // --- world-wide GBIF cell dots ------------------------------------------
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const apply = () => {
+      const src = map.getSource("occ-grid") as maplibregl.GeoJSONSource | undefined;
+      if (!src) return;
+      src.setData(occ.grid ?? { type: "FeatureCollection", features: [] });
+    };
+    if (loadedRef.current) apply();
+    else map.once("load", apply);
+  }, [occ.grid, ready]);
+
   // --- site data -----------------------------------------------------------
   useEffect(() => {
     const map = mapRef.current;
@@ -778,7 +833,7 @@ export default function MapCanvas(props: Props) {
           source: "sentinel-truecolour",
           paint: { "raster-opacity": 0.96, "raster-fade-duration": 0 },
         },
-        map.getLayer("sites-halo") ? "sites-halo" : undefined,
+        map.getLayer("occ-cells") ? "occ-cells" : map.getLayer("sites-halo") ? "sites-halo" : undefined,
       );
     };
     apply();
@@ -1275,6 +1330,19 @@ export default function MapCanvas(props: Props) {
       {props.mode === "add" ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-28 z-20 flex justify-center px-3 md:bottom-24">
           <div className="glass rounded-xl px-3 py-2 text-[11px] text-foam">Tap the map to place the new site…</div>
+        </div>
+      ) : null}
+
+      {/* Country totals line: GBIF counts for the whole country at the map
+          centre, including records GBIF holds without coordinates. */}
+      {occ.country && !props.firstPerson ? (
+        <div className="pointer-events-none absolute left-2 top-[92px] z-20 max-w-[92vw] lg:left-[268px] lg:top-[74px]">
+          <div className="glass rounded-lg px-2.5 py-1.5 text-[10px] leading-tight text-mist">
+            <span className="font-semibold text-foam">{occ.country.name}</span>
+            <span> · {(occ.totals?.records ?? 0).toLocaleString()} records</span>
+            <span className="text-mist/70"> · {(occ.totals?.withCoordinates ?? 0).toLocaleString()} with coordinates</span>
+            <div className="mt-0.5 text-[8px] uppercase tracking-wider text-mist/45">GBIF occurrence index · 0.5° dots</div>
+          </div>
         </div>
       ) : null}
 
