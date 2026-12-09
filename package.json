@@ -5,9 +5,11 @@
   "description": "PhycoLens — 3D habitat map and strain-likelihood finder for microalgae",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/build-prediction-traits.mjs",
     "build": "next build",
     "start": "next start",
     "fetch:data": "node scripts/fetch-occurrences.mjs",
+    "pretypecheck": "node scripts/build-prediction-traits.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
