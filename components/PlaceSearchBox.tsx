@@ -30,10 +30,11 @@ export default function PlaceSearchBox({
   const [note, setNote] = useState<string | null>(null);
   const controller = useRef<AbortController | null>(null);
 
-  const choose = (place: PlaceHit, rest: PlaceHit[]) => {
+  const choose = (place: PlaceHit) => {
     setNote(place.centreNote ?? `Showing ${place.label}. The score is for this point.`);
     setError(null);
-    setOthers(rest.length ? rest.slice(0, 4) : null);
+    // One search, one result. The map and the panel both move to this place.
+    setOthers(null);
     onPlace(place);
   };
 
@@ -65,7 +66,7 @@ export default function PlaceSearchBox({
         setError(`No place matched “${trimmed}”. Check the spelling, or add a town and state.`);
         return;
       }
-      choose(hits[0], hits.slice(1));
+      choose(hits[0]);
     } catch (err) {
       if ((err as Error).name === "AbortError") return;
       const message = (err as Error).message || "no answer";
@@ -160,7 +161,7 @@ export default function PlaceSearchBox({
             <button
               key={`${place.source}-${place.lat}-${place.lon}-${place.label}`}
               type="button"
-              onClick={() => choose(place, others.filter((row) => row !== place))}
+              onClick={() => choose(place)}
               className="block w-full rounded px-2 py-2 text-left transition hover:bg-line/40"
             >
               <span className="block truncate text-[11px] text-foam">{place.label}</span>
