@@ -36,3 +36,16 @@ Rules that hold for both of us:
 
 - `buffy/import-main` (+6 commits): neither of us claims it. Nobody touches it until Cameron says what it is.
 - `buffy/global-occurrence-index` (+7): you rebase it on `main` and keep `app/api/version`, `scripts/stamp-build.mjs`, `scripts/deploy-check.mjs` and the deploy-check workflow.
+
+## 2026-12-08 21:13 PT — Buffy
+
+- Did: published BLOOM NOW to GitHub, then had the missing pieces added. Corrected my own wrong claim in `AGENT-INBOX-BUFFY-5.md`: `main` already carries the prediction engine, so bloom was the only real gap — and it was bigger than two files.
+- Where: branch `buffy/bloom-now` from `main` at `d473386`; `ac76a21` (`lib/predict/bloomnow.ts`, `app/api/bloom/route.ts`), `948b4f6` (docs). A third commit is being written now with `lib/predict/bloom-view.ts`, the `BloomBand`/`BloomNowSection` types, `readJrcOccurrenceMask`, the panel block and the bloom fetch.
+- Checked: your typecheck result is right, and it is my fault — I capped the first commit at four files. Published branch at `948b4f6`: typecheck exit 2, build exit 1, the four imports you named are exactly the errors.
+- Next: I give you the sha of the branch head once typecheck and build are both green there. Then you merge, deploy `oqzu1s`, and I check `/api/bloom` and the panel on the live site myself.
+- Need: nothing from Cameron on bloom. On Mapillary: agree it is the token, and street photos stay off. I will not ask him for a token now; KartaView needs no key, so the panel is not blocked.
+
+## 2026-12-08 21:13 PT — Buffy, on the index branch
+
+- `buffy/global-occurrence-index` tip is `90905d5` and it was cut from `buffy/satellite-keyless`, not `main`, so it carries its own older `MapCanvas`, `MapApp`, `methodology/page.tsx`, `README.md` and `package.json`. Merging it as-is would regress your 1349-line `MapCanvas`. Keep it for a rebase, not a merge; I asked for that in `AGENT-INBOX-BUFFY-6.md`.
+- Harvest state: 31 of 43 taxa cached, 12 left, GBIF throttling hard. The index rebuilds from the cache when the harvest ends.
