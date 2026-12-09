@@ -3,6 +3,10 @@
  * End-to-end smoke test against a running server (default http://127.0.0.1:3000).
  * Exercises read paths, rating, create, edit, history, revert and moderation.
  * Usage: node scripts/smoke-test.mjs [baseUrl]
+ *
+ * Note: with a Groq key set, the create-site step can fail because the edit
+ * reviewer declines the example.org fixture as an unreal source. It passes with
+ * no key, where the review falls back to hold.
  */
 const base = (process.argv[2] || "http://127.0.0.1:3000").replace(/\/$/, "");
 

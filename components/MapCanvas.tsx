@@ -1015,7 +1015,8 @@ export default function MapCanvas(props: Props) {
         }
         // Street scale: about 3–4 m per screen pixel at this latitude, close
         // enough that roads, fields and shorelines read as places, not regions.
-        map.jumpTo({ center: target, zoom: 15.2, pitch: 8, bearing: map.getBearing() });
+        // Ease rather than jump so a marker click visibly flies down.
+        map.easeTo({ center: target, zoom: 15.2, pitch: 8, bearing: map.getBearing(), duration: 2000, essential: true });
         // Tilt only once the destination tiles are in and the height reading has
         // stopped changing; tilting earlier leaves rectangular DEM holes.
         let checks = 0;
@@ -1040,7 +1041,8 @@ export default function MapCanvas(props: Props) {
             });
           }, 1600);
         };
-        window.setTimeout(tilt, 400);
+        // Let the 2 s descent finish before the tilt to street level.
+        window.setTimeout(tilt, 2100);
 
       };
       start();

@@ -5,13 +5,14 @@
  * the template does the same job with no key. Neither path can move a score,
  * because the score is copied into the payload by the engine before this runs.
  */
-import { GROQ_MODEL, GROQ_SYSTEM, groqText } from "./groq";
+import { GROQ_MODEL, GROQ_SYSTEM, groqKey, groqText } from "./groq";
 import type { Prediction } from "./predict/types";
 
 export interface PointReadout {
   text: string;
   source: "groq" | "template";
   model: string | null;
+  cause: "ai-off" | "no-key" | "call-failed" | "rate-limited" | null;
 }
 
 const CACHE_TTL_MS = 10 * 60 * 1000;
@@ -87,12 +88,21 @@ function factsFor(prediction: Prediction): string {
   if (prediction.prior) {
     lines.push(`Cached occurrence prior: ${prediction.prior.totalRecords} target-genus records within 250 km, ${prediction.prior.taxa.length} genera. This is sampling effort, not abundance.`);
   }
+  lines.push(`Modelled bloom density band: ${prediction.density.band ?? "none"}. ${prediction.density.sentence}`);
+  lines.push(`Modelled algal kind: ${prediction.density.type.label ?? "none"}.`);
+  lines.push("The density band is a model output, not a cell count. Do not write a cells-per-mL number.");
   return lines.join("\n");
 }
 
-export async function pointReadout(prediction: Prediction, allowModel = true): Promise<PointReadout> {
+export async function pointReadout(
+  prediction: Prediction,
+  allowModel = true,
+  /** Why the model is skipped. The route passes "ai-off" when the switch is off. */
+  skipCause: "ai-off" | "rate-limited" = "ai-off",
+): Promise<PointReadout> {
   const template = templateReadout(prediction);
-  if (!allowModel) return { text: template, source: "template", model: null };
+  // This return is the gate: when AI mode is off, no Groq request is made.
+  if (!allowModel) return { text: template, source: "template", model: null, cause: skipCause };
 
   const key = `${prediction.point.lat.toFixed(3)},${prediction.point.lon.toFixed(3)},${prediction.habitat.score10 ?? "none"}`;
   const hit = cache.get(key);
@@ -113,8 +123,8 @@ export async function pointReadout(prediction: Prediction, allowModel = true): P
   });
 
   const value: PointReadout = text
-    ? { text, source: "groq", model: GROQ_MODEL }
-    : { text: template, source: "template", model: null };
+    ? { text, source: "groq", model: GROQ_MODEL, cause: null }
+    : { text: template, source: "template", model: null, cause: groqKey() ? "call-failed" : "no-key" };
 
   if (cache.size >= CACHE_LIMIT) {
     const oldest = cache.keys().next().value;

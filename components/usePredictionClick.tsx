@@ -15,6 +15,11 @@ import type { Prediction } from "@/lib/predict/types";
 export interface PredictionClickOptions {
   /** Move the map to a point: the "Fly here" button and the water jump link. */
   onFlyTo?: (lat: number, lon: number) => void;
+  /**
+   * The AI mode switch. When false the request carries `ai=0`, so the server
+   * returns the deterministic template and makes no Groq call.
+   */
+  aiMode?: boolean;
 }
 
 export interface PredictionClick {
@@ -33,6 +38,7 @@ export function usePredictionClick(options: PredictionClickOptions = {}): Predic
   const runs = useRef(0);
 
   const onFlyTo = options.onFlyTo;
+  const aiMode = options.aiMode ?? false;
 
   const at = useCallback(async (lat: number, lon: number) => {
     const run = runs.current + 1;
@@ -40,7 +46,7 @@ export function usePredictionClick(options: PredictionClickOptions = {}): Predic
     setOpen(true);
     setState({ state: "loading", lat, lon });
     try {
-      const response = await fetch(`/api/predict?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`, {
+      const response = await fetch(`/api/predict?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&ai=${aiMode ? "1" : "0"}`, {
         headers: { accept: "application/json" },
       });
       if (!response.ok) throw new Error(`/api/predict answered HTTP ${response.status}`);
@@ -53,7 +59,7 @@ export function usePredictionClick(options: PredictionClickOptions = {}): Predic
       // A failed lookup is a failed lookup, never a finding about the point.
       setState({ state: "error", lat, lon, message: (error as Error).message });
     }
-  }, []);
+  }, [aiMode]);
 
   const close = useCallback(() => setOpen(false), []);
 

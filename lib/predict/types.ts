@@ -7,6 +7,8 @@
  * computed only from what exists.
  */
 
+import type { DensityReadout } from "./density";
+
 export type InputState = "measured" | "derived" | "proxy" | "inferred" | "missing";
 
 export type WaterStatus = "on-water" | "near-water" | "no-water" | "incomplete";
@@ -128,13 +130,15 @@ export interface TaxaSection {
 
 /**
  * The short written readout. `source: "groq"` means a model wrote the words;
- * `"template"` means the deterministic text was used because no key was set or
- * the call failed. The numbers beside it are always computed in code.
+ * `"template"` means the deterministic text was used because AI mode is off, no
+ * key was set, the hourly limit was hit, or the call failed. `cause` says which.
+ * The numbers beside it are always computed in code.
  */
 export interface PredictionReadout {
   text: string;
   source: "groq" | "template";
   model: string | null;
+  cause?: "ai-off" | "no-key" | "call-failed" | "rate-limited" | null;
 }
 
 export interface Prediction {
@@ -146,6 +150,8 @@ export interface Prediction {
   missing: MissingInput[];
   prior: PriorSection | null;
   taxa: TaxaSection;
+  /** Modelled bloom density band and algal kind. Computed in code, never by Groq. */
+  density: DensityReadout;
   notes: string[];
   methodology: { version: string; weights: { key: string; label: string; weight: number }[]; docUrl: string };
   /** Absent when the caller asked for text=0. Never contains a score of its own. */
