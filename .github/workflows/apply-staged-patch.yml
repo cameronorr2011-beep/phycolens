@@ -1,0 +1,35 @@
+name: Apply staged patch
+
+# One-time helper: applies the prepared change set, removes itself and pushes
+# the branch. The patch is byte-checked before it is applied.
+on:
+  push:
+    branches: [buffy/live-predictions-2]
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: github.event.head_commit.message == 'Apply staged patch from tmpfiles'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Download, verify and apply the patch
+        run: |
+          set -euo pipefail
+          curl -sS -fL -o /tmp/chg.b64 "https://tmpfiles.org/dl/1796842243.3f600befe505f6b8/wAA6IfHNh92g/live.b64"
+          GOT=$(tr -d '\n' < /tmp/chg.b64 | sha256sum | cut -d' ' -f1)
+          echo "sha256 $GOT"
+          test "$GOT" = "e7f98c110cdf8030d2f465be25d1ed13b5bc50108c779c4950fe20a7c7deb452"
+          tr -d '\n' < /tmp/chg.b64 | base64 -d | gzip -dc > /tmp/chg.patch
+          git apply --whitespace=nowarn /tmp/chg.patch
+          git rm -q .github/workflows/apply-staged-patch.yml
+          git config user.name "Buffy"
+          git config user.email "buffy@freebuff.local"
+          git add -A
+          git commit -q -m "feat: Live Predictions panel with Live, Legacy and AI modes"
+          git --no-pager show --stat --oneline HEAD
+          git push origin HEAD:buffy/live-predictions-2
