@@ -15,9 +15,10 @@
     "refresh:precomputed": "node scripts/refresh-precomputed.mjs",
     "pretypecheck": "node scripts/build-prediction-traits.mjs && node scripts/stamp-build.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "npm run test:edit-review && npm run test:map-readout",
+    "test": "npm run test:edit-review && npm run test:map-readout && npm run test:street-photos",
     "test:edit-review": "node scripts/test-edit-review.mjs",
-    "test:map-readout": "node scripts/test-map-readout.mjs"
+    "test:map-readout": "node scripts/test-map-readout.mjs",
+    "test:street-photos": "node scripts/test-street-photos.mjs"
   },
   "dependencies": {
     "@mapbox/vector-tile": "^2.0.5",
