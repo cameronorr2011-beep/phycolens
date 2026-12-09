@@ -83,8 +83,12 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
       setSites(data.sites as SiteListItem[]);
       setMeta(data.meta as Meta);
       setLoadError(null);
-    } catch (err) {
-      setLoadError(err instanceof Error ? err.message : "Could not load sites");
+    } catch {
+      // The site list needs the database; a single-point prediction does not.
+      // Keep this to one quiet sentence and never print a raw parse error.
+      setSites([]);
+      setMeta(null);
+      setLoadError("The site list is unavailable right now. Points can still be predicted.");
     }
   }, []);
 
@@ -515,8 +519,6 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         </div>
       </aside>
 
-      {prediction.open ? <div className={PANEL}>{prediction.panel}</div> : null}
-
       {/* panels */}
       {panel === "site" ? (
         <div className={PANEL}>
@@ -630,6 +632,9 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         </div>
       ) : null}
 
+      {/* the prediction panel is last so it sits above the site and finder panels */}
+      {prediction.open ? <div className={PANEL}>{prediction.panel}</div> : null}
+
       {/* toast */}
       {toast ? (
         <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-3">
@@ -638,8 +643,8 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
       ) : null}
 
       {loadError && !sites.length ? (
-        <div className="fixed inset-x-3 top-24 z-40 rounded-lg border border-rose/40 bg-panel/95 p-3 text-[11px] text-rose">
-          {loadError} — the map is empty until the database and seed data load.
+        <div className="fixed inset-x-3 top-24 z-40 rounded-lg border border-amber-400/40 bg-panel/95 p-3 text-[11px] leading-snug text-mist">
+          {loadError}
         </div>
       ) : null}
 
