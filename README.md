@@ -8,9 +8,9 @@ A 3D globe of microalgae habitats built to answer one question: **where are inte
 | --- | --- | --- |
 | Preview | https://phycolens-oqzu1s-preview.freebuff.site | `main` in this repo |
 | Production, this account | https://phycolens-oqzu1s.freebuff.site | `main` in this repo |
-| Production, second account | _not found in this repo or project settings — paste the second account's production URL here_ | `main` in this repo |
+| Production, second account | https://phycolens-rry7bb.freebuff.site | `main` in this repo; that account must redeploy after a push |
 
-Both accounts build the same `main` branch of `github.com/cameronorr2011-beep/phycolens`, so every link serves the same app and the same committed data. The second account's URL is the one thing this repo cannot discover; put it in the row above.
+Both accounts build the same `main` branch of `github.com/cameronorr2011-beep/phycolens`, so every link serves the same app and the same committed data. The second account's site (`phycolens-rry7bb`) is live and serves PhycoLens, but only that account can deploy it: after a push to `main`, redeploy it there to show the new build. The merged tree is also downloadable as [phl-main-handover.zip](https://phycolens-oqzu1s-preview.freebuff.site/export/phl-main-handover.zip) for a hand deploy.
 
 Built for Cameron Orr / Orr Biologicals. The science is explicit: every score shows its weights, every input shows its source, and anything model-inferred is labelled on the score itself.
 
@@ -71,7 +71,7 @@ Two lanes, published weights, deterministic arithmetic:
 
 Candidate genera come from niche membership × local record count, with a reason for each (e.g. "salinity 40 PSU inside its 5–150 PSU range", "17 Arthrospira records in the nearest cluster"). Genus niche ranges are literature priors used as plausibility filters, with references listed on `/methodology` and in `lib/genera.ts`.
 
-No LLM key is needed, and none of the arithmetic depends on one. When a Groq key is set (`GROQ_API_KEY`, or `GROQ` as the project secret is named here), Groq writes the short readout on a clicked point, the plain-words methodology note and the species field notes. It writes words about numbers that are already final: it never computes, edits or replaces a score. The model name lives once, in `config/edit-review.mjs` (`openai/gpt-oss-20b` by default, override with `GROQ_MODEL`), and both the readout writer and the edit reviewer read it there. With no key every surface falls back to its deterministic template text, and the app works unchanged.
+No LLM key is needed, and none of the arithmetic depends on one. When a Groq key is set (`GROQ_API_KEY` or `GROQ`; this project's saved secret is named `phycolens`, and that name works too), Groq writes the short readout on a clicked point, the plain-words methodology note and the species field notes. It writes words about numbers that are already final: it never computes, edits or replaces a score. The model name lives once, in `config/edit-review.mjs` (`openai/gpt-oss-20b` by default, override with `GROQ_MODEL`), and both the readout writer and the edit reviewer read it there. With no key every surface falls back to its deterministic template text, and the app works unchanged.
 
 ### Nutrients and accessibility are proxies — stated as such
 
