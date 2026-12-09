@@ -279,6 +279,130 @@ async function searchScenes(lat: number, lon: number, now: number): Promise<Stac
 }
 
 // ---------------------------------------------------------------------------
+// BLOOM HISTORY: one calendar month, one scene
+// ---------------------------------------------------------------------------
+
+/**
+ * The BLOOM HISTORY read for one month, and nothing else.
+ *
+ * The platform allows 18 subrequests per Worker invocation, so a 24-month
+ * history cannot be one request. The panel asks this route once per month, in
+ * its own invocation, and adds the answers up. This function reuses the same
+ * scene search, the same JRC water mask and the same 3 km window as BLOOM NOW,
+ * so a monthly reading means exactly what today's reading means.
+ */
+export interface MonthSceneRead {
+  month: string;
+  status: "measured" | "no-scene" | "no-water-pixels" | "incomplete";
+  date: string | null;
+  ndci: number | null;
+  band: BloomBand | null;
+  cloudPct: number | null;
+  waterPixels: number;
+  observedPixels: number;
+  error: string | null;
+}
+
+/** Best scene for a month: newest, under the cloud cut, covering the point. */
+async function searchMonth(lat: number, lon: number, from: string, to: string, now: number): Promise<StacOutcome> {
+  const key = `${lat.toFixed(2)},${lon.toFixed(2)},${from}`;
+  const hit = stacCache.get(key);
+  if (hit && hit.expires > Date.now()) return hit.value;
+
+  const half = 0.03;
+  const body = {
+    collections: [COLLECTION],
+    bbox: [lon - half, lat - half, lon + half, lat + half],
+    datetime: `${from}T00:00:00Z/${to}T23:59:59Z`,
+    query: { "eo:cloud_cover": { lt: MAX_CLOUD_PCT } },
+    sortby: [{ field: "properties.datetime", direction: "desc" }],
+    limit: 10,
+  };
+
+  try {
+    const res = await fetch(STAC_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/geo+json", "user-agent": "PhycoLens/1.0 bloom-history" },
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+    if (!res.ok) return { scenes: [], error: `Earth Search returned HTTP ${res.status}` };
+    const json: any = await res.json().catch(() => null);
+    const features: any[] = Array.isArray(json?.features) ? json.features : [];
+    const scenes = dedupeByDate(
+      features.map((feature) => toScene(feature, lat, lon, now)).filter((scene): scene is SceneRef => scene != null),
+    );
+    const value: StacOutcome = { scenes, error: null };
+    stacCache.set(key, { expires: Date.now() + CACHE_TTL_MS, value });
+    return value;
+  } catch (error) {
+    const name = (error as Error).name;
+    return { scenes: [], error: name === "TimeoutError" ? "Earth Search timed out" : `Earth Search failed: ${(error as Error).message}` };
+  }
+}
+
+/** One month of BLOOM HISTORY. Never throws; a failure says so. */
+export async function readHistoryMonth(lat: number, lon: number, month: string): Promise<MonthSceneRead> {
+  const empty = (status: MonthSceneRead["status"], error: string | null): MonthSceneRead => ({
+    month,
+    status,
+    date: null,
+    ndci: null,
+    band: null,
+    cloudPct: null,
+    waterPixels: 0,
+    observedPixels: 0,
+    error,
+  });
+  const year = Number(month.slice(0, 4));
+  const monthIndex = Number(month.slice(5, 7));
+  if (!Number.isInteger(year) || !Number.isInteger(monthIndex) || monthIndex < 1 || monthIndex > 12) {
+    return empty("incomplete", "The month must look like YYYY-MM.");
+  }
+  const from = `${month}-01`;
+  const lastDay = new Date(Date.UTC(year, monthIndex, 0)).getUTCDate();
+  const to = `${month}-${String(lastDay).padStart(2, "0")}`;
+  const now = Date.now();
+
+  try {
+    const search = await searchMonth(lat, lon, from, to, now);
+    if (search.error) return empty("incomplete", search.error);
+    if (!search.scenes.length) {
+      return empty("no-scene", `No Sentinel-2 scene under ${MAX_CLOUD_PCT}% cloud over this point in ${month}.`);
+    }
+
+    let lastError: string | null = null;
+    for (const scene of search.scenes.slice(0, 2)) {
+      try {
+        const reading = await readScene(scene, lat, lon);
+        if (reading.ndci != null && reading.waterPixels > 0) {
+          return {
+            month,
+            status: "measured",
+            date: scene.date,
+            ndci: reading.ndci,
+            band: reading.band,
+            cloudPct: scene.cloudPct,
+            waterPixels: reading.waterPixels,
+            observedPixels: reading.observedPixels,
+            error: null,
+          };
+        }
+        return empty(
+          "no-water-pixels",
+          `The ${scene.date} scene has no JRC water pixels with a usable NDCI in the ${WINDOW_KM} km window.`,
+        );
+      } catch (error) {
+        lastError = `The ${scene.date} scene could not be read: ${(error as Error).message}`;
+      }
+    }
+    return empty("incomplete", lastError ?? "No scene in this month could be read.");
+  } catch (error) {
+    return empty("incomplete", `The month could not be read: ${(error as Error).message}`);
+  }
+}
+
+// ---------------------------------------------------------------------------
 // Band reading and NDCI
 // ---------------------------------------------------------------------------
 
