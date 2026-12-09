@@ -1230,6 +1230,15 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
             ◍ {EVIDENCE.length} habitats
           </button>
         )}
+        <button
+          type="button"
+          onClick={openLivePredictions}
+          className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-medium backdrop-blur ${
+            liveOpen ? "border-aqua/60 bg-aqua/15 text-aqua" : "border-line/60 bg-panel/60 text-mist/80"
+          }`}
+        >
+          Live Predictions
+        </button>
         {KINDS.map((k) => (
           <button
             key={k.id}
@@ -1276,15 +1285,6 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
           className="shrink-0 rounded-full border border-line/60 bg-panel/60 px-2.5 py-1 text-[10px] text-mist/80 backdrop-blur"
         >
           Evidence
-        </button>
-        <button
-          type="button"
-          onClick={openLivePredictions}
-          className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-medium backdrop-blur ${
-            liveOpen ? "border-aqua/60 bg-aqua/15 text-aqua" : "border-line/60 bg-panel/60 text-mist/80"
-          }`}
-        >
-          Live Predictions
         </button>
       </div>
 
