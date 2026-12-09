@@ -43,7 +43,7 @@ export interface WaterLookup {
 
 const fmtKm = (km: number): string => (km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`);
 
-function waterTypeFrom(args: {
+export function waterTypeFrom(args: {
   tags: Record<string, string> | null;
   marineSstAvailable: boolean;
   onWater: boolean;
