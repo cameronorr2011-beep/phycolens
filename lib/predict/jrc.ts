@@ -298,7 +298,7 @@ export async function readJrcOccurrenceMask(
   ];
   const keys = new Set<string>();
   for (const [pLat, pLon] of corners) {
-    if (pLat < -78 || pLat > 60) return { ok: false, reason: "the point is outside the JRC mosaic (78°N–60°S)" };
+    if (pLat < -78 || pLat > 78) return { ok: false, reason: "the point is outside the JRC mosaic (78°N–60°S)" };
     const tile = tileFor(pLat, pLon, FIXED_ZOOM);
     keys.add(`${tile.x}/${tile.y}`);
   }
