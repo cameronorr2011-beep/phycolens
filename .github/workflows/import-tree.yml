@@ -25,7 +25,7 @@ jobs:
       - name: Unpack the merged tree from the deployed archive
         run: |
           set -euo pipefail
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/tree.zip" "https://phycolens-oqzu1s-preview.freebuff.site/export/phl-main-final.zip"
+          curl -fsSL --retry 3 -H "cache-control: no-cache" -o "$RUNNER_TEMP/tree.zip" "https://phycolens-oqzu1s-preview.freebuff.site/export/phl-main-handover.zip"
           unzip -tq "$RUNNER_TEMP/tree.zip"
           # Keep the repository's own one-shot workflows; the archive carries only the app.
           cp -a .github "$RUNNER_TEMP/github-main"
