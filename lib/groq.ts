@@ -41,6 +41,8 @@ export interface GroqTextRequest {
   user: string;
   maxTokens?: number;
   temperature?: number;
+  /** Ask for one JSON object. The caller still validates every field. */
+  json?: boolean;
 }
 
 export async function groqText(request: GroqTextRequest): Promise<string | null> {
@@ -55,6 +57,7 @@ export async function groqText(request: GroqTextRequest): Promise<string | null>
       },
       body: JSON.stringify({
         model: GROQ_MODEL,
+        ...(request.json ? { response_format: { type: "json_object" } } : {}),
         // gpt-oss is a reasoning model. Low effort keeps one short readout fast
         // and stops the answer from spending its token budget on reasoning.
         reasoning_effort: "low",

@@ -58,6 +58,9 @@ function counted(baseFetch: typeof fetch, budget: SubrequestBudget): typeof fetc
 export async function withBudget<T>(budget: SubrequestBudget, task: () => Promise<T>): Promise<T> {
   const previous = globalThis.fetch;
   const wrapped = counted(previous, budget);
+  // Another route in the same isolate can read this marker and use the
+  // unwrapped fetch, so one route's budget cannot swallow another's request.
+  (wrapped as unknown as { __phycoBaseFetch?: typeof fetch }).__phycoBaseFetch = previous;
   globalThis.fetch = wrapped;
   try {
     return await task();
