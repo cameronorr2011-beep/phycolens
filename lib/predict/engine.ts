@@ -18,8 +18,8 @@
  */
 import { fetchEnvironment } from "@/lib/env";
 import { clamp } from "@/lib/geo";
-import { lookupWater } from "./water";
-import { readTerrain } from "./terrain";
+import { lookupWater, waterTypeFrom } from "./water";
+import { readTerrain, type TerrainResult } from "./terrain";
 import { priorFor } from "./prior";
 import { PROFILED_TAXA, TRAITS, type TaxonTrait, type WaterClass } from "./traits";
 import type { HabitatInput, HabitatScore, MissingInput, Prediction, TaxaPrediction } from "./types";
@@ -86,13 +86,31 @@ const BAND_WORDS: Record<HabitatScore["band"], string> = {
 
 export async function predictPoint(lat: number, lon: number): Promise<Prediction> {
   const checkedAt = new Date().toISOString();
-  const envPromise = fetchEnvironment(lat, lon).catch(() => ({ snapshot: null, error: "environment lookup failed" }));
-  const terrainPromise = readTerrain(lat, lon);
-  const envResult = await envPromise;
+  // Water first. The 10 km JRC scan is the only part of this pipeline that can
+  // exhaust the Worker's subrequest cap, so it runs before the environment and
+  // terrain calls rather than after them. The order of the displayed inputs is
+  // unchanged; only the fetch order moved.
+  const water = await lookupWater(lat, lon, { marineSstAvailable: false });
+
+  const envResult = await fetchEnvironment(lat, lon).catch(() => ({ snapshot: null, error: "environment lookup failed" }));
   const env = envResult.snapshot;
 
-  const water = await lookupWater(lat, lon, { marineSstAvailable: Boolean(env?.marineAvailable) });
-  const terrain = await terrainPromise;
+  // The salinity regime needs to know whether the ocean grid answered, so it is
+  // settled after the single Open-Meteo read, not before it.
+  if (env?.marineAvailable) {
+    water.waterType = waterTypeFrom({
+      tags: water.osm ? water.osm.tags : null,
+      marineSstAvailable: true,
+      onWater: water.onWater,
+    });
+  }
+
+  // A dry click produces no score, so elevation cannot change its answer. Skip
+  // that subrequest and say why in the input note.
+  const terrain: TerrainResult =
+    water.section.status === "no-water" || water.section.status === "incomplete"
+      ? { ok: false, reason: "not read: a dry click has no score for elevation to change" }
+      : await readTerrain(lat, lon);
 
   const waterTempC = env?.current.waterTempC ?? null;
   const airTempC = env?.current.airTempC ?? null;
