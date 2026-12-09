@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { MapMode, FocusTarget, ImageryOverlay } from "./MapCanvas";
 import type { AssessmentResponse, EnvironmentSnapshot, Site, SiteListItem } from "@/lib/types";
+import { countryAt, viewportGrid, type OccurrenceIndex } from "@/lib/occurrence-index";
 import SitePanel from "./SitePanel";
 import SiteDialog from "./SiteDialog";
 import HistoryDialog from "./HistoryDialog";
@@ -84,6 +85,8 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
   const [projection, setProjection] = useState<"globe" | "mercator">("globe");
   const [imagery, setImagery] = useState<ImageryOverlay | null>(null);
   const [imageryState, setImageryState] = useState<ImageryState | null>(null);
+  const [occIndex, setOccIndex] = useState<OccurrenceIndex | null>(null);
+  const [viewport, setViewport] = useState({ w: 1200, h: 800 });
   const [dialog, setDialog] = useState<{ type: "new" | "edit" | "history"; lat?: number; lon?: number; revision?: number | null } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const initialised = useRef(false);
@@ -106,6 +109,26 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
     initialised.current = true;
     void reloadSites();
   }, [reloadSites]);
+
+  // The index is one static file. It loads once; only the drawn view changes.
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/occurrence-index.json")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!cancelled && json?.cells) setOccIndex(json as OccurrenceIndex);
+      })
+      .catch(() => {
+        /* The map still works without the dots. */
+      });
+    const measure = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
+    measure();
+    window.addEventListener("resize", measure);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
 
   useEffect(() => {
     if (!toast) return;
@@ -344,6 +367,22 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
 
   const topSites = useMemo(() => [...sites].sort((a, b) => b.confidence.overall - a.confidence.overall).slice(0, 7), [sites]);
 
+  const occurrenceGrid = useMemo(
+    () => (occIndex ? viewportGrid(occIndex, camera, viewport.w, viewport.h) : null),
+    [occIndex, camera, viewport],
+  );
+
+  // Country totals for the map centre. Records without coordinates count here
+  // and never make a dot, so the two numbers can differ honestly.
+  const hereCountry = useMemo(
+    () => (occIndex ? countryAt(occIndex, camera.lat, camera.lon) : null),
+    [occIndex, camera.lat, camera.lon],
+  );
+  const hereTotals = useMemo(
+    () => (occIndex && hereCountry ? occIndex.countries.find((c) => c.code === hereCountry.code) ?? null : null),
+    [occIndex, hereCountry],
+  );
+
   const onCreated = async (created: Site) => {
     setDialog(null);
     await reloadSites();
@@ -366,6 +405,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         person={person}
         firstPerson={firstPerson}
         projection={projection}
+        occurrenceGrid={occurrenceGrid}
         imagery={firstPerson ? null : imagery}
         personEnvironment={personEnv}
         personEnvLoading={personEnvLoading}
@@ -381,6 +421,19 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         onExitFirstPerson={exitFirstPerson}
         onCamera={(c) => setCamera(c)}
       />
+
+      {/* Country totals line: GBIF counts for the whole country at the map
+          centre, including records GBIF holds without coordinates. */}
+      {occIndex && hereCountry && !firstPerson ? (
+        <div className="pointer-events-none absolute left-2 top-[92px] z-20 max-w-[92vw] lg:left-[268px] lg:top-[74px]">
+          <div className="glass rounded-lg px-2.5 py-1.5 text-[10px] leading-tight text-mist">
+            <span className="font-semibold text-foam">{hereCountry.name}</span>
+            <span> · {(hereTotals?.records ?? 0).toLocaleString()} records</span>
+            <span className="text-mist/70"> · {(hereTotals?.withCoordinates ?? 0).toLocaleString()} with coordinates</span>
+            <div className="mt-0.5 text-[8px] uppercase tracking-wider text-mist/45">GBIF occurrence index · 0.5° dots</div>
+          </div>
+        </div>
+      ) : null}
 
       {/* Sentinel-2 true-colour badge: the acquisition date is always on screen
           when the layer is, and its absence is explained rather than hidden. */}
@@ -604,7 +657,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
             <Badge tone="aqua">real data</Badge>
             <span>{(meta?.evidenceRecords ?? 0).toLocaleString()} GBIF/OBIS records in the evidence index</span>
           </div>
-          Imagery © Esri, Maxar, Earthstar Geographics · Sentinel-2 Copernicus (ESA) via Element 84 Earth Search, keyless · Elevation AWS Terrain Tiles · Weather Open-Meteo (CC BY 4.0) · Occurrences GBIF & OBIS.
+          Imagery © Esri, Maxar, Earthstar Geographics · Sentinel-2 Copernicus (ESA) via Element 84 Earth Search, keyless · Elevation AWS Terrain Tiles · Weather Open-Meteo (CC BY 4.0) · Occurrences GBIF & OBIS. Teal dots are GBIF records with coordinates, one per 0.5° cell; a country total can be larger because some records have no coordinates.
           <div className="mt-1">Data generated {new Date(dataGeneratedAt).toISOString().slice(0, 10)}.</div>
         </div>
       </aside>
