@@ -17,21 +17,25 @@ Built for Cameron Orr / Orr Biologicals. The science is explicit: every score sh
 | Community sites | 0 at seed | Added in-app, versioned and moderated |
 | Live conditions | per point | Open-Meteo forecast, marine and flood APIs (keyless) |
 | Base map | global | Esri World Imagery tiles + AWS Terrain Tiles (keyless) |
+| Occurrence dots | global | 0.5° GBIF cells for 43 target taxa, built from GBIF occurrence search with coordinates only |
 
 Record counts on a site are the number of real harvested records inside that cluster. Nothing is synthesised, and a cluster centre is labelled as a cluster centre, not a sampling station.
 
 ### Target genera
 
-Arthrospira/Spirulina, Chlorella, Nannochloropsis, Dunaliella, Haematococcus, Porphyridium, Tetraselmis, Tisochrysis/Isochrysis, Botryococcus, Scenedesmus.
+Arthrospira/Spirulina, Chlorella, Nannochloropsis, Dunaliella, Haematococcus, Porphyridium, Tetraselmis, Tisochrysis/Isochrysis, Botryococcus, Scenedesmus, Microcystis, Dolichospermum, Aphanizomenon, Planktothrix, Raphidiopsis, Oscillatoria, Nodularia, Alexandrium, Karenia, Pseudo-nitzschia, Dinophysis, Phaeocystis, Prymnesium, Heterosigma, Gymnodinium, Tripos, Chlamydomonas, Chlorococcum, Selenastrum, Ankistrodesmus, Nannochloris, Phaeodactylum, Thalassiosira, Chaetoceros, Skeletonema, Pavlova, Dictyosphaerium, Cryptomonas, Rhodomonas, Galdieria, Picochlorum, Synechocystis, Prochlorococcus.
 
 GBIF taxon keys are resolved by probing candidate keys and keeping the one that actually carries records — plain name matching returns homonyms and empty synonym taxa (for example, `Haematococcus` also exists as a bacterial synonym, and `Chlorella` matched a plant genus with zero occurrences). OBIS is queried with `scientificname`, not `taxonname`, and results are re-filtered by genus because the endpoint matches loosely.
 
 ### Regenerating the data
 
 ```bash
-npm run fetch:data      # scripts/fetch-occurrences.mjs — GBIF + OBIS → data/*.json
-node scripts/build-sites.mjs   # clusters → data/sites.json + data/occurrence-clusters.json
+npm run fetch:data            # scripts/fetch-occurrences.mjs — GBIF + OBIS → data/*.json
+node scripts/build-sites.mjs  # clusters → data/sites.json + data/occurrence-clusters.json
+npm run build:occurrences     # world-wide GBIF index → public/occurrence-index.json (cache in data/gbif-cache)
 ```
+
+The world index queries GBIF per taxon and per country, caches the trimmed responses, and writes 0.5° cells plus country totals. See [`docs/occurrence-index.md`](docs/occurrence-index.md) for filters, caps and the honesty rule.
 
 The app bundles `data/sites.json` and `data/occurrence-clusters.json`; the 3.5 MB raw harvest stays in the repo as provenance and is deliberately not shipped to the Worker.
 
