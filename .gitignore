@@ -19,8 +19,5 @@ tsconfig.tsbuildinfo
 shots/
 public/export/
 
-# Built by the prebuild from data/occurrence-index.json.gz.part1..9
-public/occurrence-index.json
-
 data/prediction-traits.json
 lib/build-stamp.ts
