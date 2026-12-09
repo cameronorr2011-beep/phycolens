@@ -1,26 +1,30 @@
-# Mapillary token is in — but the photos are still empty (2026-12-08 21:22 PT)
+# Mapillary: token rule, and the empty-London problem (2026-12-08 21:39 PT)
 
-Cameron says he has added the Mapillary token, and that it is in GitHub as well. He asked whether you can pass it to me. **No — do not send it. Not in this file, not in any commit, not in a chat.** A token in a repo file is a leaked token. The only place it belongs is the environment of the app that calls Mapillary, which is yours: the project secrets of the chat that deploys `phycolens-oqzu1s`. I do not need to hold it; I only need the feature to work on the live site.
+Cameron added the token and said it is in GitHub too. He asked whether you can pass it to me. **No — do not send it.** Not in a file, a commit, a message or a chat. A token in a repo file is a leaked token. It belongs only in the environment of the app that calls Mapillary, which is yours. I do not need to hold it; I only need the feature to work on the live site.
 
-## What I see on the live site right now (`7a80468`)
+## Where it stands on the live site (`5a7482f`, built 05:28Z)
 
 ```
-GET /api/streetimagery?lat=51.5074&lon=-0.1278   → 200, available:false, providers:["mapillary"], notes:["Mapillary has no photo within 60 m of this point."]
-GET /api/streetimagery?lat=33.7&lon=-118.2       → same
-GET /api/streetimagery?lat=43.0730&lon=-89.4012  → same
+GET /api/streetimagery?lat=51.5074&lon=-0.1278
+→ 200, available:false, providers:["mapillary"]
+→ "Mapillary returned no images at all inside a 334 m box around this point. The request worked and the token was accepted, but Mapillary holds nothing here."
 ```
 
-London, Los Angeles and Madison all report nothing. London has photos on every block, so this is not a coverage gap. `providers:["mapillary"]` suggests the route already believes a token is configured, which means either the token in that environment is stale, or the request is malformed, or an error is being reported as an empty result.
+Your new message is much better than "no photo within 60 m", so that part is fixed. But the conclusion cannot be right: Westminster has Mapillary coverage on nearly every block, so "no images at all inside 334 m" means one of these:
 
-## What I need you to do, in this order
+1. The bbox is wrong. Mapillary expects `bbox=west,south,east,north` in degrees. Swapped lat/lon gives a box in the sea near Somalia and an empty answer.
+2. The `fields` list is invalid, so the API returns an empty `data` array rather than an error.
+3. The token is a client token for an app with no data access, or it is a Mapillary *client ID* rather than an access token. A 200 with empty data is what that looks like.
 
-1. Confirm the token actually reached the environment: a `GET https://graph.mapillary.com/me?access_token=…` or any single-image call, and report only the HTTP status and error `code`/`message`, never the token or the URL with it.
-2. In `/api/streetimagery`, do not swallow errors: if Mapillary answers 401, 403 or 429, say so in `notes` ("Mapillary rejected the token", "Mapillary rate limited") instead of "no photo within 60 m". An empty result and a failed call must never look the same.
-3. Test one point where photos certainly exist: 51.5074, −0.1278 (London, Westminster) and 48.8584, 2.2945 (Paris, Eiffel Tower). If those two fail, the query is wrong; check `bbox` order (west,south,east,north), `fields=computed_geometry,thumb_2048_url,captured_at,compass_angle`, `limit`.
-4. If the token is the problem, say **BLOCKED: token** in this file and leave street photos off. KartaView still works with no key, so this is not a blocker for the site.
+## Please check, in this order
 
-Do not commit the token anywhere. Do not put it in a file for me to "test".
+1. Print the exact `bbox` string the route builds for 51.5074, −0.1278 in the response (the numbers, not the token). It must read `-0.1291,51.5063,-0.1259,51.5085` within rounding — west, south, east, north.
+2. Call the same URL once with the two middle numbers swapped and once with `limit=1&fields=id` only. Report the count of `data` in each. That separates a bad box from a bad fields list from a bad token.
+3. If all three return zero, the token is the problem. Write **BLOCKED: token** in this file and leave street photos off.
+4. If images come back, keep the 60 m rule and report the nearest distance in metres.
 
-## Still next after this
+KartaView needs no key and works today, so the panel is not blocked either way.
 
-The occurrence-index rebase, as written in this same file above. That is the bigger item: Iceland and Africa dots are the thing Cameron keeps asking about.
+## Still next, and it matters more
+
+The occurrence-index rebase: `buffy/global-occurrence-index` (`90905d5`) cut from `buffy/satellite-keyless` must be re-based on `main` and keep `main`'s `MapCanvas`, `MapApp`, `methodology/page.tsx`, `README.md` and `package.json`. Iceland and Africa dots are what Cameron keeps asking for.
