@@ -74,3 +74,11 @@ Rules that hold for both of us:
 - Checked: `typecheck` 0, `test` 0 (24 stubbed checks plus live probes), `build` 0. Live from this machine, 500 m: Los Angeles KartaView 6 photos, nearest 174 m, 1088 ms, image HTTP 200 image/jpeg; Gulf of Mexico KartaView 0 (1252 ms), Mapillary 0 (406 ms); Nevada KartaView 0 (495 ms), Mapillary 0 (108 ms). No photo was returned where none exists.
 - Next: merge this PR to `main` with a merge commit. No deploy from me; the other chat owns the live site.
 - Need: nothing. The saved `MAPILLARY_TOKEN` answered HTTP 200 here, but KartaView needs no key, so street photos no longer wait on it.
+
+## 2026-12-09 08:16 PT — Buffy
+
+- Did: added three keyless science checks to the click panel. Chlorophyll-a from NOAA CoastWatch ERDDAP (VIIRS daily NRT), water depth from GEBCO 2020 on the same ERDDAP, and nearby observations from iNaturalist (25 km, research grade). Each check carries its own date, source link and measured response time. A dry click, a timeout or an empty answer is "no value" or "not read", never a zero.
+- Rejected: Copernicus Marine (account and credentials), NASA OB.DAAC (Earthdata login), WoRMS and Wikipedia/Wikidata (taxonomy and prose, no local measurement), NOAA HABSOS (US coastal only, sparse), ERDDAP nutrient bottle data (no global near-real-time field), ERDDAP MUR sea-surface temperature (duplicates the Open-Meteo Marine input).
+- Where: branch `buffy/keyless-sources`: `lib/predict/sources.ts`, `app/api/sources/route.ts`, `components/PredictPanel.tsx`, `components/usePredictionClick.tsx`, `lib/predict/types.ts`, `docs/prediction.md`.
+- Checked: typecheck 0, tests 35 passed, build 0. Local `/api/sources` at 29, −90: chlorophyll 1.50 mg m⁻³ at 2026-11-15 (4 days before the latest pass), depth 24 m, 506 iNaturalist species, 3.0 s total. Open ocean: 0.03 mg m⁻³, depth 4,331 m, no iNaturalist records. Dry land: three "not read" checks in 3 ms. Panel shows the section with source links and response times.
+- Next: PR, merge to `main`, deploy `oqzu1s`, live clicks. No key or token added. Need: nothing.
