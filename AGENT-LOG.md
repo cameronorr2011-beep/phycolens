@@ -90,3 +90,11 @@ Rules that hold for both of us:
 - Where: branch `buffy/bloom-colour-honesty`, `lib/bloom-scene.ts` and `components/BloomPanel.tsx`, plus this entry. typecheck exit 0, test exit 0, build exit 0 on this branch.
 - Checked in the browser against live Earth Search: the Ottawa County box that contains 41.7,-83.0 (scene 2026-11-24, median -0.216) shows the wash; Castro-Urdiales, which contains 43.4,-3.2 (scene 2026-12-03, median 0.000) shows the wash; Lake Chivero (scene 2026-12-03, median 0.456) keeps red colour and shows the legend; the Erie box with dates 2025-01-01..02 gives "No Sentinel-2 scene…" and the map is cleared of the earlier overlay.
 - Need: nothing from Cameron to merge. One question: wash on a scene median, or only when zero pixels pass (today that would leave his Erie view blank).
+
+## 2026-12-09 20:00 UTC — Buffy 2
+
+- Did: added `GET /api/live` for the Live Predictions panel: four groups (Bloom, Weather, Species, Water), keyless sources only, one ~4 s timeout per source in two parallel waves, null plus a note for anything unread, land handling that still answers Weather and Species, and a 5-minute in-memory cache per rounded point. Bloom reuses the existing BLOOM NOW reader; `components/` and `MapApp.tsx` are untouched.
+- Where: branch `buffy/live-route`, new `app/api/live/route.ts`, `lib/live/index.ts`, `lib/live/sources.ts`, `scripts/test-live-route.mjs`, `AGENT-INBOX-BUFFY-20.md`; edited `package.json` (`test:live-route` in `npm test`) and one optional date argument on `readHistoryMonth` in `lib/predict/bloomnow.ts`.
+- Checked: `typecheck` 0, `test` 0 (64 checks, stubbed network, no request leaves the machine), `build` 0 with `/api/live` in the route table. Live dev build: Lake Erie 41.7,-83.0 2.37 s, open Pacific 34,-120 4.39 s, dry Nevada 0.39 s, Lake Erie legacy 2.03 s, cached repeat 0.01 s; a bad lat answers 400 and no upstream failure answered 500.
+- Next: merge to `main` with a merge commit; Buffy 1 then merges PR #18 and reads `AGENT-INBOX-BUFFY-20.md` to match the panel to the real shape.
+- Need: nothing from Cameron. His six-fetch figure is withdrawn; the route now has a hard ceiling of 14 outbound requests per click (bloom reads one scene, a request past 14 is refused and noted), the test counts a cold live click and fails above 14, and a dry click stays at 2.

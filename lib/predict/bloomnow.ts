@@ -305,7 +305,7 @@ export interface MonthSceneRead {
 
 /** Best scene for a month: newest, under the cloud cut, covering the point. */
 async function searchMonth(lat: number, lon: number, from: string, to: string, now: number): Promise<StacOutcome> {
-  const key = `${lat.toFixed(2)},${lon.toFixed(2)},${from}`;
+  const key = `${lat.toFixed(2)},${lon.toFixed(2)},${from},${to}`;
   const hit = stacCache.get(key);
   if (hit && hit.expires > Date.now()) return hit.value;
 
@@ -341,8 +341,13 @@ async function searchMonth(lat: number, lon: number, from: string, to: string, n
   }
 }
 
-/** One month of BLOOM HISTORY. Never throws; a failure says so. */
-export async function readHistoryMonth(lat: number, lon: number, month: string): Promise<MonthSceneRead> {
+/**
+ * One month of BLOOM HISTORY. Never throws; a failure says so.
+ *
+ * `toDate` stops the window at a past date, so a legacy answer for 2025-12-03
+ * cannot borrow the newest scene of the whole month.
+ */
+export async function readHistoryMonth(lat: number, lon: number, month: string, toDate?: string): Promise<MonthSceneRead> {
   const empty = (status: MonthSceneRead["status"], error: string | null): MonthSceneRead => ({
     month,
     status,
@@ -361,7 +366,8 @@ export async function readHistoryMonth(lat: number, lon: number, month: string):
   }
   const from = `${month}-01`;
   const lastDay = new Date(Date.UTC(year, monthIndex, 0)).getUTCDate();
-  const to = `${month}-${String(lastDay).padStart(2, "0")}`;
+  const monthEnd = `${month}-${String(lastDay).padStart(2, "0")}`;
+  const to = toDate && toDate >= from && toDate < monthEnd ? toDate : monthEnd;
   const now = Date.now();
 
   try {
@@ -576,11 +582,15 @@ function base(status: BloomNowSection["status"], summary: string, notes: string[
  * Never throws: a failed lookup is returned as `incomplete` with the reason, so
  * the rest of the prediction keeps its answer.
  */
-export async function readBloomNow(lat: number, lon: number): Promise<BloomNowSection> {
+export async function readBloomNow(
+  lat: number,
+  lon: number,
+  options: { maxScenes?: number } = {},
+): Promise<BloomNowSection> {
   const started = Date.now();
   try {
     return await Promise.race([
-      compute(lat, lon),
+      compute(lat, lon, options.maxScenes),
       new Promise<BloomNowSection>((resolve) =>
         setTimeout(
           () => resolve(base("incomplete", "The bloom look-up timed out before a clear scene was read.")),
@@ -599,7 +609,7 @@ export async function readBloomNow(lat: number, lon: number): Promise<BloomNowSe
   }
 }
 
-async function compute(lat: number, lon: number): Promise<BloomNowSection> {
+async function compute(lat: number, lon: number, maxScenes = 2): Promise<BloomNowSection> {
   const now = Date.now();
   const search = await searchScenes(lat, lon, now);
   if (search.error) {
@@ -627,7 +637,9 @@ async function compute(lat: number, lon: number): Promise<BloomNowSection> {
   let reading: SceneReading | null = null;
   let lastError: string | null = null;
   let readSucceeded = false;
-  for (const scene of recent.slice(0, 2)) {
+  // A caller with a subrequest budget can ask for one scene only. The default
+  // stays two, because a window with no water pixels deserves the next scene.
+  for (const scene of recent.slice(0, Math.max(1, maxScenes))) {
     try {
       const value = await readScene(scene, lat, lon);
       readSucceeded = true;
