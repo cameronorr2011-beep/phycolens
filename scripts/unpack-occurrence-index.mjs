@@ -6,11 +6,11 @@
  * for hundreds of pages. A build must not wait for that, so the generated JSON
  * is committed gzipped and turned back into the served file here. Either a
  * single data/occurrence-index.json.gz, or the same gzip as base64 text in part
- * files, is accepted. A missing file is a warning, not a failure: the map then
- * says the index could not be loaded.
+ * files, is accepted. The served file is gitignored and never committed: a
+ * stale committed copy must not win over the gzip.
  *
- * A committed public/occurrence-index.json wins. The unpack runs only when the
- * served file is absent, so a file that is checked in is not replaced.
+ * A missing input fails the build. scripts/check-occurrence-index.mjs then
+ * checks the written file before next build runs.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
@@ -18,11 +18,6 @@ import { gunzipSync } from "node:zlib";
 const SINGLE = "data/occurrence-index.json.gz";
 const PART = (n) => `data/occurrence-index.json.gz.part${n}`;
 const OUT = "public/occurrence-index.json";
-
-if (existsSync(OUT)) {
-  console.log(`unpack-occurrence-index: ${OUT} is committed, so the gzip was not used.`);
-  process.exit(0);
-}
 
 const parts = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(PART).filter((path) => existsSync(path));
 
@@ -33,8 +28,10 @@ if (existsSync(SINGLE)) {
   const text = parts.map((path) => readFileSync(path, "utf8")).join("").replace(/\s+/g, "");
   gz = Buffer.from(text, "base64");
 } else {
-  console.warn(`unpack-occurrence-index: no ${SINGLE} and no ${PART(1)}, so ${OUT} was not written. Run npm run build:occurrences.`);
-  process.exit(0);
+  console.error(
+    `unpack-occurrence-index: no ${SINGLE} and no ${PART(1)}. Refusing to build: ${OUT} cannot be written and the map would have no dots. Run npm run build:occurrences or restore the gzip parts.`,
+  );
+  process.exit(1);
 }
 
 const json = gunzipSync(gz);
