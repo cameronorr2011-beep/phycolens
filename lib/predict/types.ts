@@ -172,6 +172,52 @@ export interface BloomNowSection {
 }
 
 /**
+ * BLOOM HISTORY for one body of water: every dated scene read, the counts that
+ * follow from them, and a probability only when the sample is big enough. The
+ * counts and the line are computed in lib/bloom-history-stats.ts; a model never
+ * writes or changes a number here.
+ */
+export interface BloomHistoryMonth {
+  /** YYYY-MM */
+  month: string;
+  status: "measured" | "no-scene" | "no-water-pixels" | "incomplete";
+  date: string | null;
+  ndci: number | null;
+  cloudPct: number | null;
+  error: string | null;
+}
+
+export interface BloomHistorySection {
+  status: "measured" | "thin" | "not-water" | "incomplete";
+  waterName: string | null;
+  waterKind: string | null;
+  /** True when the point is water with no OSM water-body name (open sea). */
+  openSea: boolean;
+  /** Months the archive was asked for. */
+  windowMonths: number;
+  period: { from: string; to: string };
+  monthsTried: number;
+  /** Month windows that returned a scene and were read. */
+  scenesTried: number;
+  clearScenes: number;
+  elevatedScenes: number;
+  elevatedShare: number | null;
+  medianNdci: number | null;
+  maxNdci: number | null;
+  strongest: { label: string; kind: "month" | "season"; meanNdci: number; scenes: number } | null;
+  lastElevated: { date: string; ndci: number } | null;
+  probability: { text: string; oneIn: number | null } | null;
+  summary: string;
+  safety: string;
+  thresholds: { low: number; moderate: number; high: number };
+  cachedAt: string | null;
+  fromCache: boolean;
+  readout: PredictionReadout;
+  notes: string[];
+  months: BloomHistoryMonth[];
+}
+
+/**
  * The short written readout. `source: "groq"` means a model wrote the words;
  * `"template"` means the deterministic text was used because AI mode is off, no
  * key was set, the hourly limit was hit, or the call failed. `cause` says which.
