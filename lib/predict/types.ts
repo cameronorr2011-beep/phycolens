@@ -208,6 +208,32 @@ export interface PredictionError {
   checks?: WaterCheck[];
 }
 
+/**
+ * One keyless science source read for a click. The fields match WaterCheck on
+ * purpose: a reader sees the same id, label, status, detail, source and url
+ * shape. `elapsedMs` is the measured time the source took to answer.
+ */
+export type SourceStatus = "read" | "no-value" | "not-read" | "failed";
+
+export interface SourceCheck {
+  id: "chla" | "gebco" | "inat";
+  label: string;
+  status: SourceStatus;
+  detail: string;
+  observedAt: string | null;
+  source: string;
+  url: string | null;
+  elapsedMs: number;
+}
+
+export interface SourceSection {
+  point: { lat: number; lon: number };
+  checkedAt: string;
+  checks: SourceCheck[];
+  summary: string;
+  note: string;
+}
+
 export interface ResolvedTaxon {
   query: string;
   status: "profiled" | "catalogue-only" | "unresolvable";

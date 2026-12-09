@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { Prediction, HabitatInput, TaxaPrediction, BloomBand, BloomNowSection } from "@/lib/predict/types";
+import type { Prediction, HabitatInput, TaxaPrediction, BloomBand, BloomNowSection, SourceCheck, SourceSection } from "@/lib/predict/types";
 import { Badge, Callout, Section, Stat } from "./ui";
 
 export type PredictUiState =
@@ -16,6 +16,9 @@ export type PredictUiState =
       /** Null while /api/bloom is still running; a section when it answers. */
       bloom: BloomNowSection | null;
       bloomError: string | null;
+      /** Null while /api/sources is still running; a section when it answers. */
+      sources: SourceSection | null;
+      sourcesError: string | null;
     };
 
 const STATE_TONE: Record<HabitatInput["state"], "aqua" | "neutral" | "amber"> = {
@@ -37,6 +40,13 @@ const when = (iso: string | null): string => {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
   return date.toISOString().slice(0, 10);
+};
+
+const SOURCE_DOT: Record<SourceCheck["status"], string> = {
+  read: "bg-aqua",
+  "no-value": "bg-mist/40",
+  "not-read": "bg-line",
+  failed: "bg-amber-400",
 };
 
 export default function PredictPanel({
@@ -102,7 +112,15 @@ export default function PredictPanel({
         ) : null}
 
         {state.state === "ready" ? (
-          <Ready body={state.body} bloom={state.bloom} bloomError={state.bloomError} onFly={onFly} onJump={onJump} />
+          <Ready
+            body={state.body}
+            bloom={state.bloom}
+            bloomError={state.bloomError}
+            sources={state.sources}
+            sourcesError={state.sourcesError}
+            onFly={onFly}
+            onJump={onJump}
+          />
         ) : null}
       </div>
     </div>
@@ -113,12 +131,16 @@ function Ready({
   body,
   bloom,
   bloomError,
+  sources,
+  sourcesError,
   onFly,
   onJump,
 }: {
   body: Prediction;
   bloom: BloomNowSection | null;
   bloomError: string | null;
+  sources: SourceSection | null;
+  sourcesError: string | null;
   onFly: (lat: number, lon: number) => void;
   onJump: (lat: number, lon: number) => void;
 }) {
@@ -236,6 +258,8 @@ function Ready({
           </a>
         ) : null}
       </Section>
+
+      <SourceBlock sources={sources} error={sourcesError} />
 
       <Section title="Every input and its weight" hint="missing inputs lower the score">
         <ul className="space-y-2">
@@ -360,8 +384,73 @@ function Ready({
         >
           Raw JSON
         </a>
+        <a
+          href={`/api/sources?lat=${sources?.point.lat ?? body.point.lat}&lon=${sources?.point.lon ?? body.point.lon}&wet=${
+            water.status === "on-water" || water.status === "near-water" ? 1 : 0
+          }`}
+          target="_blank"
+          rel="noreferrer"
+          className="rounded-md border border-line bg-deep/60 px-2 py-1 text-[10px] text-sky/80 hover:border-sky/50"
+        >
+          Source JSON
+        </a>
       </div>
     </>
+  );
+}
+
+/**
+ * The three keyless sources, in the same check shape as the water lookup. A
+ * timeout is "not read", an empty answer is "no value", and the source link is
+ * the exact request URL, so a reader can check every number.
+ */
+function SourceBlock({ sources, error }: { sources: SourceSection | null; error: string | null }) {
+  return (
+    <Section title="Water, depth and life" hint="keyless public sources · read after the click">
+      {error ? (
+        <p className="break-words text-[10px] leading-snug text-amber-200/80">
+          The source look-up failed: {error}. This is a lookup failure, not a finding about the water, so no value is shown.
+        </p>
+      ) : !sources ? (
+        <p className="flex items-center gap-2 text-[10px] leading-snug text-mist/70">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-aqua" />
+          Reading NOAA ERDDAP and iNaturalist…
+        </p>
+      ) : sources.checks.length === 0 ? (
+        <p className="break-words text-[10px] leading-snug text-amber-200/80">{sources.summary}</p>
+      ) : (
+        <>
+          <ul className="space-y-1.5">
+            {sources.checks.map((check) => (
+              <li key={check.id} className="min-w-0 text-[10px] leading-snug">
+                <div className="flex items-center gap-1.5">
+                  <span className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full ${SOURCE_DOT[check.status]}`} />
+                  <span className="truncate font-medium text-foam">{check.label}</span>
+                  <span className="tabular ml-auto shrink-0 text-[9px] uppercase tracking-wide text-mist/50">
+                    {check.status === "no-value" ? "no value" : check.status === "not-read" ? "not read" : check.status}
+                  </span>
+                </div>
+                <p className="mt-0.5 break-words pl-3 text-mist/60">{check.detail}</p>
+                <p className="tabular pl-3 text-[9px] text-mist/35">
+                  {check.url ? (
+                    <a href={check.url} target="_blank" rel="noreferrer" className="text-sky/80 hover:underline">
+                      {check.source}
+                    </a>
+                  ) : (
+                    check.source
+                  )}
+                  {" · "}
+                  {when(check.observedAt)}
+                  {check.elapsedMs > 0 ? ` · read in ${(check.elapsedMs / 1000).toFixed(1)} s` : ""}
+                </p>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 break-words text-[10px] leading-snug text-mist/70">{sources.summary}</p>
+          <p className="mt-1 break-words text-[9px] leading-snug text-mist/40">{sources.note}</p>
+        </>
+      )}
+    </Section>
   );
 }
 

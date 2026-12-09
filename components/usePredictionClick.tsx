@@ -17,7 +17,7 @@
 import { useCallback, useRef, useState } from "react";
 import PredictPanel, { type PredictUiState } from "./PredictPanel";
 import { skippedBloom } from "@/lib/predict/bloom-view";
-import type { Prediction } from "@/lib/predict/types";
+import type { Prediction, SourceSection } from "@/lib/predict/types";
 
 export interface PredictionClickOptions {
   /** Move the map to a point: the "Fly here" button and the water jump link. */
@@ -79,7 +79,51 @@ export function usePredictionClick(options: PredictionClickOptions = {}): Predic
             )
           : null,
         bloomError: null,
+        sources: null,
+        sourcesError: null,
       });
+
+      // The three keyless sources run in their own Worker invocation, so a
+      // slow or dead one can never delay or break the score. On water they read
+      // the click, or the nearest wet pixel; on dry land they return three
+      // "not read" checks without an upstream call.
+      const sourcePoint =
+        prediction.water.status === "on-water"
+          ? { lat, lon }
+          : prediction.water.status === "near-water" && prediction.water.nearest
+            ? { lat: prediction.water.nearest.lat, lon: prediction.water.nearest.lon }
+            : null;
+      const sourceQuery = sourcePoint
+        ? `lat=${sourcePoint.lat.toFixed(4)}&lon=${sourcePoint.lon.toFixed(4)}&wet=1`
+        : `lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&wet=0&reason=${encodeURIComponent(
+            prediction.water.status === "no-water"
+              ? "the click is dry land, so there is no water body to sample"
+              : "the water check did not complete, so there is no confirmed water body to sample",
+          )}`;
+      void (async () => {
+        try {
+          const sourcesRes = await fetch(`/api/sources?${sourceQuery}`, {
+            headers: { accept: "application/json" },
+            signal: AbortSignal.timeout(9000),
+          });
+          if (!sourcesRes.ok) throw new Error(`/api/sources answered HTTP ${sourcesRes.status}`);
+          const sources = (await sourcesRes.json()) as SourceSection;
+          if (run !== runs.current) return;
+          setState((previous) =>
+            previous.state === "ready" && run === runs.current ? { ...previous, sources, sourcesError: null } : previous,
+          );
+        } catch (error) {
+          if (run !== runs.current) return;
+          const message =
+            (error as Error).name === "TimeoutError" ? "no answer within 9 s" : (error as Error).message;
+          setState((previous) =>
+            previous.state === "ready" && run === runs.current
+              ? { ...previous, sourcesError: message }
+              : previous,
+          );
+        }
+      })();
+
       if (dry) return;
 
       try {
