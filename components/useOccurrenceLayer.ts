@@ -10,28 +10,39 @@ export interface OccurrenceLayer {
   country: { code: string; name: string } | null;
   /** GBIF totals for that whole country, as the country table holds them. */
   totals: { records: number; withCoordinates: number } | null;
+  /** Set when the index file could not be read, so the map can say so. */
+  error: string | null;
 }
 
 /**
  * Read the static index once and keep the drawn part in step with the camera.
  *
  * The file is one fetch for the whole page load, so it is not refetched on
- * every move. A missing or broken file leaves the map alone: no dots and no
- * country line, rather than an error.
+ * every move. A missing or broken file is reported, not hidden: the map then
+ * draws no dots and the country line says why.
  */
 export function useOccurrenceLayer(cam: { lat: number; lon: number; zoom: number }): OccurrenceLayer {
   const [index, setIndex] = useState<OccurrenceIndex | null>(null);
   const [viewport, setViewport] = useState({ w: 1200, h: 800 });
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
     fetch("/occurrence-index.json")
-      .then((res) => (res.ok ? res.json() : null))
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
       .then((json) => {
-        if (!cancelled && json?.cells) setIndex(json as OccurrenceIndex);
+        if (cancelled) return;
+        if (!json?.cells?.length) throw new Error("no cells");
+        setIndex(json as OccurrenceIndex);
+        setError(null);
       })
       .catch(() => {
-        /* The map still works without the dots. */
+        // Say it out loud: a missing index means no dots and no country
+        // totals, and a silent blank map would look like empty water.
+        if (!cancelled) setError("The GBIF occurrence index could not be loaded, so no dots and no country totals are shown.");
       });
     const measure = () => setViewport({ w: window.innerWidth, h: window.innerHeight });
     measure();
@@ -59,5 +70,5 @@ export function useOccurrenceLayer(cam: { lat: number; lon: number; zoom: number
     [index, cam, viewport],
   );
 
-  return { grid, country, totals };
+  return { grid, country, totals, error };
 }
