@@ -33,6 +33,13 @@ export interface FocusTarget {
   bbox?: [number, number, number, number];
 }
 
+/** One 0.5° GBIF cell under a click: records, main taxon and country. */
+export interface OccurrenceCellNote {
+  n: number;
+  t: string;
+  c: string | null;
+}
+
 interface Props {
   sites: SiteListItem[];
   selectedSlug: string | null;
@@ -48,7 +55,8 @@ interface Props {
   personEnvLoading: boolean;
   personEnvError: string | null;
   onSelectSite: (slug: string) => void;
-  onPickPoint: (lat: number, lon: number, elevation: number | null) => void;
+  /** A cell note never replaces the point read; it travels with it. */
+  onPickPoint: (lat: number, lon: number, elevation: number | null, cell: OccurrenceCellNote | null) => void;
   onAddPoint: (lat: number, lon: number) => void;
   onPersonMove: (lat: number, lon: number, elevation: number | null) => void;
   onDropPerson: () => void;
@@ -291,12 +299,26 @@ export default function MapCanvas(props: Props) {
         cb.current.onSelectSite(String(slug));
         return;
       }
-      if (modeRef.current === "find") cb.current.onPickPoint(e.lngLat.lat, e.lngLat.lng, elevAt(map, e.lngLat.lat, e.lngLat.lng));
+      // A cyan cell is a note on the same point read, never a replacement.
+      const cellFeature = map.getLayer("occ-cells")
+        ? map.queryRenderedFeatures(e.point, { layers: ["occ-cells"] })[0]
+        : undefined;
+      const cellProps = cellFeature?.properties as { n?: unknown; t?: unknown; c?: unknown } | undefined;
+      const cellN = Number(cellProps?.n);
+      const cell: OccurrenceCellNote | null =
+        Number.isFinite(cellN) && cellN > 0
+          ? {
+              n: cellN,
+              t: typeof cellProps?.t === "string" ? cellProps.t : "",
+              c: typeof cellProps?.c === "string" ? cellProps.c : null,
+            }
+          : null;
+      if (modeRef.current === "find") cb.current.onPickPoint(e.lngLat.lat, e.lngLat.lng, elevAt(map, e.lngLat.lat, e.lngLat.lng), cell);
       else if (modeRef.current === "add") cb.current.onAddPoint(e.lngLat.lat, e.lngLat.lng);
       else if (modeRef.current === "person") cb.current.onPersonMove(e.lngLat.lat, e.lngLat.lng, elevAt(map, e.lngLat.lat, e.lngLat.lng));
       // A normal map click reads the point. Bloom and weather follow on their
       // own, so a reader never needs a mode button first.
-      else cb.current.onPickPoint(e.lngLat.lat, e.lngLat.lng, elevAt(map, e.lngLat.lat, e.lngLat.lng));
+      else cb.current.onPickPoint(e.lngLat.lat, e.lngLat.lng, elevAt(map, e.lngLat.lat, e.lngLat.lng), cell);
     });
 
     const showPopup = (e: maplibregl.MapMouseEvent & { features?: maplibregl.MapGeoJSONFeature[] }) => {
