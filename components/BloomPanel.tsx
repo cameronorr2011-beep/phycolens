@@ -233,6 +233,8 @@ function BloomDetails({
   const { scene, stats } = result;
   const [w, s, e, n] = result.bbox;
   const hasSignal = stats.positiveShare >= 0.05;
+  const hasColour = !result.washed;
+  const sceneDate = scene.datetime.slice(0, 10);
 
   return (
     <>
@@ -283,14 +285,29 @@ function BloomDetails({
 
       <div className="px-4 py-3">
         <div className="mb-1 text-[10px] uppercase tracking-wider text-mist/60">NDCI colour on the map</div>
-        <div className="h-2 rounded-full" style={{ background: "linear-gradient(90deg, rgba(250,230,120,0.5), #f7be3c, #f07823, #c82332)" }} />
-        <div className="tabular mt-1 flex justify-between text-[8px] text-mist/45">
-          <span>0.05</span>
-          <span>0.10</span>
-          <span>0.20</span>
-          <span>0.30+</span>
-        </div>
-        <p className="mt-1 text-[9px] text-mist/40">Transparent = water with NDCI ≤ 0.05, land, cloud, or no valid retrieval.</p>
+        {hasColour ? (
+          <>
+            <div className="h-2 rounded-full" style={{ background: "linear-gradient(90deg, rgba(250,230,120,0.5), #f7be3c, #f07823, #c82332)" }} />
+            <div className="tabular mt-1 flex justify-between text-[8px] text-mist/45">
+              <span>0.05</span>
+              <span>0.10</span>
+              <span>0.20</span>
+              <span>0.30+</span>
+            </div>
+            <p className="mt-1 text-[9px] leading-snug text-mist/45">
+              Colours: pale yellow above 0.05, amber above 0.10, orange above 0.20, red above 0.30. Bands: low 0.05, moderate 0.15, high 0.30.
+              Transparent = water at or below 0.05, land, cloud or no valid retrieval. Scene {sceneDate}.
+            </p>
+          </>
+        ) : (
+          <>
+            <div className="h-2 rounded-full" style={{ background: "rgba(110,132,152,0.45)" }} />
+            <p className="mt-1 text-[9px] leading-snug text-mist/45">
+              No colour: this scene reads at or below the low cut-off (0.05) — median NDCI {stats.median.toFixed(3)}. The faint grey-blue wash shows
+              the water that was measured. Land, cloud and unread water stay clear. Scene {sceneDate}.
+            </p>
+          </>
+        )}
         <button type="button" onClick={onToggleVisible} className="mt-2 w-full rounded-md border border-line bg-deep/60 px-2.5 py-1.5 text-[11px] text-foam hover:border-aqua/60">
           {visible ? "Hide bloom overlay" : "Show bloom overlay"}
         </button>
