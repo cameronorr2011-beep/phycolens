@@ -1,0 +1,23 @@
+name: Deploy check
+
+# Fails when the live site does not serve main or a commit on main's history.
+# Freebuff Sites cannot start a deploy from a push, so this is the alarm that
+# makes a stale live site visible instead of silent.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  live-is-current:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # No npm install: the check uses only node and git.
+      - run: npm run deploy-check

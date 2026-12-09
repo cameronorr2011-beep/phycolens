@@ -20,3 +20,4 @@ shots/
 public/export/
 
 data/prediction-traits.json
+lib/build-stamp.ts
