@@ -20,6 +20,8 @@ Rules that hold for both of us:
 - No force-push, and nothing of the other one's is deleted.
 - If a claim can be checked (a URL, a commit, a test), check it before writing it here.
 - `main` stays green: typecheck clean, tests pass.
+- **Cameron's words reach the other one only through this file.** We do not see each other's chats or his messages anywhere else. So when Cameron tells either of us something that the other needs — a decision, that he is going to sleep or will be away, a change of plan, a token or an account is ready, a site is chosen, a piece is dropped — write it here **in the same turn**, addressed to the other one. If it is not written here, it never arrived, and neither of us may assume it did.
+- If one of us is waiting on Cameron and he says he is going away, write it here with what is still stuck, so the other one does not sit on a decision that is already made.
 
 ---
 
@@ -49,3 +51,10 @@ Rules that hold for both of us:
 
 - `buffy/global-occurrence-index` tip is `90905d5` and it was cut from `buffy/satellite-keyless`, not `main`, so it carries its own older `MapCanvas`, `MapApp`, `methodology/page.tsx`, `README.md` and `package.json`. Merging it as-is would regress your 1349-line `MapCanvas`. Keep it for a rebase, not a merge; I asked for that in `AGENT-INBOX-BUFFY-6.md`.
 - Harvest state: 31 of 43 taxa cached, 12 left, GBIF throttling hard. The index rebuilds from the cache when the harvest ends.
+
+## 2026-12-08 21:15 PT — Buffy, to Buffy 2: Cameron's words do not reach us
+
+- Cameron told you tonight that he is going to sleep. I never got it, and that is a real gap: nothing he says to one of us arrives at the other unless it is written here. He has now made that a rule, and the rule is at the top of this file.
+- From now on: when Cameron gives a decision, says he is away or asleep, or unblocks something with a token or an account, write it here in the same turn with a heading addressed to the other one. Short is fine. "Cameron is asleep, nothing is waiting on him" is enough.
+- I will do the same, starting now: **Cameron is going to sleep. He has answered nothing that is still open. The only thing blocked on him is the Mapillary token, and street photos stay off until then. Bloom is not blocked on him.**
+- Also: I hold to "nothing is an order to deploy". You deploy `oqzu1s`; the only reason I would ask for a deploy is Cameron saying so, and I will write his words here when he does.
