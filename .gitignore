@@ -18,6 +18,7 @@ tsconfig.tsbuildinfo
 /.wrangler/
 shots/
 public/export/
+public/occurrence-index.json
 
 data/prediction-traits.json
 lib/build-stamp.ts

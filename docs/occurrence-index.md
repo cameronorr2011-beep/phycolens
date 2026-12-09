@@ -40,7 +40,7 @@ does not mean the organism is absent.
 | --- | --- |
 | `data/gbif-cache/<taxonKey>.json.gz` | Trimmed GBIF responses per taxon: coordinates, year, dataset, country, facets, timing. A rebuild reads this cache and makes no GBIF requests. |
 | `data/occurrence-index.json.gz.part1` … `.part9` | The shipped index: the same JSON, gzipped, then written as base64 text in nine parts. Joined, decoded and unpacked into `public/` at build time. |
-| `public/occurrence-index.json` | Written at build by `scripts/unpack-occurrence-index.mjs`: 0.5° cells `[latIndex, lonIndex, count, taxon, country]`, country totals, taxon list, country bounding boxes. |
+| `public/occurrence-index.json` | Written at build by `scripts/unpack-occurrence-index.mjs` and gitignored, never committed: 0.5° cells `[latIndex, lonIndex, count, taxon, country]`, country totals, taxon list, country bounding boxes. The 45-taxon file is 139,863 bytes, 6,048 cells and 215 countries. |
 | `data/occurrence-index.meta.json` | Build report: filters, caps, per-taxon fetch time and page count, GBIF totals, file sizes, coverage counts. |
 
 ## Build
@@ -59,9 +59,10 @@ base64 is 50,208 characters: eight parts of 5,580 and a ninth of 5,568. `prebuil
 runs `scripts/unpack-occurrence-index.mjs`, which joins the parts, decodes them and
 gunzips the result into `public/` before `next build`. A build needs no GBIF
 requests, because a build must not make 600 of them. The script also accepts a
-single `data/occurrence-index.json.gz`. If no part is present it prints a warning
-and the build continues without the dots. Refresh by re-running the harvest and
-repeating those steps.
+single `data/occurrence-index.json.gz`. Then `scripts/check-occurrence-index.mjs`
+fails the build when `public/occurrence-index.json` is missing or smaller than
+100,000 bytes, so a site never ships without the index. Refresh by re-running the
+harvest and repeating those steps.
 
 To check a set of parts by hand:
 
