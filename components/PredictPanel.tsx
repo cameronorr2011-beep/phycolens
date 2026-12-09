@@ -1,7 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import type { Prediction, HabitatInput, TaxaPrediction, BloomBand, BloomNowSection, SourceCheck, SourceSection } from "@/lib/predict/types";
+import type {
+  Prediction,
+  HabitatInput,
+  TaxaPrediction,
+  BloomBand,
+  BloomNowSection,
+  BloomHistorySection,
+  SourceCheck,
+  SourceSection,
+} from "@/lib/predict/types";
 import { Badge, Callout, Section, Stat } from "./ui";
 
 export type PredictUiState =
@@ -19,6 +28,11 @@ export type PredictUiState =
       /** Null while /api/sources is still running; a section when it answers. */
       sources: SourceSection | null;
       sourcesError: string | null;
+      /** Bloom history for this water body: null while it is still being read. */
+      history: BloomHistorySection | null;
+      historyError: string | null;
+      /** One line of progress while the months are read. */
+      historyStage: string | null;
     };
 
 const STATE_TONE: Record<HabitatInput["state"], "aqua" | "neutral" | "amber"> = {
@@ -118,6 +132,9 @@ export default function PredictPanel({
             bloomError={state.bloomError}
             sources={state.sources}
             sourcesError={state.sourcesError}
+            history={state.history}
+            historyError={state.historyError}
+            historyStage={state.historyStage}
             onFly={onFly}
             onJump={onJump}
           />
@@ -133,6 +150,9 @@ function Ready({
   bloomError,
   sources,
   sourcesError,
+  history,
+  historyError,
+  historyStage,
   onFly,
   onJump,
 }: {
@@ -141,6 +161,9 @@ function Ready({
   bloomError: string | null;
   sources: SourceSection | null;
   sourcesError: string | null;
+  history: BloomHistorySection | null;
+  historyError: string | null;
+  historyStage: string | null;
   onFly: (lat: number, lon: number) => void;
   onJump: (lat: number, lon: number) => void;
 }) {
@@ -324,6 +347,8 @@ function Ready({
       ) : null}
 
       <BloomNowBlock bloom={bloom} error={bloomError} />
+
+      <BloomHistoryBlock history={history} error={historyError} stage={historyStage} />
 
       <Section title="Ranked taxa" hint="score out of 10, with the reason">
         {ranked.length ? (
@@ -541,6 +566,161 @@ function BloomNowBlock({ bloom, error }: { bloom: BloomNowSection | null; error:
           <summary className="cursor-pointer text-[9px] text-mist/40">how this was read</summary>
           <ul className="mt-1 space-y-0.5">
             {bloom.notes.map((note) => (
+              <li key={note} className="break-words text-[9px] leading-snug text-mist/50">
+                · {note}
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+    </Section>
+  );
+}
+
+/**
+ * BLOOM HISTORY: how often this body of water looked elevated in the last 24
+ * months, the counts behind the probability, and a short plain-words reading.
+ * Every number comes from lib/bloom-history-stats.ts. Groq words them only.
+ */
+function BloomHistoryBlock({
+  history,
+  error,
+  stage,
+}: {
+  history: BloomHistorySection | null;
+  error: string | null;
+  stage: string | null;
+}) {
+  const hint = "24 months · this water body";
+
+  if (error) {
+    return (
+      <Section title="Bloom history" hint={hint}>
+        <p className="break-words text-[10px] leading-snug text-amber-200/80">
+          The bloom history could not be read: {error}. This is a lookup failure, not a finding about the water, so no probability is
+          shown.
+        </p>
+      </Section>
+    );
+  }
+  if (!history) {
+    return (
+      <Section title="Bloom history" hint={hint}>
+        <p className="flex items-center gap-2 text-[10px] leading-snug text-mist/70">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-aqua" />
+          Reading past Sentinel-2 scenes for this body of water…
+        </p>
+        {stage ? <p className="tabular mt-1 text-[9px] leading-snug text-mist/45">{stage}</p> : null}
+      </Section>
+    );
+  }
+
+  const h = history;
+  const waterLine = h.waterName
+    ? `${h.waterName}${h.waterKind ? ` · OSM ${h.waterKind}` : " · OSM water body"}`
+    : h.openSea
+      ? "Open sea at this point · OSM has no water-body name here"
+      : "Water body at this point · no OSM name";
+  const tone = h.status === "measured" ? "aqua" : h.status === "thin" ? "amber" : "neutral";
+  const statusWord =
+    h.status === "measured"
+      ? "history read"
+      : h.status === "thin"
+        ? "too thin for a probability"
+        : h.status === "not-water"
+          ? "no water body"
+          : "history incomplete";
+  const cachedLine = h.cachedAt
+    ? `Cached in this browser ${h.cachedAt.slice(0, 16).replace("T", " ")} UTC · kept for one day per 1 km area.`
+    : "Kept in this browser for one day per 1 km area.";
+
+  return (
+    <Section title="Bloom history" hint={hint}>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Badge tone={tone}>{statusWord}</Badge>
+        {h.fromCache ? <Badge tone="neutral">from cache</Badge> : null}
+        <span className="ml-auto text-[9px] uppercase tracking-wide text-amber-200/70">estimate</span>
+      </div>
+      <p className="mt-1 break-words text-[11px] font-medium leading-snug text-foam">{waterLine}</p>
+      <p className="mt-0.5 break-words text-[10px] leading-snug text-mist/70">{h.summary}</p>
+
+      {h.probability ? (
+        <div className="mt-2 rounded-md border border-line/60 bg-deep/40 px-2 py-1.5">
+          {h.probability.oneIn != null ? (
+            <div className="flex items-baseline gap-1.5">
+              <span className="tabular text-xl font-semibold leading-none text-aqua">≈1 in {h.probability.oneIn}</span>
+              <span className="text-[9px] text-mist/60">clear looks were elevated</span>
+            </div>
+          ) : null}
+          <p className="mt-1 break-words text-[10px] leading-snug text-foam/90">{h.probability.text}</p>
+          <p className="tabular mt-0.5 text-[9px] leading-snug text-mist/45">Based on {h.clearScenes} clear scenes.</p>
+        </div>
+      ) : (
+        <p className="mt-2 rounded-md border border-amber/30 bg-amber/10 px-2 py-1.5 text-[10px] leading-snug text-amber/90">
+          {h.clearScenes < 8
+            ? `Too few clear scenes (${h.clearScenes}) to give a probability. The counts below are all that is claimed.`
+            : "No probability is given for this water body."}
+        </p>
+      )}
+
+      <dl className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-[10px]">
+        <dt className="text-mist/60">Clear scenes read</dt>
+        <dd className="tabular text-right text-foam">{h.clearScenes}</dd>
+        <dt className="text-mist/60">Elevated scenes</dt>
+        <dd className="tabular text-right text-foam">{h.elevatedScenes}</dd>
+        <dt className="text-mist/60">Share elevated</dt>
+        <dd className="tabular text-right text-foam">
+          {h.elevatedShare == null ? "—" : `${(h.elevatedShare * 100).toFixed(0)}%`}
+        </dd>
+        <dt className="text-mist/60">Median NDCI</dt>
+        <dd className="tabular text-right text-foam">{h.medianNdci == null ? "—" : h.medianNdci.toFixed(3)}</dd>
+        <dt className="text-mist/60">Highest NDCI</dt>
+        <dd className="tabular text-right text-foam">{h.maxNdci == null ? "—" : h.maxNdci.toFixed(3)}</dd>
+        <dt className="text-mist/60">Strongest {h.strongest?.kind === "season" ? "season" : "month"}</dt>
+        <dd className="text-right text-foam">
+          {h.strongest
+            ? `${h.strongest.label} · mean ${h.strongest.meanNdci.toFixed(3)} over ${h.strongest.scenes} scenes`
+            : "not enough clear scenes"}
+        </dd>
+        <dt className="text-mist/60">Last elevated scene</dt>
+        <dd className="text-right text-foam">
+          {h.lastElevated ? `${h.lastElevated.date} · NDCI ${h.lastElevated.ndci.toFixed(3)}` : "none in the window"}
+        </dd>
+        <dt className="text-mist/60">Months asked for</dt>
+        <dd className="tabular text-right text-foam">
+          {h.monthsTried} · {h.scenesTried} scene{h.scenesTried === 1 ? "" : "s"} read
+        </dd>
+      </dl>
+
+      <div className="mt-2 rounded-md border border-line/60 bg-deep/30 px-2 py-1.5">
+        <div className="flex flex-wrap items-center gap-1.5 text-[9px] uppercase tracking-[0.14em] text-mist/50">
+          <span className={`h-1 w-1 rounded-full ${h.readout.source === "groq" ? "bg-aqua" : "bg-mist/50"}`} />
+          {h.readout.source === "groq"
+            ? `AI mode on · written by ${h.readout.model}`
+            : h.readout.cause === "ai-off"
+              ? "AI mode off · fixed sentence, no Groq request"
+              : h.readout.cause === "rate-limited"
+                ? "AI mode on · fixed sentence (hourly Groq limit reached)"
+                : h.readout.cause === "no-key"
+                  ? "AI mode on · fixed sentence (no Groq key set)"
+                  : "AI mode on · fixed sentence (Groq call failed)"}
+        </div>
+        <p className="mt-1 break-words text-[10px] leading-relaxed text-foam/90">{h.readout.text}</p>
+        <p className="mt-1 text-[9px] leading-snug text-mist/40">
+          Words only. Every count, date and probability above is computed in code and does not change with the text.
+        </p>
+      </div>
+
+      <p className="mt-2 break-words text-[10px] leading-snug text-amber-200/80">{h.safety}</p>
+      <p className="tabular mt-1 text-[9px] leading-snug text-mist/40">
+        Elevated ≥ {h.thresholds.low} · moderate ≥ {h.thresholds.moderate} · high ≥ {h.thresholds.high}. Same cut-offs as Bloom now.
+      </p>
+      <p className="mt-1 break-words text-[9px] leading-snug text-mist/45">{cachedLine}</p>
+      {h.notes.length ? (
+        <details className="mt-1">
+          <summary className="cursor-pointer text-[9px] text-mist/40">how these numbers were read</summary>
+          <ul className="mt-1 space-y-0.5">
+            {h.notes.map((note) => (
               <li key={note} className="break-words text-[9px] leading-snug text-mist/50">
                 · {note}
               </li>

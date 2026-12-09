@@ -17,6 +17,7 @@
 import { useCallback, useRef, useState } from "react";
 import PredictPanel, { type PredictUiState } from "./PredictPanel";
 import { skippedBloom } from "@/lib/predict/bloom-view";
+import { readBloomHistory } from "@/lib/bloom-history";
 import type { Prediction, SourceSection } from "@/lib/predict/types";
 
 export interface PredictionClickOptions {
@@ -81,6 +82,9 @@ export function usePredictionClick(options: PredictionClickOptions = {}): Predic
         bloomError: null,
         sources: null,
         sourcesError: null,
+        history: null,
+        historyError: null,
+        historyStage: null,
       });
 
       // The three keyless sources run in their own Worker invocation, so a
@@ -125,6 +129,37 @@ export function usePredictionClick(options: PredictionClickOptions = {}): Predic
       })();
 
       if (dry) return;
+
+      // BLOOM HISTORY runs beside BLOOM NOW: it asks the month route once per
+      // month for the last 24 months, adds the answers up, and caches the result
+      // in this browser for a day. Numbers first; the words come last.
+      void readBloomHistory({
+        lat,
+        lon,
+        ai: aiMode,
+        onProgress: (detail) => {
+          if (run !== runs.current) return;
+          setState((previous) =>
+            previous.state === "ready" && run === runs.current ? { ...previous, historyStage: detail } : previous,
+          );
+        },
+      })
+        .then((history) => {
+          if (run !== runs.current) return;
+          setState((previous) =>
+            previous.state === "ready" && run === runs.current
+              ? { ...previous, history, historyStage: null, historyError: null }
+              : previous,
+          );
+        })
+        .catch((error) => {
+          if (run !== runs.current) return;
+          setState((previous) =>
+            previous.state === "ready" && run === runs.current
+              ? { ...previous, historyStage: null, historyError: (error as Error).message }
+              : previous,
+          );
+        });
 
       try {
         const bloomRes = await fetch(`/api/bloom?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`, {
