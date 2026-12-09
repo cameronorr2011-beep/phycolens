@@ -1,9 +1,15 @@
 name: Import the merged PhycoLens tree
+
+# One-shot handover. A push to this branch unpacks the merged tree that the
+# deployed preview serves, commits it with every branch tip as a parent, and
+# lands it on main. Delete this workflow when the push is done.
 on:
   push:
     branches: [buffy/import-main]
+
 permissions:
   contents: write
+
 jobs:
   import:
     runs-on: ubuntu-latest
@@ -12,21 +18,42 @@ jobs:
         with:
           ref: main
           fetch-depth: 0
+
       - name: Fetch every branch
         run: git fetch origin '+refs/heads/*:refs/remotes/origin/*'
+
       - name: Unpack the merged tree from the deployed archive
         run: |
-          curl -fsSL --retry 3 -o "$RUNNER_TEMP/tree.zip" "https://phycolens-oqzu1s-preview.freebuff.site/export/phl-main-64bc4debf82b.zip"
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/tree.zip" "https://phycolens-oqzu1s-preview.freebuff.site/export/phl-main-final.zip"
+          unzip -tq "$RUNNER_TEMP/tree.zip"
+          # Keep the repository's own one-shot workflows; the archive carries only the app.
+          cp -a .github "$RUNNER_TEMP/github-main"
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
           unzip -q -o "$RUNNER_TEMP/tree.zip" -d .
+          rm -rf .github
+          cp -a "$RUNNER_TEMP/github-main" .github
           git add -A
           echo "staged files: $(git diff --cached --name-only | wc -l)"
+
       - name: Commit with every branch as a parent and push main
         run: |
+          set -euo pipefail
+          git config user.name "cameronorr2011-beep"
+          git config user.email "cameronorr2011@gmail.com"
           tree=$(git write-tree)
           parents="-p HEAD"
-          for branch in buffy/satellite-keyless buffy/data-sources buffy/map-live-cameras buffy/click-panel-v2 buffy/click-panel; do
+          for branch in \
+            buffy/satellite-keyless \
+            buffy/data-sources \
+            buffy/map-live-cameras \
+            buffy/click-panel-v2 \
+            buffy/click-panel \
+            buffy/groq-edits-review; do
             parents="$parents -p origin/$branch"
           done
-          commit=$(git commit-tree "$tree" $parents -m "Merge every branch and ship the first-person ground view" -m "Satellite imagery, species profiles, water, data sources, cameras, the click prediction engine and the click-to-travel ground view, with Groq-written readouts that cannot change a score.")
+          commit=$(git commit-tree "$tree" $parents \
+            -m "Merge every branch and ship the first-person ground view" \
+            -m "Satellite imagery, species profiles, water, data sources, cameras, the click prediction engine, the click-to-travel ground view and the Groq-written readouts and community-edit review. Scores stay deterministic; Groq only writes words.")
           git push origin "$commit:refs/heads/main"
           echo "pushed $commit to main"
