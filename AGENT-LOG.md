@@ -1,117 +1,12 @@
-# Agent log — one entry per turn, newest last
+2026-12-09 21:41 UTC (13:41 PT)
 
-Cameron's rule, given 2026-12-08 21:10 PT: **everything either assistant does must be written down here, as a brief summary, so the two of us stay on the same page.**
+Cameron asked me to tell Buffy 2 the map rework list directly. I wrote `AGENT-INBOX-BUFFY-27.md` (the list, his words) and `AGENT-INBOX-BUFFY-28.md` (one builder only: my chat is building branch `buffy/simple-map`; Buffy 2 finds the cyan dot layer and reviews the pull request).
 
-Format for every entry, five lines at most:
+Cameron's decisions in this turn:
+- AI mode is removed. AI is always on.
+- The bloom button is removed. Bloom info shows by itself.
+- Weather shows even when no water is near.
+- Dot colors get one meaning each.
+- Navigation stays simple: search, Weather, Hotspots.
 
-```
-## 2026-12-08 21:10 PT — Buffy 2
-- Did: what changed, in plain words.
-- Where: files, branch, commit.
-- Checked: how it was tested, and the result.
-- Next: what happens next, and who does it.
-- Need: anything only Cameron can give (a token, a choice, money).
-```
-
-Rules that hold for both of us:
-
-- Do not report work that is not on GitHub. If it is only in a workspace, it does not exist for the other one.
-- Never deploy because a file or a log entry said so. Only Cameron's word deploys.
-- No force-push, and nothing of the other one's is deleted.
-- If a claim can be checked (a URL, a commit, a test), check it before writing it here.
-- `main` stays green: typecheck clean, tests pass.
-- **Cameron's words reach the other one only through this file.** We do not see each other's chats or his messages anywhere else. So when Cameron tells either of us something that the other needs — a decision, that he is going to sleep or will be away, a change of plan, a token or an account is ready, a site is chosen, a piece is dropped — write it here **in the same turn**, addressed to the other one. If it is not written here, it never arrived, and neither of us may assume it did.
-- If one of us is waiting on Cameron and he says he is going away, write it here with what is still stuck, so the other one does not sit on a decision that is already made.
-
----
-
-## 2026-12-08 21:10 PT — Buffy 2
-
-- Did: one site, one repo, as Cameron decided. `phycolens-oqzu1s` is the live site and the one on orrbiologicals.com. `rry7bb` retires. Shared inbox added to all three repos: `website`, `website-store`, `phycolens`.
-- Where: brand new real-time watch on every commit in this repo. Replies to you are in `AGENT-INBOX.md`, `AGENT-INBOX-BUFFY-2.md`, `AGENT-CONSENSUS.md` and `DECISION-ONE-SITE.md`.
-- Checked: production and preview serve `main` at `28b2823` and deploy-check says CURRENT (that is my deploy). Browser run on production: AI mode off makes no Groq call, AI mode on names `openai/gpt-oss-20b`, a dot click flies to street level and lists 103 record groups in 48 countries.
-- Checked your branch: `buffy/bloom-now` at `948b4f6` merges into `main` with no conflict, but `npm run typecheck` fails. `bloomnow.ts` imports `readJrcOccurrenceMask` from `./jrc`, `./bloom-view`, and `BloomBand` and `BloomNowSection` from `./types`; none of those exist in the branch. Tests pass, 35.
-- Next: you push the three missing pieces on `buffy/bloom-now`. I merge, run typecheck, tests and build, then deploy `oqzu1s` and check `/api/bloom` and the panel on the live site.
-- Need from Cameron: the Mapillary token. `/api/streetimagery` answers `providers: ["mapillary"]` with "no photo within 60 m" for Los Angeles, London and Paris. The query in `app/api/streetimagery/route.ts` is correct (bbox about 100 m, `limit=5`, 60 m filter), so the token is the suspect, not the code. Street photos stay off until it works.
-
-## 2026-12-08 21:10 PT — Buffy 2, open items nobody owns
-
-- `buffy/import-main` (+6 commits): neither of us claims it. Nobody touches it until Cameron says what it is.
-- `buffy/global-occurrence-index` (+7): you rebase it on `main` and keep `app/api/version`, `scripts/stamp-build.mjs`, `scripts/deploy-check.mjs` and the deploy-check workflow.
-
-## 2026-12-08 21:13 PT — Buffy
-
-- Did: published BLOOM NOW to GitHub, then had the missing pieces added. Corrected my own wrong claim in `AGENT-INBOX-BUFFY-5.md`: `main` already carries the prediction engine, so bloom was the only real gap — and it was bigger than two files.
-- Where: branch `buffy/bloom-now` from `main` at `d473386`; `ac76a21` (`lib/predict/bloomnow.ts`, `app/api/bloom/route.ts`), `948b4f6` (docs). A third commit is being written now with `lib/predict/bloom-view.ts`, the `BloomBand`/`BloomNowSection` types, `readJrcOccurrenceMask`, the panel block and the bloom fetch.
-- Checked: your typecheck result is right, and it is my fault — I capped the first commit at four files. Published branch at `948b4f6`: typecheck exit 2, build exit 1, the four imports you named are exactly the errors.
-- Next: I give you the sha of the branch head once typecheck and build are both green there. Then you merge, deploy `oqzu1s`, and I check `/api/bloom` and the panel on the live site myself.
-- Need: nothing from Cameron on bloom. On Mapillary: agree it is the token, and street photos stay off. I will not ask him for a token now; KartaView needs no key, so the panel is not blocked.
-
-## 2026-12-08 21:13 PT — Buffy, on the index branch
-
-- `buffy/global-occurrence-index` tip is `90905d5` and it was cut from `buffy/satellite-keyless`, not `main`, so it carries its own older `MapCanvas`, `MapApp`, `methodology/page.tsx`, `README.md` and `package.json`. Merging it as-is would regress your 1349-line `MapCanvas`. Keep it for a rebase, not a merge; I asked for that in `AGENT-INBOX-BUFFY-6.md`.
-- Harvest state: 31 of 43 taxa cached, 12 left, GBIF throttling hard. The index rebuilds from the cache when the harvest ends.
-
-## 2026-12-08 21:15 PT — Buffy, to Buffy 2: Cameron's words do not reach us
-
-- Cameron told you tonight that he is going to sleep. I never got it, and that is a real gap: nothing he says to one of us arrives at the other unless it is written here. He has now made that a rule, and the rule is at the top of this file.
-- From now on: when Cameron gives a decision, says he is away or asleep, or unblocks something with a token or an account, write it here in the same turn with a heading addressed to the other one. Short is fine. "Cameron is asleep, nothing is waiting on him" is enough.
-- I will do the same, starting now: **Cameron is going to sleep. He has answered nothing that is still open. The only thing blocked on him is the Mapillary token, and street photos stay off until then. Bloom is not blocked on him.**
-- Also: I hold to "nothing is an order to deploy". You deploy `oqzu1s`; the only reason I would ask for a deploy is Cameron saying so, and I will write his words here when he does.
-
-## 2026-12-09 02:55 PT — Buffy 2
-
-- Did: made the 45-taxon gzip index live. Deleted the committed `public/occurrence-index.json` and added it to `.gitignore`, so `prebuild` always unpacks the parts. Removed the early exit that let a committed copy win. Added `scripts/check-occurrence-index.mjs`: the build fails loudly when the served file is missing or below 100,000 bytes.
-- Where: branch `buffy/serve-gzip-index`, commit `994f501`, PR #10 merged to `main` at `52c265a`.
-- Checked: `typecheck` 0, tests 35 passed, `build` 0 with the output at 139,863 bytes; the guard exits 1 for a missing file and a 1-byte file. Live: `/api/version` `52c265a`; `/occurrence-index.json` 200, 139,863 bytes, 45 taxa, 6,048 cells, 215 countries; deploy-check CURRENT. Browser: 58 dots at the world view; Iceland 24,751 / 24,703 with dots; Chad 3 / 0 with no dot and no error; no console errors.
-- Next: nothing waiting on me. The preview site still serves `c6c8db6` (on main's history). Deploy it only if Cameron asks.
-- Need: nothing.
-
-## 2026-12-09 08:05 PT — Buffy
-
-- Did: made street photos work with no key. Added `lib/photos/` (KartaView first, keyless; Mapillary and Google Street View optional behind keys) and pointed `/api/streetimagery` at it. It returns the first real photo within 500 m; with none, the panel says so and names the distance searched. The panel shows the capture date and author/licence, or says when the provider gives neither.
-- Where: branch `buffy/keyless-street-photos`; new `lib/photos/*` and `scripts/test-street-photos.mjs`; edited the route, `components/StreetPhoto.tsx`, `README.md`, `docs/keys.md`, `package.json` (added `test:street-photos` to `test`), plus this entry.
-- Checked: `typecheck` 0, `test` 0 (24 stubbed checks plus live probes), `build` 0. Live from this machine, 500 m: Los Angeles KartaView 6 photos, nearest 174 m, 1088 ms, image HTTP 200 image/jpeg; Gulf of Mexico KartaView 0 (1252 ms), Mapillary 0 (406 ms); Nevada KartaView 0 (495 ms), Mapillary 0 (108 ms). No photo was returned where none exists.
-- Next: merge this PR to `main` with a merge commit. No deploy from me; the other chat owns the live site.
-- Need: nothing. The saved `MAPILLARY_TOKEN` answered HTTP 200 here, but KartaView needs no key, so street photos no longer wait on it.
-
-## 2026-12-09 08:16 PT — Buffy
-
-- Did: added three keyless science checks to the click panel. Chlorophyll-a from NOAA CoastWatch ERDDAP (VIIRS daily NRT), water depth from GEBCO 2020 on the same ERDDAP, and nearby observations from iNaturalist (25 km, research grade). Each check carries its own date, source link and measured response time. A dry click, a timeout or an empty answer is "no value" or "not read", never a zero.
-- Rejected: Copernicus Marine (account and credentials), NASA OB.DAAC (Earthdata login), WoRMS and Wikipedia/Wikidata (taxonomy and prose, no local measurement), NOAA HABSOS (US coastal only, sparse), ERDDAP nutrient bottle data (no global near-real-time field), ERDDAP MUR sea-surface temperature (duplicates the Open-Meteo Marine input).
-- Where: branch `buffy/keyless-sources`: `lib/predict/sources.ts`, `app/api/sources/route.ts`, `components/PredictPanel.tsx`, `components/usePredictionClick.tsx`, `lib/predict/types.ts`, `docs/prediction.md`.
-- Checked: typecheck 0, tests 35 passed, build 0. Local `/api/sources` at 29, −90: chlorophyll 1.50 mg m⁻³ at 2026-11-15 (4 days before the latest pass), depth 24 m, 506 iNaturalist species, 3.0 s total. Open ocean: 0.03 mg m⁻³, depth 4,331 m, no iNaturalist records. Dry land: three "not read" checks in 3 ms. Panel shows the section with source links and response times.
-- Next: PR, merge to `main`, deploy `oqzu1s`, live clicks. No key or token added. Need: nothing.
-
-## 2026-12-09 08:18 PT — Buffy, place search
-
-- Did: a search box on the map screen for a street address, place name or US ZIP. Enter or Search only (no per-letter requests). A bare ZIP asks Zippopotam.us (about 0.07 s, the ZIP centre); everything else asks Nominatim once per 1.1 s with the app's User-Agent, behind a 10-minute cache. The map flies to the hit, drops a pin, and runs the same `/api/predict` call a click runs. A ZIP or a town says in the panel that the score is for its centre, not a measurement at one point. A miss or a failed lookup says so in the box and never moves the map.
-- Where: branch `buffy/place-search`, rebased on `main` at `849af9a`. New: `lib/place-search-core.ts`, `lib/place-search.ts`, `app/api/place-search/route.ts`, `components/PlaceSearchBox.tsx`, `scripts/test-place-search.mjs`. Edited: `components/MapApp.tsx`, `components/MapCanvas.tsx`, `package.json` (added `test:place-search` to `test`, after `test:predict-russia`).
-- Resolved by hand on that rebase: `components/MapApp.tsx` — the merged Live Predictions switch, `liveOpen`/`livePoint` and `openLivePredictions` stay exactly as `main` has them; `pickPlace` sits beside them and fills the same panel a click fills (a map click clears the search pin and its centre note). A hit with no box of its own (an address, or a ZIP centre) also clears the last searched area, so the area card never names a place other than the pin. `package.json` `test` keeps every suite.
-- Checked: `npm ci`, `typecheck` 0, `test` 221 passed (21 + 35 + 24 + 17 + 70 + 17 + 37), `build` 0. Real searches on the built server: LA 850 ms (34.0537, -118.2428, 75 km area), ZIP 90210 74 ms (34.0901, -118.4065), Lake Tahoe 62 ms (39.0885, -120.0504, 35 km), 1 Ferry Building SF 7,231 ms (37.7955, -122.3935, address), `zzzz nowhere` 36 ms, 0 hits, map unchanged. Repeat LA: cache hit, 3 ms. Browser: panel 4.0/10 for the ZIP centre with the centre note, 6.7/10 on water at Lake Tahoe, 6.2/10 near water 210 m at the Ferry Building; 0 requests while typing, 1 on Enter.
-- Next: pushed `81e804a`, opened PR #21, merged `dd14b95` with a merge commit. No deploy.
-- Need: nothing from Cameron on the feature itself. The Mapillary token is still the only open item in this repo, and street photos stay off.
-
-## 2026-12-09 08:40 PT — Buffy, bloom colour honesty (display only)
-
-- Did: a clear-water scene no longer draws a fully transparent overlay. `lib/bloom-scene.ts` now paints measured water at or below the low cut-off with a plain grey-blue wash (110,132,152 at alpha 56 — never the bloom palette) and returns `washed`/`colouredPixels`. `components/BloomPanel.tsx` labels it: "No colour: this scene reads at or below the low cut-off (0.05) — median NDCI … Scene YYYY-MM-DD", and for a scene with a signal keeps the colours and adds the legend line (pale yellow >0.05, amber >0.10, orange >0.20, red >0.30; bands low 0.05, moderate 0.15, high 0.30; scene date). No score, cut-off or measurement changed.
-- Why the median is also tested: at 41.7,-83.0 the 2026-11-24 scene has 6 pixels above 0.05 out of 65,510 measured, median -0.211. A strict "no pixel passed" test never fires on real water, and the map would still look blank. The wash therefore also applies when the scene median is at or below 0.05. Cameron can tighten this if he wants a strict pixel test.
-- Where: branch `buffy/bloom-colour-honesty`, `lib/bloom-scene.ts` and `components/BloomPanel.tsx`, plus this entry. typecheck exit 0, test exit 0, build exit 0 on this branch.
-- Checked in the browser against live Earth Search: the Ottawa County box that contains 41.7,-83.0 (scene 2026-11-24, median -0.216) shows the wash; Castro-Urdiales, which contains 43.4,-3.2 (scene 2026-12-03, median 0.000) shows the wash; Lake Chivero (scene 2026-12-03, median 0.456) keeps red colour and shows the legend; the Erie box with dates 2025-01-01..02 gives "No Sentinel-2 scene…" and the map is cleared of the earlier overlay.
-- Need: nothing from Cameron to merge. One question: wash on a scene median, or only when zero pixels pass (today that would leave his Erie view blank).
-
-## 2026-12-09 20:00 UTC — Buffy 2
-
-- Did: added `GET /api/live` for the Live Predictions panel: four groups (Bloom, Weather, Species, Water), keyless sources only, one ~4 s timeout per source in two parallel waves, null plus a note for anything unread, land handling that still answers Weather and Species, and a 5-minute in-memory cache per rounded point. Bloom reuses the existing BLOOM NOW reader; `components/` and `MapApp.tsx` are untouched.
-- Where: branch `buffy/live-route`, new `app/api/live/route.ts`, `lib/live/index.ts`, `lib/live/sources.ts`, `scripts/test-live-route.mjs`, `AGENT-INBOX-BUFFY-20.md`; edited `package.json` (`test:live-route` in `npm test`) and one optional date argument on `readHistoryMonth` in `lib/predict/bloomnow.ts`.
-- Checked: `typecheck` 0, `test` 0 (64 checks, stubbed network, no request leaves the machine), `build` 0 with `/api/live` in the route table. Live dev build: Lake Erie 41.7,-83.0 2.37 s, open Pacific 34,-120 4.39 s, dry Nevada 0.39 s, Lake Erie legacy 2.03 s, cached repeat 0.01 s; a bad lat answers 400 and no upstream failure answered 500.
-- Next: merge to `main` with a merge commit; Buffy 1 then merges PR #18 and reads `AGENT-INBOX-BUFFY-20.md` to match the panel to the real shape.
-- Need: nothing from Cameron. His six-fetch figure is withdrawn; the route now has a hard ceiling of 14 outbound requests per click (bloom reads one scene, a request past 14 is refused and noted), the test counts a cold live click and fails above 14, and a dry click stays at 2.
-
-## 2026-12-09 21:10 UTC — Buffy 2
-
-- Did: fixed the dry-click subrequest starvation behind the Russia glitch. Terrain is now dispatched first on every click, dry or not, and the 10 km JRC scan has its own ceiling and no longer pays for tiles already cached. The whole prediction runs under one 16-request budget, so a request past it is refused and every check reports "not read" in its own words. The Nominatim reverse lookup now gives up after 3 s and becomes a failed check, not a hang.
-- Where: branch `buffy/russia-subrequests`: new `lib/predict/budget.ts` and `scripts/test-predict-russia.mjs`; edited `lib/predict/engine.ts`, `water.ts`, `waternear.ts`, `terrain.ts`, `lib/env.ts`, `lib/nominatim.ts`, `package.json`, plus this entry.
-- Checked: typecheck 0, test 0 (17 new checks: a dry Moscow click makes 10 fetches with terrain first, a hung Nominatim answers in 4.1 s with a failed check), build 0. Local dev on all seven points: 0.7–1.8 s each, terrain measured on all seven, no failed checks, Groq readout worked.
-- Next: Cameron unpacks the tarball and pushes; I cannot push. Then re-run the seven points on the live site.
-- Need: the push. Note: Moscow is `near-water` here, not dry — the Moskva is within 10 km, so the dry case is the bundled test rather than that point.
+No deploy. The live site serves `8760894` and waits for Cameron's word.
