@@ -5,6 +5,7 @@ import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { bearingToCompass, formatCoord, offsetPoint } from "@/lib/geo";
 import type { EnvironmentSnapshot, SiteListItem } from "@/lib/types";
+import type { OccurrenceGridFeatureCollection } from "@/lib/occurrence-index";
 
 export type MapMode = "explore" | "find" | "person" | "add";
 
@@ -34,6 +35,8 @@ interface Props {
   firstPerson: boolean;
   projection: "globe" | "mercator";
   imagery: ImageryOverlay | null;
+  /** 0.5° GBIF cells for the current view, one dot per cell with a count. */
+  occurrenceGrid: OccurrenceGridFeatureCollection | null;
   personEnvironment: EnvironmentSnapshot | null;
   personEnvLoading: boolean;
   personEnvError: string | null;
@@ -183,6 +186,44 @@ export default function MapCanvas(props: Props) {
         /* sky is cosmetic */
       }
 
+      map.addSource("occ-grid", {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] },
+      });
+      map.addLayer({
+        id: "occ-cells",
+        type: "circle",
+        source: "occ-grid",
+        paint: {
+          // A dot is one 0.5° cell, not one record. It grows with the count but
+          // stops at a readable size so dense coasts do not become a carpet.
+          "circle-radius": ["interpolate", ["linear"], ["get", "n"], 1, 2.4, 10, 4.2, 100, 6.5, 1000, 9.5],
+          "circle-color": "#2dd4bf",
+          "circle-opacity": 0.82,
+          "circle-stroke-color": "#04121b",
+          "circle-stroke-width": 0.5,
+        },
+      });
+      map.addLayer({
+        id: "occ-counts",
+        type: "symbol",
+        source: "occ-grid",
+        minzoom: 5.2,
+        layout: {
+          "text-field": ["to-string", ["get", "n"]],
+          "text-size": 9,
+          "text-offset": [0, 0.95],
+          "text-anchor": "top",
+          "text-font": ["Noto Sans Regular"],
+          "text-allow-overlap": false,
+        },
+        paint: {
+          "text-color": "#bff7ee",
+          "text-halo-color": "#04121b",
+          "text-halo-width": 1.2,
+        },
+      });
+
       map.addSource("sites", {
         type: "geojson",
         data: { type: "FeatureCollection", features: [] },
@@ -329,6 +370,19 @@ export default function MapCanvas(props: Props) {
     };
   }, []);
 
+  // --- world-wide GBIF cell dots ------------------------------------------
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const apply = () => {
+      const src = map.getSource("occ-grid") as maplibregl.GeoJSONSource | undefined;
+      if (!src) return;
+      src.setData(props.occurrenceGrid ?? { type: "FeatureCollection", features: [] });
+    };
+    if (loadedRef.current) apply();
+    else map.once("load", apply);
+  }, [props.occurrenceGrid, ready]);
+
   // --- site data -----------------------------------------------------------
   useEffect(() => {
     const map = mapRef.current;
@@ -382,7 +436,7 @@ export default function MapCanvas(props: Props) {
           source: "sentinel-truecolour",
           paint: { "raster-opacity": 0.96, "raster-fade-duration": 0 },
         },
-        map.getLayer("sites-halo") ? "sites-halo" : undefined,
+        map.getLayer("occ-cells") ? "occ-cells" : map.getLayer("sites-halo") ? "sites-halo" : undefined,
       );
     };
     apply();
