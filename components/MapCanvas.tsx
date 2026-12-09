@@ -38,6 +38,8 @@ interface Props {
   mode: MapMode;
   focus: FocusTarget | null;
   person: { lat: number; lon: number } | null;
+  /** The pin a place search dropped: the point the panel below is reading. */
+  searchPin?: { lat: number; lon: number; label: string } | null;
   firstPerson: boolean;
   projection: "globe" | "mercator";
   imagery: ImageryOverlay | null;
@@ -218,6 +220,7 @@ export default function MapCanvas(props: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markerRef = useRef<maplibregl.Marker | null>(null);
+  const searchPinRef = useRef<maplibregl.Marker | null>(null);
   const popupRef = useRef<maplibregl.Popup | null>(null);
   const loadedRef = useRef(false);
   const prevFirstPerson = useRef(false);
@@ -1181,6 +1184,37 @@ export default function MapCanvas(props: Props) {
     }
     markerRef.current.getElement().style.display = props.firstPerson ? "none" : "";
   }, [props.person, props.firstPerson]);
+
+  // --- searched-place pin ---------------------------------------------------
+  // A place search drops this pin where the panel's score comes from. It is a
+  // label on the map, not a control: it takes no pointer events.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    if (!props.searchPin) {
+      searchPinRef.current?.remove();
+      searchPinRef.current = null;
+      return;
+    }
+    if (!searchPinRef.current) {
+      const el = document.createElement("div");
+      el.className = "pointer-events-none flex flex-col items-center";
+      el.setAttribute("role", "img");
+      el.innerHTML = `
+        <span class="flex h-8 w-8 items-center justify-center rounded-full border-2 border-amber bg-panel/95 shadow-[0_0_16px_rgba(244,183,64,0.65)]">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#f4b740" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11z"></path><circle cx="12" cy="10" r="2.4"></circle>
+          </svg>
+        </span>
+        <span class="mt-0.5 h-3 w-px bg-amber/80"></span>`;
+      searchPinRef.current = new maplibregl.Marker({ element: el, anchor: "bottom" })
+        .setLngLat([props.searchPin.lon, props.searchPin.lat])
+        .addTo(map);
+    } else {
+      searchPinRef.current.setLngLat([props.searchPin.lon, props.searchPin.lat]);
+    }
+    searchPinRef.current.getElement().setAttribute("aria-label", `Searched place: ${props.searchPin.label}`);
+  }, [props.searchPin, ready]);
 
   const walk = useCallback((meters: number, strafe = 0, duration = 420) => {
     const map = mapRef.current;
