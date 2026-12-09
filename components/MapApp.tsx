@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import type { MapMode, FocusTarget, ImageryOverlay } from "./MapCanvas";
+import type { MapMode, FocusTarget, ImageryOverlay, OccurrenceCellNote } from "./MapCanvas";
 import type { AssessmentResponse, EnvironmentSnapshot, Site, SiteListItem } from "@/lib/types";
 import SitePanel from "./SitePanel";
 import SiteDialog from "./SiteDialog";
@@ -167,6 +167,8 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
   const [placePin, setPlacePin] = useState<{ lat: number; lon: number; label: string } | null>(null);
   const [liveOpen, setLiveOpen] = useState(false);
   const [livePoint, setLivePoint] = useState<{ lat: number; lon: number } | null>(null);
+  // The cyan GBIF cell under a click, shown as a note on the same point read.
+  const [cellNote, setCellNote] = useState<OccurrenceCellNote | null>(null);
 
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [site, setSite] = useState<Site | null>(null);
@@ -584,7 +586,8 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
    * One reader for a clicked or searched point. Bloom and weather load with it;
    * there is no second click and no AI switch.
    */
-  const readPoint = useCallback((lat: number, lon: number) => {
+  const readPoint = useCallback((lat: number, lon: number, cell: OccurrenceCellNote | null = null) => {
+    setCellNote(cell);
     setLivePoint({ lat, lon });
     setLiveOpen(true);
     setPanel(null);
@@ -594,9 +597,9 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
   }, [camera.zoom]);
 
   const pickPoint = useCallback(
-    (lat: number, lon: number, _elevation: number | null) => {
+    (lat: number, lon: number, _elevation: number | null, cell: OccurrenceCellNote | null) => {
       setPlacePin(null);
-      readPoint(lat, lon);
+      readPoint(lat, lon, cell);
     },
     [readPoint],
   );
@@ -606,6 +609,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
     (place: PlaceHit) => {
       setFirstPerson(false);
       setMode("explore");
+      setCellNote(null);
       setPlacePin({ lat: place.lat, lon: place.lon, label: place.label });
       setSearchArea(place.bbox ? { label: place.label, bbox: place.bbox } : null);
       setSelectedCluster(null);
@@ -1069,6 +1073,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
               lat={livePoint?.lat ?? camera.lat}
               lon={livePoint?.lon ?? camera.lon}
               weatherOn={weatherOn}
+              cell={cellNote}
               onClose={() => setLiveOpen(false)}
             />
           </div>
