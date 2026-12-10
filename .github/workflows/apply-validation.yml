@@ -24,7 +24,7 @@ jobs:
           echo "7481e6fea82cb587df6738cead029e730106957024c4bbfccc6d1c6f16120d02  /tmp/val.patch" | sha256sum -c -
           git am --3way /tmp/val.patch
           curl -s -o /tmp/follow.patch https://phycolens-oqzu1s-preview.freebuff.site/push/follow.patch
-          echo "8e205ee1a34246ef7f9b325fbe7233561cd953af2422575e2ec2b8357da3b071  /tmp/follow.patch" | sha256sum -c -
+          echo "9f79be18e2fd6148caad67b3eecf980ac9f62497b037872a8459c513d0109165  /tmp/follow.patch" | sha256sum -c -
           git am --3way /tmp/follow.patch
           git checkout -b science/validation
           git rm -q .github/workflows/apply-validation.yml
