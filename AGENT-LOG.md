@@ -174,3 +174,12 @@ Rules that hold for both of us:
 - Weak: the panel takes 20-27 s to fill on production; SF and Yakutsk have no readable B04 scene, so they fall back to season/temperature with low confidence; the SF brief was still writing after 8 s; the Salton hotspot card needs its "Read this point" second click; NHC had no active storms; the last-good cache is in memory and resets on a cold start.
 - Next: none from me. Cameron decides what to fix next. No merge or deploy is pending.
 - Need: nothing.
+
+## 2026-12-10 05:22 UTC — Buffy
+
+- Did: fixed the post-deploy review findings and redeployed once. The Erie READOUT no longer says "moderate bloom"; the Water rows now carry the chlorophyll/sst date and source; a species HTTP failure is plain words, not "HTTP 503"; a timed-out group is retried after 30 s instead of being cached for five minutes.
+- Where: `main` `670c56e` (fix commit) on top of the merge commit `a6deba0`; production build `2026-12-10T05:13:20Z`; deploy finished `05:14:00Z`; `/api/version` returns `670c56e`.
+- Checked: typecheck 0, all 7 suites 0 (221), build 0 on `670c56e`. Live Erie panel: 5% none high, no "moderate bloom", Water chlorophyll 1.67 dated 2026-11-19 with the CoastWatch source, species note plain. All five readouts have no bloom claim and no HTTP text.
+- Weak: the panel still takes 20-27 s to fill; SF and Yakutsk have no readable B04 scene and fall back to season/temperature with low confidence; the SF brief can still be writing after 8 s; the Salton hotspot card needs its "Read this point" second click; NHC had no active storms; the last-good cache is in memory and resets on a cold start.
+- Next: none from me. No merge or deploy pending.
+- Need: nothing.
