@@ -200,3 +200,11 @@ Rules that hold for both of us:
 - Weak: `components/LivePredictionsPanel.tsx` is owned by another chat, so its on-screen “/10” label is unchanged even though `/api/predict` now carries `habitat.indexLabel`, `habitat.indexNote` and `habitat.indices`. The map panel's readout template does name the three numbers; the Groq path is told about them as facts without adding a new AI call. No real pH, nitrate or phosphate source exists in this build, so those stay unavailable/proxy. NASA POWER's near-real-time lag means the recent window can return fill; the app then falls back to shortwave and says so.
 - Next: the map-panel owner should render `habitat.indices` and `habitat.indexLabel` so the three numbers and the index name appear there too. A real pH and nutrient source is the next science gap; a keyless global product was not found, so none was invented. No merge and no deploy from me.
 - Need: nothing from Cameron. Another chat owns the site, so this stays a pull request.
+
+## 2026-12-10 06:35 UTC — Buffy
+
+- Did: applied the reviewed science patch and the panel work. PAR light is a separate modelled/measured reading with a UTC time; pH is not scored; the headline is the Exploratory Habitat Suitability Index, with environmental suitability, occurrence evidence and evidence confidence kept separate.
+- Where: branch `science/par-index-split`, 17 patch files plus panel/PAR follow-ups; PR #26 merged to `main` at `5f0c693`; production deployed from that merge commit, build `2026-12-10T06:24:31Z`.
+- Checked: typecheck 0, all 9 test suites 0 (including 45 score-split checks), build 0. Live `/api/version` says `5f0c693`. Exact Pacific 35.1362,-123.6160 and Erie 41.7,-83.0 at 390 and 1280 px: index name, "not a probability", three cards, PAR modelled with a UTC time, and `pH: data unavailable`. Methodology sections 1–9 are present at both widths.
+- Weak: at night the shortwave fallback gives modelled PAR 0, and NASA POWER returned fill for the recent window; no pH, nitrate or phosphate source exists; the methodology table scrolls sideways at 390; the panel score can differ from the bare `/api/predict` score (7.2 vs 7.6 here) and the panel also sends the clicked scene hint.
+- Next: this log is a docs-only commit after the production deploy, so production stays at `5f0c693`; no merge or deploy is pending. Need: nothing.
