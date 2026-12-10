@@ -1,0 +1,53 @@
+name: Fix occurrence panel labels
+
+on:
+  push:
+    branches: [fix/occurrence-panel-labels]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/occurrence-panel-labels
+          fetch-depth: 0
+      - name: Split the two record footprints
+        shell: bash
+        run: |
+          set -euo pipefail
+          node - <<'NODE'
+          const fs = require("node:fs");
+          const path = "lib/scoring.ts";
+          let text = fs.readFileSync(path, "utf8");
+          const pairs = [
+            [
+              '        label: "Records after cleaning",\n        value: evidence ? `${evidence.records} of ${evidence.rawRecords}` : "0",',
+              '        label: "Records after cleaning (3 × 3 window)",\n        value: evidence ? `${evidence.records}` : "0",',
+            ],
+            [
+              '        label: "Removed (duplicate, genus, coordinates)",\n        value: evidence ? `${Math.max(0, evidence.rawRecords - evidence.records)}` : "0",',
+              '        label: "Raw cluster records (map count)",\n        value: evidence ? `${evidence.rawRecords}` : "0",',
+            ],
+          ];
+          for (const [from, to] of pairs) {
+            if (!text.includes(from)) {
+              console.error("missing replacement block");
+              process.exit(1);
+            }
+            text = text.replace(from, to);
+          }
+          fs.writeFileSync(path, text);
+          NODE
+          git diff --stat
+          git config user.name "Buffy"
+          git config user.email "buffy@freebuff.local"
+          git rm .github/workflows/fix-occ-labels.yml
+          git add lib/scoring.ts
+          git commit -m "fix(score): show cleaned and raw record counts as separate rows"
+          git push origin HEAD:fix/occurrence-panel-labels
