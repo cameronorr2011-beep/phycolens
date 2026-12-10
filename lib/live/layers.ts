@@ -13,7 +13,15 @@ import { KEYLESS_ENDPOINTS, NHC_BASINS } from "./endpoints";
 
 const FETCH_TIMEOUT_MS = 8000;
 
-export type LayerKey = "wind" | "currents" | "storms" | "surfaceTemp" | "hourly";
+export type LayerKey =
+  | "wind"
+  | "currents"
+  | "storms"
+  | "surfaceTemp"
+  | "hourly"
+  | "sstHeat"
+  | "chlorophyllHeat"
+  | "suitabilityHeat";
 
 export interface LayerToggles {
   wind: boolean;
@@ -21,6 +29,10 @@ export interface LayerToggles {
   storms: boolean;
   surfaceTemp: boolean;
   hourly: boolean;
+  /** Heatmap fields. Off by default; each is independent of the arrow layers. */
+  sstHeat: boolean;
+  chlorophyllHeat: boolean;
+  suitabilityHeat: boolean;
 }
 
 export const DEFAULT_LAYERS: LayerToggles = {
@@ -31,6 +43,9 @@ export const DEFAULT_LAYERS: LayerToggles = {
   storms: false,
   surfaceTemp: true,
   hourly: false,
+  sstHeat: false,
+  chlorophyllHeat: false,
+  suitabilityHeat: false,
 };
 
 export interface HourlyCondition {

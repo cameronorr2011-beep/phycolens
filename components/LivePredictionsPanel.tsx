@@ -950,6 +950,13 @@ function ConditionsNow({
         <LayerToggle on={layers.surfaceTemp} label="Surface temp" onClick={() => onToggle("surfaceTemp")} />
         <LayerToggle on={layers.hourly} label="Hourly" onClick={() => onToggle("hourly")} />
       </div>
+      <div className="mt-1.5 text-[8px] uppercase tracking-[0.14em] text-mist/45">Heatmap fields</div>
+      <div className="mt-0.5 flex flex-wrap gap-1">
+        <LayerToggle on={layers.sstHeat} label="SST" onClick={() => onToggle("sstHeat")} />
+        <LayerToggle on={layers.chlorophyllHeat} label="Chlorophyll" onClick={() => onToggle("chlorophyllHeat")} />
+        <LayerToggle on={layers.suitabilityHeat} label="Suitability" onClick={() => onToggle("suitabilityHeat")} />
+      </div>
+      <p className="mt-1 text-[9px] leading-snug text-mist/45">Heatmaps are fields; arrows can stay off. Each starts off.</p>
 
       {state === "loading" ? (
         <p className="mt-1 flex items-center gap-2 text-[10px] leading-snug text-mist/70">
