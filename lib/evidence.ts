@@ -1,5 +1,13 @@
 import clusterFile from "@/data/occurrence-clusters.json";
 import { haversineKm } from "./geo";
+import type { SamplingEffort } from "./occurrence-quality";
+
+/**
+ * Cleaned effort for a cluster: the cell and its eight neighbours, after
+ * duplicate, genus-only and bad-coordinate records were removed. `rawRecords`
+ * is the uncleaned count in the same window.
+ */
+export type ClusterQuality = SamplingEffort & { rawRecords: number };
 
 export interface EvidenceCluster {
   lat: number;
@@ -22,6 +30,20 @@ export interface EvidenceCluster {
   marineShare: number | null;
   brackishShare: number | null;
   kind: "data";
+  /** Present on clusters rebuilt after the cleaning pass; older files lack it. */
+  quality?: ClusterQuality | null;
+}
+
+/** Whole-harvest cleaning totals, written by scripts/build-sites.mjs. */
+export interface EvidenceQualityMeta {
+  input: number;
+  kept: number;
+  dropped: { coordinate: number; coarseRank: number; duplicate: number };
+  duplicateGroups: number;
+  cells: number;
+  datasets: number;
+  genera: number;
+  method: string;
 }
 
 const file = clusterFile as unknown as {
@@ -29,9 +51,11 @@ const file = clusterFile as unknown as {
   clusterRadiusKm: number;
   count: number;
   clusters: EvidenceCluster[];
+  quality?: EvidenceQualityMeta | null;
 };
 
 export const EVIDENCE: EvidenceCluster[] = file.clusters;
+export const EVIDENCE_QUALITY: EvidenceQualityMeta | null = file.quality ?? null;
 export const EVIDENCE_META = {
   generatedAt: file.generatedAt,
   clusterRadiusKm: file.clusterRadiusKm,

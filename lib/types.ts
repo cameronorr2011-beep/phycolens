@@ -1,4 +1,13 @@
+import type { SamplingEffort } from "./occurrence-quality";
+
 export type SiteKind = "data" | "editorial" | "community";
+
+/**
+ * Cleaned occurrence evidence for a site or cluster: the cell and its eight
+ * neighbours, after duplicate, coordinate and coarse-rank removal.
+ * `rawRecords` is the uncleaned count in the same window, kept for display.
+ */
+export type OccurrenceQuality = SamplingEffort & { rawRecords: number };
 
 export type WaterType =
   | "marine"
@@ -41,6 +50,8 @@ export interface SitePayload {
   records?: number;
   recordSources?: Record<string, number>;
   datasetCount?: number;
+  /** Cleaned, effort-corrected evidence from lib/occurrence-quality.ts. */
+  quality?: OccurrenceQuality | null;
   firstYear?: number | null;
   latestYear?: number | null;
   observedSalinityPsu?: number | null;
@@ -276,11 +287,17 @@ export interface Assessment {
   evidenceConfidence: Confidence;
   evidence: {
     distanceKm: number | null;
+    /** Records kept by the cleaner, not the raw count. */
     records: number;
+    /** Raw records in the same cell window, before cleaning. */
+    rawRecords: number;
+    duplicatesRemoved: number;
     datasets: number;
     genera: number;
     latestYear: number | null;
     label: string;
+    /** Sampling effort behind the occurrence evidence, or null when unavailable. */
+    effort: SamplingEffort | null;
   } | null;
   /** PAR used for the light term, or the missing reading that replaced it. */
   par: {

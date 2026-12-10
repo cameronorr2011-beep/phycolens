@@ -2,7 +2,7 @@ import Link from "next/link";
 import PlainWords from "@/components/PlainWords";
 import { GENERA } from "@/lib/genera";
 import { LOCATION_WEIGHTS, STRAIN_WEIGHTS, LANE_WEIGHTS, METHODOLOGY_VERSION } from "@/lib/scoring";
-import { EVIDENCE_META } from "@/lib/evidence";
+import { EVIDENCE_META, EVIDENCE_QUALITY } from "@/lib/evidence";
 import { LIVE_CAMERAS } from "@/lib/live-cameras";
 
 export const metadata = { title: "PhycoLens — methodology and limits" };
@@ -109,6 +109,70 @@ export default function MethodologyPage() {
             were recorded” on purpose: it is not a habitat score and it is not a rarity layer. No IUCN status, abundance estimate or absence survey is connected,
             and the panel states that a blank area is a sampling gap rather than proof that a genus is absent.
           </p>
+
+          <h3 className="pt-1 text-[12px] font-semibold text-foam">2.1 Cleaning and sampling effort</h3>
+          <p className="text-[12px] leading-relaxed text-mist/80">
+            Raw GBIF and OBIS rows are not evidence on their own. Before any number is scored, each record list passes through one shared module,{" "}
+            <code className="rounded bg-deep px-1">lib/occurrence-quality.ts</code>. The cached index, the live occurrence call and the habitat-evidence
+            route all use the same three rules, so the map and the score cannot drift apart.
+          </p>
+          {EVIDENCE_QUALITY ? (
+            <p className="text-[12px] leading-relaxed text-mist/80">
+              On the shipped harvest, {EVIDENCE_QUALITY.input.toLocaleString()} raw records become {EVIDENCE_QUALITY.kept.toLocaleString()} usable
+              records: {EVIDENCE_QUALITY.dropped.duplicate.toLocaleString()} duplicates in {EVIDENCE_QUALITY.duplicateGroups.toLocaleString()}{" "}
+              taxon-cell-day groups, {EVIDENCE_QUALITY.dropped.coarseRank.toLocaleString()} records identified only to genus or a coarser rank, and{" "}
+              {EVIDENCE_QUALITY.dropped.coordinate.toLocaleString()} records with coordinate problems are removed. Record counts printed on the map
+              remain the raw harvest counts; every score reads the cleaned numbers.
+            </p>
+          ) : null}
+          <Table
+            head={["Rule", "What it removes", "Why"]}
+            rows={[
+              [
+                "1. Coordinates",
+                "Records flagged by the publisher, any GBIF coordinate issue code, and any non-finite or out-of-range latitude or longitude.",
+                "A record with an unusable position cannot be evidence about this cell.",
+              ],
+              [
+                "2. Taxonomic resolution",
+                "Records identified only to genus or a coarser rank. A record with no rank field counts as species-level only when its scientific name has a real specific epithet; “Dunaliella”, “Dunaliella sp.” and “cf.” names are coarse. Genus-level records are kept only when a caller explicitly asks for them.",
+                "A genus record says the genus was seen somewhere in the dataset, not that this species lives here.",
+              ],
+              [
+                "3. Duplicates",
+                "The same taxon, in the same rounded 0.5° cell, on the same day keeps one record. The finest date available is used, so a year-only record collapses to one per taxon-cell-year and an undated record to one per taxon-cell.",
+                "A repeated survey row is one observation of a place, not independent evidence. The number removed is counted and shown.",
+              ],
+            ]}
+          />
+          <p className="text-[12px] leading-relaxed text-mist/80">
+            <strong className="text-foam">Sampling effort.</strong> A point is judged inside its own 0.5° cell and the eight cells around it (a 3 × 3
+            window, about 55 km across at the equator). A record 200 km away is outside that window and never counts. Inside the window we count
+            records, occupied cells, distinct datasets, the largest single-cell share of records (dominance), and Good–Turing coverage{" "}
+            <code className="mx-1 rounded bg-deep px-1">1 − f1 / n</code>, where f1 is the number of genera seen exactly once. Those combine into one
+            published effort factor:
+          </p>
+          <Table
+            head={["Part", "Weight", "Computed from"]}
+            rows={[
+              ["Dataset diversity", 0.40, "min(1, distinct datasets ÷ 4) inside the window"],
+              ["Genus coverage", 0.35, "Good–Turing coverage 1 − f1 ÷ n; 0 when the window holds no records"],
+              ["Evenness", 0.25, "1 − 0.75 × max(0, dominance − 0.34) ÷ 0.66, so one cell holding most records is discounted"],
+              ["Effort factor", "—", "0.25 + 0.75 × (the three parts above), on a 0–1 scale; 0 when the window has no records"],
+            ]}
+          />
+          <p className="text-[12px] leading-relaxed text-mist/80">
+            A window with one dataset, one cell and one record scores about 0.37. Four datasets spread evenly over eight cells scores about 0.95. The
+            factor multiplies the occurrence-evidence subscore and the record and dataset parts of evidence confidence, so a well-sampled bay cannot reach
+            high evidence by repeating itself, and nothing gains evidence from a thin sample. It only ever discounts.
+          </p>
+          <p className="text-[11px] leading-relaxed text-mist/60">
+            Limits of this method: 0.5° is coarse, so two separate bays can share a cell and one bay can span several. Removing same-day repeats also
+            removes real repeat sampling within a day; a count of records is not a count of organisms either way. Good–Turing coverage was built for
+            presence/absence of taxa, and the ten target genera have very different record volumes. Datasets are not fully independent, because one
+            publisher can run many projects. The factor is a published discount, not a fitted correction: no detection probability is estimated and no
+            occupancy model is fitted. The per-genus priors elsewhere in the app still read raw cluster counts and are labelled as sampling effort.
+          </p>
         </section>
 
         <section className="mb-8 space-y-3">
@@ -157,7 +221,7 @@ export default function MethodologyPage() {
                 `${w.label} (evidence and strain)`,
                 w.weight,
                 {
-                  evidence: "log10(1 + records)/log10(121), distinct datasets/4, recency since the latest record, all damped by distance to the nearest cluster.",
+                  evidence: "Reads cleaned records only. 0.58 × log10(1 + cleaned records)/log10(121) + 0.27 × distinct datasets/4 + 0.15 × recency, damped by distance to the nearest cluster and multiplied by the effort factor for the cell and its eight neighbours. Duplicates, genus-only records and bad coordinates are removed first, so the term shrinks when the raw count was inflated.",
                   ecology: "Extremophile prior from salinity above 40 PSU and temperature above 28 °C. pH is not an axis: there is no pH source to put in it.",
                   genusFit: "Mean of salinity and temperature niche membership for the best-fitting target genus. pH priors are listed but not scored.",
                   gap: "(1 − records/60) × (0.4 + 0.85 × genus fit): plausible but undersampled habitats score higher.",
@@ -202,7 +266,7 @@ export default function MethodologyPage() {
             head={["Number", "Scale", "What it answers", "Built from"]}
             rows={[
               ["Environmental suitability", "0–10 index", "Can the environment support the organism?", "Temperature, salinity, PAR light and the nutrient proxy. Nothing about sampling."],
-              ["Occurrence evidence", "0–10 index", "Has this genus actually been recorded here?", "GBIF and OBIS record counts, dataset count, dates, and distance to the nearest recorded cluster. Sampling effort, not abundance."],
+              ["Occurrence evidence", "0–10 index", "Has this genus actually been recorded here, after cleaning?", "Cleaned GBIF and OBIS records in the cell and its eight neighbours, distinct datasets, dates, distance to the nearest cluster, and the published effort factor. Sampling effort, not abundance."],
               ["Evidence confidence", "0–100", "How good are the inputs?", "Measured versus modelled or proxy, record density, source diversity, freshness and spatial precision."],
             ]}
           />
@@ -282,6 +346,8 @@ export default function MethodologyPage() {
             <li>
               <strong className="text-foam">GBIF and OBIS sampling bias.</strong> Occurrence records measure where people sampled. Well-studied coasts, ports and
               research sites look rich; remote basins and exposed coasts are under-recorded. A blank area is a gap in the record, not proof that a genus is absent.
+              The app now cleans the records (duplicates, genus-only rows, bad coordinates) and discounts the score by effort in the cell and its eight
+              neighbours, but the underlying bias is reduced, not removed: the factor is coarse and no detection probability is estimated.
             </li>
             <li>Occurrence records measure sampling effort. Well-studied coasts look richer than remote basins regardless of biology.</li>
             <li>One page of up to 300 records per taxon per source is harvested. GBIF holds far more for some genera; clusters are therefore illustrative of where records exist, not a complete census.</li>

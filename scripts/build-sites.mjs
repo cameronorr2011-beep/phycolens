@@ -11,6 +11,7 @@
  * counts and years are all direct aggregates of the harvest.
  */
 import { readFile, writeFile } from "node:fs/promises";
+import { cleanOccurrences, countInWindow, effortAround } from "../lib/occurrence-quality.ts";
 
 const CLUSTER_KM = 55;
 const MAP_SITE_MIN_RECORDS = 4;
@@ -109,6 +110,19 @@ const editorial = JSON.parse(await readFile("data/editorial-sites.json", "utf8")
 const records = raw.records;
 console.log(`Raw records: ${records.length} (generated ${raw.generatedAt})`);
 
+// --- occurrence-data quality, one shared pass -------------------------------
+// Every cluster and site below is scored from this cleaned set: coordinate
+// problems and genus-only records removed, then one record per taxon-cell-day.
+// Clustering still runs on the raw records so cluster geometry, names and site
+// slugs stay stable; the cleaned effort travels beside the raw counts.
+const cleaned = cleanOccurrences(records);
+const qualityReport = cleaned.report;
+console.log(
+  `Cleaned: kept ${qualityReport.kept} of ${qualityReport.input} — ` +
+    `${qualityReport.dropped.coordinate} coordinate problems, ${qualityReport.dropped.coarseRank} genus-or-higher, ` +
+    `${qualityReport.dropped.duplicate} duplicates in ${qualityReport.duplicateGroups} taxon-cell-day groups`,
+);
+
 // --- greedy spatial clustering on the densest cells first -------------------
 const buckets = new Map();
 for (const r of records) {
@@ -180,10 +194,13 @@ const evidence = clusters
     const genusCounts = Object.fromEntries(Object.entries(c.genera).sort((a, b) => b[1] - a[1]));
     const primaryGenus = Object.keys(genusCounts)[0];
     const datasetIds = Object.keys(c.datasets);
+    // Effort in this cluster's cell and its eight neighbours, over cleaned records.
+    const effort = effortAround(cleaned.records, c.lat, c.lon);
     return {
       lat: Math.round(c.lat * 1e4) / 1e4,
       lon: Math.round(c.lon * 1e4) / 1e4,
       records: c.records,
+      quality: { ...effort, rawRecords: countInWindow(records, c.lat, c.lon) },
       radiusKm: Math.max(1, Math.round(c.maxDistKm)),
       genera: genusCounts,
       primaryGenus,
@@ -207,7 +224,11 @@ const evidence = clusters
 
 await writeFile(
   "data/occurrence-clusters.json",
-  JSON.stringify({ generatedAt: new Date().toISOString(), clusterRadiusKm: CLUSTER_KM, count: evidence.length, clusters: evidence }, null, 0),
+  JSON.stringify(
+    { generatedAt: new Date().toISOString(), clusterRadiusKm: CLUSTER_KM, count: evidence.length, quality: qualityReport, clusters: evidence },
+    null,
+    0,
+  ),
 );
 console.log(`Evidence clusters: ${evidence.length}`);
 
@@ -254,6 +275,7 @@ const sites = evidence
       records: c.records,
       recordSources: c.sources,
       datasetCount: c.datasetCount,
+      quality: c.quality,
       firstYear: c.earliestYear,
       latestYear: c.latestYear,
       observedSalinityPsu: c.salinityPsu,
