@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { assess } from "@/lib/scoring";
 import { fetchEnvironment } from "@/lib/env";
-import { fetchPar, resolvePar } from "@/lib/par";
+import { fetchPar, parObservationTime, resolvePar } from "@/lib/par";
 import { haversineKm, validLatLon } from "@/lib/geo";
 import { ensureDb, getDb, type RatingRow, type RevisionRow, type SiteRow } from "@/lib/db";
 import { toSite } from "@/lib/site-view";
@@ -76,7 +76,11 @@ export async function GET(request: Request) {
   // PAR is the light input. It is a separate keyless NASA POWER read, and it
   // falls back to 0.45 × shortwave only when POWER does not answer.
   const [envResult, parFetched] = await Promise.all([fetchEnvironment(point.lat, point.lon), fetchPar(point.lat, point.lon)]);
-  const par = resolvePar(parFetched, envResult.snapshot?.current.shortwaveWm2 ?? null, envResult.snapshot?.observedAt ?? null);
+  const par = resolvePar(
+    parFetched,
+    envResult.snapshot?.current.shortwaveWm2 ?? null,
+    parObservationTime(envResult.snapshot?.observedAt ?? null, envResult.snapshot?.utcOffsetSeconds ?? null),
+  );
   const assessment = assess({
     lat: point.lat,
     lon: point.lon,

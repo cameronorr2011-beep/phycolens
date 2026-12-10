@@ -193,6 +193,20 @@ export async function fetchPar(lat: number, lon: number): Promise<ParReading> {
 }
 
 /**
+ * Open-Meteo returns a local-naive hour when timezone=auto. Convert it to a
+ * real UTC instant for a panel that prints UTC. A value that already has a
+ * zone is returned unchanged.
+ */
+export function parObservationTime(value: string | null, utcOffsetSeconds: number | null): string | null {
+  if (!value) return null;
+  if (/Z$|[+-]\d{2}:?\d{2}$/.test(value)) return value;
+  if (utcOffsetSeconds == null || !Number.isFinite(utcOffsetSeconds)) return value;
+  const localAsUtc = Date.parse(`${value}Z`);
+  if (Number.isNaN(localAsUtc)) return value;
+  return new Date(localAsUtc - utcOffsetSeconds * 1000).toISOString();
+}
+
+/**
  * Settle the PAR reading: keep a real POWER value, otherwise estimate from
  * shortwave with the published 0.45 factor, otherwise stay missing.
  */

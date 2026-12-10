@@ -142,6 +142,8 @@ export interface EnvironmentSnapshot {
   lon: number;
   fetchedAt: string;
   observedAt: string | null;
+  /** Seconds east of UTC used by Open-Meteo for observedAt. */
+  utcOffsetSeconds: number | null;
   timezone: string | null;
   timezoneAbbr: string | null;
   current: EnvironmentCurrent;

@@ -24,7 +24,7 @@ import { priorFor } from "./prior";
 import { PROFILED_TAXA, TRAITS, type TaxonTrait, type WaterClass } from "./traits";
 import { densityReadout } from "./density";
 import { createBudget, remaining, withBudget, type SubrequestBudget } from "./budget";
-import { fetchPar, resolvePar } from "@/lib/par";
+import { fetchPar, parObservationTime, resolvePar } from "@/lib/par";
 import { INDEX_LABEL, INDEX_NOTE } from "@/lib/index-label";
 import type { HabitatInput, HabitatScore, MissingInput, Prediction, TaxaPrediction } from "./types";
 
@@ -182,7 +182,11 @@ async function runPrediction(lat: number, lon: number, budget: SubrequestBudget,
   const terrain: TerrainResult = await terrainPromise;
   // PAR falls back to 0.45 × shortwave when NASA POWER has no answer. Both
   // paths are modelled, and the panel names which one was used.
-  const par = resolvePar(await parPromise, env?.current.shortwaveWm2 ?? null, env?.observedAt ?? null);
+  const par = resolvePar(
+    await parPromise,
+    env?.current.shortwaveWm2 ?? null,
+    parObservationTime(env?.observedAt ?? null, env?.utcOffsetSeconds ?? null),
+  );
 
   const waterTempC = env?.current.waterTempC ?? null;
   const airTempC = env?.current.airTempC ?? null;

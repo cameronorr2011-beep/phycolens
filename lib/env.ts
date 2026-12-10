@@ -108,6 +108,7 @@ export async function fetchEnvironment(lat: number, lon: number): Promise<EnvFet
     lon,
     fetchedAt: new Date().toISOString(),
     observedAt: currentTime,
+    utcOffsetSeconds: num(forecast.utc_offset_seconds),
     timezone: forecast.timezone ?? null,
     timezoneAbbr: forecast.timezone_abbreviation ?? null,
     current: {
