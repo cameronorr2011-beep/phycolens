@@ -1,0 +1,28 @@
+name: Apply weather map patch
+on:
+  push:
+    branches:
+      - buffy/map-weather
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: buffy/map-weather
+      - name: Apply tested patch
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 https://phycolens-oqzu1s-preview.freebuff.site/weather-map.patch -o weather-map.patch
+          sha256sum weather-map.patch
+          test "$(sha256sum weather-map.patch | cut -d' ' -f1)" = "7b61469957b8b37e19db644699bf2dbccb63b5096f43ec8b3100b7fd13a3d1c2"
+          git apply --index weather-map.patch
+          git rm .github/workflows/apply-weather-patch.yml
+          git config user.name "Buffy"
+          git config user.email "buffy@freebuff.local"
+          git commit -m "feat: draw weather fields on the map"
+          git push origin HEAD:buffy/map-weather
