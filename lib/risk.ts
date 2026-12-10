@@ -4,6 +4,8 @@ export interface RiskInput {
   salinityPsu: number | null;
   salinitySource: string;
   ph: number | null;
+  /** Where the pH came from. It is never a scored input; handling guidance only. */
+  phSource?: string;
   tempMaxC: number | null;
   waterType: string;
   kind: string;
@@ -67,7 +69,7 @@ export function riskGuidance(input: RiskInput): RiskItem[] {
       severity: "high",
       detail:
         "Carbonate/bicarbonate brine at pH 9+ scales heat exchangers and pH probes with carbonate crust, and drives CO₂ out of solution so pH rises further as cultures photosynthesise. Use acid-wash protocols, calibrate probes often, and treat the brine as caustic: gloves and eye protection are mandatory. Metal is attacked by carbonate at high pH as well as by chloride.",
-      basis: ph != null ? `Rule: pH ≥ 9 (site pH input ${ph})` : "Rule: classified alkaline water body",
+      basis: ph != null ? `Rule: pH ≥ 9 (documented site pH ${ph}; ${input.phSource ?? "not a measured input"})` : "Rule: classified alkaline water body",
     });
   } else if (ph != null && ph >= 8.5) {
     items.push({
@@ -76,7 +78,7 @@ export function riskGuidance(input: RiskInput): RiskItem[] {
       severity: "moderate",
       detail:
         "At pH 8.5+ dense cultures can push pH past the tolerance of the target genus within a day. Budget for CO₂ dosing or a bicarbonate-buffered medium, and log pH at the same time each day.",
-      basis: `Rule: 8.5 ≤ pH < 9 (site pH input ${ph})`,
+      basis: `Rule: 8.5 ≤ pH < 9 (documented site pH ${ph}; ${input.phSource ?? "not a measured input"})`,
     });
   }
 
@@ -87,7 +89,7 @@ export function riskGuidance(input: RiskInput): RiskItem[] {
       severity: "high",
       detail:
         "Thermal sulfur systems carry H₂S and reduced sulfur species: toxic by inhalation in confined spaces, and a sulfide-stress-cracking risk for high-strength steels. Silica supersaturation scales everything it touches. Work upwind, never in a pit, and use a respirator rated for acid gas if H₂S is possible.",
-      basis: ph != null ? `Rule: pH ≤ 5 or thermal spring classification (pH ${ph})` : "Rule: thermal spring classification",
+      basis: ph != null ? `Rule: pH ≤ 5 or thermal spring classification (documented pH ${ph}; ${input.phSource ?? "not a measured input"})` : "Rule: thermal spring classification",
     });
   }
 

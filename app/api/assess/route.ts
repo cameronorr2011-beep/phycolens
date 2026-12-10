@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { assess } from "@/lib/scoring";
 import { fetchEnvironment } from "@/lib/env";
+import { fetchPar, resolvePar } from "@/lib/par";
 import { haversineKm, validLatLon } from "@/lib/geo";
 import { ensureDb, getDb, type RatingRow, type RevisionRow, type SiteRow } from "@/lib/db";
 import { toSite } from "@/lib/site-view";
@@ -72,13 +73,17 @@ export async function GET(request: Request) {
   const elevRaw = url.searchParams.get("elevation");
   const elevation = elevRaw != null && elevRaw !== "" ? Number(elevRaw) : null;
 
-  const envResult = await fetchEnvironment(point.lat, point.lon);
+  // PAR is the light input. It is a separate keyless NASA POWER read, and it
+  // falls back to 0.45 × shortwave only when POWER does not answer.
+  const [envResult, parFetched] = await Promise.all([fetchEnvironment(point.lat, point.lon), fetchPar(point.lat, point.lon)]);
+  const par = resolvePar(parFetched, envResult.snapshot?.current.shortwaveWm2 ?? null);
   const assessment = assess({
     lat: point.lat,
     lon: point.lon,
     site,
     env: envResult.snapshot,
     elevationM: elevation != null && Number.isFinite(elevation) ? elevation : null,
+    par,
   });
 
   if (url.searchParams.get("narrative") === "1") {
@@ -88,8 +93,8 @@ export async function GET(request: Request) {
     if (!budget.ok) return NextResponse.json({ error: "Too many narrative requests from this client." }, { status: 429 });
     const prompt = [
       `Point: ${point.lat.toFixed(3)}, ${point.lon.toFixed(3)}${site ? ` (site: ${site.name})` : ""}.`,
-      `Score ${assessment.score}/10 — location ${Math.round(assessment.location.score * 100)}%, strain ${Math.round(assessment.strain.score * 100)}%.`,
-      `Inputs: salinity ${assessment.inputs.salinityPsu ?? "unknown"} PSU (${assessment.inputs.salinitySource}); temperature ${assessment.inputs.temperatureC ?? "unknown"} °C (${assessment.inputs.temperatureSource}); pH ${assessment.inputs.ph ?? "unknown"}.`,
+      `Exploratory Habitat Suitability Index ${assessment.score}/10 (a weighted index, not a probability) — environment ${assessment.suitability.environment.index ?? "unavailable"}/10, occurrence ${assessment.suitability.occurrence.index ?? "unavailable"}/10, evidence confidence ${assessment.suitability.confidence.index ?? "unavailable"}/100.`,
+      `Inputs: salinity ${assessment.inputs.salinityPsu ?? "unknown"} PSU (${assessment.inputs.salinitySource}); temperature ${assessment.inputs.temperatureC ?? "unknown"} °C (${assessment.inputs.temperatureSource}); PAR ${assessment.par.valueWm2 ?? "unavailable"} W/m² (${assessment.par.source}); pH data unavailable and not scored.`,
       `Candidate genera: ${assessment.candidates.slice(0, 3).map((c) => `${c.label} (${c.band})`).join("; ") || "none"}.`,
       `Highest risks: ${assessment.risks.slice(0, 2).map((r) => `${r.title} (${r.severity})`).join("; ")}.`,
     ].join("\n");

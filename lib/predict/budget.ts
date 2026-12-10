@@ -12,7 +12,7 @@
  * Only the hosts this engine talks to are counted. A concurrent request served
  * by the same isolate to some other host is passed through untouched.
  */
-export const PREDICT_SUBREQUEST_LIMIT = 16;
+export const PREDICT_SUBREQUEST_LIMIT = 17;
 
 const COUNTED_HOSTS = [
   "nominatim.openstreetmap.org",
@@ -22,6 +22,7 @@ const COUNTED_HOSTS = [
   "api.open-meteo.com",
   "marine-api.open-meteo.com",
   "flood-api.open-meteo.com",
+  "power.larc.nasa.gov",
 ];
 
 export interface SubrequestBudget {

@@ -3,28 +3,37 @@ import { clamp, dayLengthHours, round, seasonDays } from "./geo";
 import { riskGuidance } from "./risk";
 import { modelConfidence, type ConfidenceInput } from "./confidence";
 import { nearestEvidence } from "./evidence";
+import { parSubscore, type ParReading } from "./par";
+import { INDEX_LABEL, INDEX_NOTE } from "./index-label";
+
+export { INDEX_LABEL, INDEX_NOTE };
 import type {
   Assessment,
   EnvironmentSnapshot,
   EvidenceKind,
+  ProvenanceRow,
   ScoreLane,
   ScorePart,
   Site,
   SitePayload,
   StrainCandidate,
+  SuitabilityIndex,
+  SuitabilitySplit,
 } from "./types";
 
-export const METHODOLOGY_VERSION = "1.0.0";
+export const METHODOLOGY_VERSION = "2.0.0";
 
 /**
  * Weights, published on /methodology and shown on every score.
  * Location lane totals 55, strain lane totals 45 → 100.
+ * Salinity and temperature are the only measured scenery inputs; light is a
+ * modelled PAR value and nutrients are a proxy. pH is reported, not scored.
  */
 export const LOCATION_WEIGHTS = [
   { key: "salinity", label: "Salinity fit", weight: 12 },
   { key: "thermal", label: "Temperature regime", weight: 12 },
-  { key: "light", label: "Light availability", weight: 9 },
-  { key: "nutrients", label: "Nutrient context", weight: 8 },
+  { key: "light", label: "PAR light availability", weight: 9 },
+  { key: "nutrients", label: "Nutrient context (proxy)", weight: 8 },
   { key: "season", label: "Photosynthetic season", weight: 8 },
   { key: "access", label: "Accessibility", weight: 6 },
 ] as const;
@@ -37,6 +46,14 @@ export const STRAIN_WEIGHTS = [
 ] as const;
 
 export const LANE_WEIGHTS = { location: 55, strain: 45 } as const;
+
+/** The four environmental weights, renormalised for the environmental index. */
+const ENVIRONMENT_WEIGHTS = [
+  { key: "salinity", label: "Salinity", weight: 12 },
+  { key: "thermal", label: "Temperature", weight: 12 },
+  { key: "light", label: "PAR light", weight: 9 },
+  { key: "nutrients", label: "Nutrients (proxy)", weight: 8 },
+] as const;
 
 interface EvidenceView {
   distanceKm: number;
@@ -57,6 +74,7 @@ interface Resolved {
   value: number | null;
   source: string;
   evidence: EvidenceKind;
+  timestamp?: string | null;
 }
 
 function partOf(
@@ -91,11 +109,14 @@ export interface AssessInput {
   env?: EnvironmentSnapshot | null;
   elevationM?: number | null;
   narrative?: string | null;
+  /** PAR for this point, already resolved by lib/par.ts. */
+  par?: ParReading | null;
 }
 
 export function assess(input: AssessInput): Assessment {
   const { lat, lon, site, env, elevationM } = input;
   const nearest = site ? null : nearestEvidence(lat, lon, 300);
+  const par = input.par ?? null;
 
   const evidence: EvidenceView | null = site
     ? {
@@ -136,71 +157,107 @@ export function assess(input: AssessInput): Assessment {
           value: site.observedSalinityPsu,
           source: `measured — median of ${site.salinityObs ?? 0} salinity observations at this site`,
           evidence: "measured",
+          timestamp: site.updatedAt,
         }
       : site?.salinityTypicalPsu != null
         ? {
             value: site.salinityTypicalPsu,
             source: `site record — ${site.salinityBasis ?? "editorial salinity estimate"}`,
             evidence: "inferred",
+            timestamp: site.updatedAt,
           }
         : evidence?.salinityPsu != null
           ? {
               value: evidence.salinityPsu,
               source: `measured — median of ${evidence.salinityObs} sea-surface salinity observations in the nearest cluster (${evidence.distanceKm?.toFixed(0) ?? "0"} km away)`,
               evidence: "measured",
+              timestamp: null,
             }
-          : env?.current.waterTempC != null
-            ? {
-                value: 35,
-                source: "assumed open-ocean 35 PSU — no salinity measurement is available here",
-                evidence: "inferred",
-              }
-            : { value: null, source: "no salinity data for this point", evidence: "missing" };
+          : { value: null, source: "no salinity measurement for this point", evidence: "missing", timestamp: null };
 
   const siteTempMid = site?.tempMinC != null && site?.tempMaxC != null ? round((site.tempMinC + site.tempMaxC) / 2, 1) : null;
   const temperature: Resolved =
     site?.observedTempC != null
-      ? { value: site.observedTempC, source: `measured — median of ${site.tempObs ?? 0} in-situ water temperatures`, evidence: "measured" }
+      ? {
+          value: site.observedTempC,
+          source: `measured — median of ${site.tempObs ?? 0} in-situ water temperatures`,
+          evidence: "measured",
+          timestamp: site.updatedAt,
+        }
       : env?.current.waterTempC != null
-        ? { value: env.current.waterTempC, source: "measured — Open-Meteo Marine sea-surface temperature (now)", evidence: "measured" }
+        ? {
+            value: env.current.waterTempC,
+            source: "modelled — Open-Meteo Marine sea-surface temperature (now)",
+            evidence: "modelled",
+            timestamp: env.observedAt ?? env.fetchedAt,
+          }
         : siteTempMid != null
-          ? { value: siteTempMid, source: `site record — midpoint of the documented ${site?.tempMinC}–${site?.tempMaxC} °C range`, evidence: "inferred" }
+          ? {
+              value: siteTempMid,
+              source: `site record — midpoint of the documented ${site?.tempMinC}–${site?.tempMaxC} °C range`,
+              evidence: "inferred",
+              timestamp: site?.updatedAt ?? null,
+            }
           : env?.current.airTempC != null
-            ? { value: env.current.airTempC, source: "proxy — Open-Meteo air temperature (no water temperature at this point)", evidence: "proxy" }
-            : { value: null, source: "no temperature data", evidence: "missing" };
+            ? {
+                value: env.current.airTempC,
+                source: "proxy — Open-Meteo air temperature (no water temperature at this point)",
+                evidence: "proxy",
+                timestamp: env.observedAt ?? env.fetchedAt,
+              }
+            : { value: null, source: "no temperature data", evidence: "missing", timestamp: null };
 
-  const phMid =
+  /**
+   * pH is reported, never scored.
+   *
+   * Seven editorial sites carry a documented pH range, but no pH dataset is
+   * connected and the range has no per-variable provenance row of its own. A
+   * default or an editorial midpoint must not look like a measurement, so pH is
+   * removed from every weighted term and shown as "data unavailable".
+   */
+  const ph: Resolved = {
+    value: null,
+    source: "pH: data unavailable — no pH dataset is connected, so pH is not scored",
+    evidence: "missing",
+    timestamp: null,
+  };
+  // The documented site range is still used for handling guidance only (below),
+  // with its basis named there. It never enters the index.
+  const documentedPh =
     site?.phMin != null && site?.phMax != null ? round((site.phMin + site.phMax) / 2, 1) : site?.phMin ?? site?.phMax ?? null;
-  const ph: Resolved =
-    phMid != null
-      ? { value: phMid, source: "site record — editorial or community pH range", evidence: "inferred" }
-      : { value: null, source: "no pH data for this point", evidence: "missing" };
 
   const waterType =
     site?.waterType ?? (salinity.value != null && salinity.value >= 70 ? "hypersaline" : salinity.value != null && salinity.value >= 27 ? "marine" : salinity.value != null && salinity.value >= 5 ? "brackish" : "unknown");
 
   const salMatch = bestNicheMatch(salinity.value, (g) => g.salinity);
   const tempMatch = bestNicheMatch(temperature.value, (g) => g.temp);
-  const phMatch = bestNicheMatch(ph.value, (g) => g.ph);
 
-  const genusFitValues = [salMatch.value, tempMatch.value, phMatch.value].filter((v): v is number => v != null);
+  // Genus fit is salinity + temperature only. pH used to be a third axis here;
+  // with no pH source it is gone rather than silently averaged at a default.
+  const genusFitValues = [salMatch.value, tempMatch.value].filter((v): v is number => v != null);
   const genusFit = genusFitValues.length ? genusFitValues.reduce((s, v) => s + v, 0) / genusFitValues.length : 0.4;
 
-  // ---- light ----------------------------------------------------------------
-  const uvMax = env?.today?.uvMax ?? env?.current.uvIndex ?? null;
-  const shortwave = env?.current.shortwaveWm2 ?? null;
-  const lightValue = uvMax != null ? clamp(uvMax / 10, 0.08, 1) : shortwave != null ? clamp(shortwave / 900, 0.05, 1) : 0.35;
-  const lightRaw = uvMax != null ? `${round(uvMax, 1)} peak UV index` : shortwave != null ? `${round(shortwave, 0)} W/m² shortwave now` : "no irradiance data";
+  // ---- light: PAR, measured or modelled, never UV ---------------------------
+  const lightSub = parSubscore(par);
+  const lightValue = lightSub ?? 0.05;
+  const lightRaw =
+    par?.parWm2 != null
+      ? `${round(par.parWm2, 1)} W/m² PAR (${round(par.parUmol ?? 0, 0)} µmol m⁻² s⁻¹), modelled`
+      : "no PAR value for this point";
+  const lightEvidence: EvidenceKind = par?.parWm2 != null ? (par.state === "modelled" ? "modelled" : "measured") : "missing";
 
   // ---- nutrients (proxy, stated as such) -----------------------------------
   const discharge = env?.riverDischargeM3s ?? null;
   const precip = env?.today?.precipSumMm ?? null;
   const occurrenceDensity = evidence ? clamp(Math.log10(1 + evidence.records) / Math.log10(1 + 80)) : 0;
-  const nutrientSub = clamp(
-    0.42 * clamp((discharge ?? 0) / 250) + 0.33 * occurrenceDensity + 0.25 * clamp((precip ?? 0) / 20),
-    0.08,
-    1,
-  );
+  const hasNutrientProxy = discharge != null || precip != null || Boolean(evidence);
+  const nutrientSub = hasNutrientProxy
+    ? clamp(
+        0.42 * clamp((discharge ?? 0) / 250) + 0.33 * occurrenceDensity + 0.25 * clamp((precip ?? 0) / 20),
+        0.08,
+        1,
+      )
+    : 0.05;
   const nutrientRaw = [
     discharge != null ? `${round(discharge, 0)} m³/s modelled river discharge` : null,
     precip != null ? `${round(precip, 1)} mm precipitation today` : null,
@@ -208,7 +265,7 @@ export function assess(input: AssessInput): Assessment {
   ]
     .filter(Boolean)
     .join("; ") || "no nutrient proxy inputs";
-  const nutrientEvidence: EvidenceKind = discharge != null ? "measured" : "proxy";
+  const nutrientEvidence: EvidenceKind = hasNutrientProxy ? "proxy" : "missing";
 
   // ---- season (astronomy, not water temperature) ---------------------------
   const season = seasonDays(lat);
@@ -231,9 +288,10 @@ export function assess(input: AssessInput): Assessment {
   const evidenceSub = clamp((0.58 * recordScore + 0.27 * datasetScore + 0.15 * recencyScore) * (0.45 + 0.55 * proximity));
 
   const extremeSal = salinity.value == null ? 0.2 : clamp((salinity.value - 40) / 240);
-  const extremePh = ph.value == null ? 0.15 : clamp(Math.abs(ph.value - 8) / 3);
   const extremeTemp = temperature.value == null ? 0.15 : clamp((temperature.value - 28) / 35);
-  const ecologySub = clamp(0.2 + 0.8 * (0.4 * extremeSal + 0.28 * extremePh + 0.32 * extremeTemp));
+  // Ecology is salinity and temperature only. pH used to carry 0.28 of this
+  // term; that weight is now split across the two inputs that have a source.
+  const ecologySub = clamp(0.2 + 0.8 * (0.55 * extremeSal + 0.45 * extremeTemp));
 
   const gapSub = clamp((1 - clamp((evidence?.records ?? 0) / 60)) * (0.4 + 0.85 * genusFit), 0.05, 1);
 
@@ -258,14 +316,23 @@ export function assess(input: AssessInput): Assessment {
         ? "No temperature input."
         : `Closest genus thermal niche: ${tempMatch.genus?.label ?? "none"} (${temperature.source}).`,
     ),
-    partOf(LOCATION_WEIGHTS[2], LANE_WEIGHTS.location, lightRaw, lightValue, uvMax != null ? "measured" : "missing", "Peak UV index scaled against 10; below 1.5 is a genuinely light-limited site."),
+    partOf(
+      LOCATION_WEIGHTS[2],
+      LANE_WEIGHTS.location,
+      lightRaw,
+      lightValue,
+      lightEvidence,
+      par?.parWm2 != null
+        ? `Photosynthetically active radiation, daylight mean, scaled against ${200} W/m² (about 900 µmol m⁻² s⁻¹). ${par.state === "modelled" ? "Modelled, not measured." : ""}`
+        : "No PAR value: the light term is floored and flagged. UV index is not used for algae.",
+    ),
     partOf(
       LOCATION_WEIGHTS[3],
       LANE_WEIGHTS.location,
       nutrientRaw,
       nutrientSub,
       nutrientEvidence,
-      "Proxy only: modelled river discharge, precipitation and nearby algal records stand in for measured N/P. No global nutrient measurement is used.",
+      "Proxy only: modelled river discharge, precipitation and nearby algal records stand in for measured nitrate and phosphate. Neither nutrient is measured here.",
     ),
     partOf(
       LOCATION_WEIGHTS[4],
@@ -299,10 +366,10 @@ export function assess(input: AssessInput): Assessment {
     partOf(
       STRAIN_WEIGHTS[1],
       LANE_WEIGHTS.strain,
-      `salinity ${salinity.value ?? "?"} PSU, pH ${ph.value ?? "?"}, ${temperature.value ?? "?"} °C`,
+      `salinity ${salinity.value ?? "?"} PSU, ${temperature.value ?? "?"} °C, pH data unavailable`,
       ecologySub,
       "inferred",
-      "Extremophile ecology prior: soda, brine, thermal and hypersaline habitats historically yield unusual isolates.",
+      "Extremophile ecology prior: brine, thermal, soda and hypersaline habitats historically yield unusual isolates. pH is not an axis because no pH source exists.",
     ),
     partOf(
       STRAIN_WEIGHTS[2],
@@ -310,7 +377,7 @@ export function assess(input: AssessInput): Assessment {
       `best niche match ${Math.round(genusFit * 100)}%`,
       genusFit,
       "inferred",
-      "Average of salinity/temperature/pH membership against published niche priors for the ten target genera.",
+      "Average of salinity and temperature membership against published niche priors for the ten target genera. pH priors exist in the table but are not scored.",
     ),
     partOf(
       STRAIN_WEIGHTS[3],
@@ -318,20 +385,20 @@ export function assess(input: AssessInput): Assessment {
       evidence ? `${evidence.records} records vs. ${Math.round(genusFit * 100)}% habitat fit` : "no records, habitat fit only",
       gapSub,
       "inferred",
-      "Undersampled but plausible habitat — where a strain hunter adds the most value, and also where the score is least certain.",
+      "Undersampled but plausible habitat — where a strain hunter adds the most value, and also where the index is least certain.",
     ),
   ];
 
   const location: ScoreLane = {
     key: "location",
-    label: "Location suitability",
+    label: "Environmental terms",
     weight: LANE_WEIGHTS.location,
     score: laneScore(locationParts, LANE_WEIGHTS.location),
     parts: locationParts,
   };
   const strain: ScoreLane = {
     key: "strain",
-    label: "Strain potential",
+    label: "Evidence and strain terms",
     weight: LANE_WEIGHTS.strain,
     score: laneScore(strainParts, LANE_WEIGHTS.strain),
     parts: strainParts,
@@ -339,24 +406,64 @@ export function assess(input: AssessInput): Assessment {
 
   const score = round(location.score * 5.5 + strain.score * 4.5, 1);
 
-  const candidates = buildCandidates({ salinity, temperature, ph, evidence, waterType });
-  const risks = riskGuidance({
-    salinityPsu: salinity.value,
-    salinitySource: salinity.source,
-    ph: ph.value,
-    tempMaxC: site?.tempMaxC ?? temperature.value,
-    waterType: String(waterType),
-    kind: site?.kind ?? "community",
-  });
+  // ---- the three numbers shown beside each other ---------------------------
+  const envByKey = (key: string) => locationParts.find((p) => p.key === key) ?? null;
+  const envParts = ENVIRONMENT_WEIGHTS.map((def) => ({ def, part: envByKey(def.key) }));
+  const availableEnv = envParts.filter((entry) => entry.part != null && entry.part.evidence !== "missing");
+  const envScore = availableEnv.length
+    ? availableEnv.reduce((sum, entry) => sum + entry.def.weight * (entry.part?.sub ?? 0), 0) /
+      availableEnv.reduce((sum, entry) => sum + entry.def.weight, 0)
+    : null;
 
-  const caveats: string[] = [
-    "This rating is model-inferred and deterministic: the same inputs always produce the same score. It is not a measurement.",
-    "Occurrence records reflect where people sampled, not where algae are abundant; remote habitats are systematically under-recorded.",
-    "Genus niche ranges are literature priors used as plausibility filters, not local measurements.",
-  ];
-  if (salinity.evidence === "missing") caveats.push("Salinity is unknown for this point, so the salinity input is a flagged placeholder rather than data.");
-  if (!env) caveats.push("No live environmental snapshot was available, so light, nutrients and temperature were scored from site data or neutral values.");
-  if (site?.kind === "community") caveats.push("This site was added by the community and has not been independently verified.");
+  const environment: SuitabilityIndex = {
+    key: "environment",
+    label: "Environmental suitability",
+    index: envScore == null ? null : round(envScore * 10, 1),
+    scale: 10,
+    note:
+      "Can the water and light support this organism? Built from salinity, temperature, PAR light and the nutrient proxy. A high value means the conditions fit; it says nothing about whether anyone has sampled here.",
+    parts: envParts.map(({ def, part }) => ({
+      label: def.label,
+      value:
+        part == null || part.sub == null
+          ? "not available"
+          : `${round(part.sub * 10, 1)}/10 · ${Math.round(def.weight)} of 41 weight`,
+      state: part?.evidence ?? "missing",
+    })),
+  };
+
+  const occIndex = round(evidenceSub * 10, 1);
+  const occurrence: SuitabilityIndex = {
+    key: "occurrence",
+    label: "Occurrence evidence",
+    index: occIndex,
+    scale: 10,
+    note: evidence
+      ? "Has this genus actually been recorded here? Built from GBIF and OBIS record counts, dataset count, dates and distance to the nearest recorded cluster. Sampling effort, not abundance."
+      : "No GBIF or OBIS record of a target genus within 300 km. That is a sampling gap, not proof that nothing lives here.",
+    parts: [
+      {
+        label: "Records within 300 km",
+        value: evidence ? `${evidence.records}` : "0",
+        state: "measured",
+      },
+      {
+        label: "Distinct datasets",
+        value: evidence ? `${evidence.datasets}` : "0",
+        state: "measured",
+      },
+      {
+        label: "Latest record year",
+        value: evidence?.latestYear != null ? `${evidence.latestYear}` : "no dated record",
+        state: evidence?.latestYear != null ? "measured" : "missing",
+      },
+      {
+        label: "Distance to nearest cluster",
+        value: evidence ? (evidence.distanceKm === 0 ? "at this site" : `${round(evidence.distanceKm, 1)} km`) : "none within 300 km",
+        state: evidence ? "measured" : "missing",
+      },
+    ],
+  };
 
   const evidencePayload = {
     kind: (site?.kind ?? (evidence ? "data" : "community")) as NonNullable<SitePayload["kind"]>,
@@ -371,16 +478,190 @@ export function assess(input: AssessInput): Assessment {
   };
   const evidenceConfidence = modelConfidence(evidencePayload as ConfidenceInput);
 
-  const summary = buildSummary({ score, location, strain, salinity, temperature, evidence, waterType });
+  const measuredWeight = [...locationParts, ...strainParts]
+    .filter((p) => p.evidence === "measured")
+    .reduce((sum, p) => sum + p.weight, 0);
+  const confidence: SuitabilityIndex = {
+    key: "confidence",
+    label: "Evidence confidence",
+    index: evidenceConfidence.model,
+    scale: 100,
+    note:
+      "How good are the inputs? Record density, source diversity, freshness, spatial precision, and how much of the score weight is measured rather than modelled or a proxy. This is confidence in the inputs, not in the habitat.",
+    parts: [
+      {
+        label: "Measured share of score weight",
+        value: `${Math.round(measuredWeight)}/100 points measured`,
+        state: "measured",
+      },
+      {
+        label: "Modelled or proxy weight",
+        value: `${100 - Math.round(measuredWeight)}/100 points`,
+        state: "measured",
+      },
+      { label: "Record density", value: `${evidence?.records ?? 0} records in the nearest cluster`, state: "measured" },
+      { label: "Source diversity", value: `${evidence?.datasets ?? 0} distinct datasets`, state: "measured" },
+      {
+        label: "Freshness",
+        value: evidence?.latestYear != null ? `latest record ${evidence.latestYear}` : "no dated record",
+        state: evidence?.latestYear != null ? "measured" : "missing",
+      },
+      {
+        label: "Spatial precision",
+        value: evidence?.radiusKm != null ? `cluster footprint ${evidence.radiusKm} km` : "named site, no cluster footprint",
+        state: evidence?.radiusKm != null ? "measured" : "inferred",
+      },
+    ],
+  };
+
+  const suitability: SuitabilitySplit = { environment, occurrence, confidence };
+
+  const candidates = buildCandidates({ salinity, temperature, evidence, waterType });
+  const risks = riskGuidance({
+    salinityPsu: salinity.value,
+    salinitySource: salinity.source,
+    ph: documentedPh,
+    phSource:
+      documentedPh == null
+        ? "no documented pH"
+        : "documented editorial site range used for handling guidance only; not a measurement and not scored",
+    tempMaxC: site?.tempMaxC ?? temperature.value,
+    waterType: String(waterType),
+    kind: site?.kind ?? "community",
+  });
+
+  const caveats: string[] = [
+    `${INDEX_LABEL} is a weighted heuristic from 0 to 10, not a probability. 8/10 is not an 80% chance of anything.`,
+    "Environmental suitability, occurrence evidence and evidence confidence are shown separately on purpose; they can disagree.",
+    "Occurrence records reflect where people sampled, not where algae are abundant; remote habitats are systematically under-recorded.",
+    "Genus niche ranges are literature priors used as plausibility filters, not local measurements.",
+    "pH is not scored: no pH dataset is connected, so the field reads 'data unavailable' rather than a default value.",
+  ];
+  if (salinity.evidence === "missing") caveats.push("Salinity is unknown for this point, so the salinity input is a flagged placeholder rather than data.");
+  if (par?.parWm2 == null) caveats.push("No PAR value was available for this point, so the light term is floored and flagged rather than filled with a UV reading.");
+  if (!env) caveats.push("No live environmental snapshot was available, so light, nutrients and temperature were scored from site data or neutral values.");
+  if (site?.kind === "community") caveats.push("This site was added by the community and has not been independently verified.");
+
+  const provenance: ProvenanceRow[] = [
+    {
+      variable: "Salinity",
+      value: salinity.value != null ? `${salinity.value}` : "unavailable",
+      unit: "PSU",
+      source: salinity.source,
+      state: salinity.evidence,
+      timestamp: salinity.timestamp ?? null,
+      weight: 12,
+      note: salinity.value == null ? "No salinity measurement reached this point; the term is floored and flagged." : "Feeds the salinity fit weight and the environmental index.",
+    },
+    {
+      variable: "Water temperature",
+      value: temperature.value != null ? `${round(temperature.value, 1)}` : "unavailable",
+      unit: "°C",
+      source: temperature.source,
+      state: temperature.evidence,
+      timestamp: temperature.timestamp ?? null,
+      weight: 12,
+      note: "Feeds the thermal weight and the environmental index.",
+    },
+    {
+      variable: "pH",
+      value: "unavailable",
+      unit: "pH units",
+      source: "No pH dataset is connected. The seven editorial sites carry a documented range, but it has no per-variable provenance and is used for handling guidance only.",
+      state: "missing",
+      timestamp: null,
+      weight: 0,
+      note: "Removed from every weighted term. It was previously in genus fit and the extremophile term, where a default could look like a measurement.",
+    },
+    {
+      variable: "PAR (light)",
+      value: par?.parWm2 != null ? `${round(par.parWm2, 1)}` : "unavailable",
+      unit: "W/m² (400–700 nm)",
+      source: par?.source ?? "No PAR source answered",
+      state: lightEvidence,
+      timestamp: par?.observedAt ?? null,
+      weight: 9,
+      note:
+        par?.parWm2 != null
+          ? `${par.note} Daylight mean; the peak in the window was ${par.peakParWm2 ?? "?"} W/m².`
+          : "No PAR value. UV index is a human-skin weighting and is not used as a substitute.",
+    },
+    {
+      variable: "Nitrate",
+      value: "no measurement",
+      unit: "mg/L NO₃-N",
+      source: "None connected. No keyless nitrate dataset is used by this build.",
+      state: "missing",
+      timestamp: null,
+      weight: 0,
+      note: "Not measured and not scored on its own; the nutrient term below is a proxy, labelled as one.",
+    },
+    {
+      variable: "Phosphate",
+      value: "no measurement",
+      unit: "mg/L PO₄-P",
+      source: "None connected. No keyless phosphate dataset is used by this build.",
+      state: "missing",
+      timestamp: null,
+      weight: 0,
+      note: "Not measured and not scored on its own; the nutrient term below is a proxy, labelled as one.",
+    },
+    {
+      variable: "Nutrient context (proxy)",
+      value: hasNutrientProxy ? `${round(nutrientSub, 2)}` : "unavailable",
+      unit: "0–1 subscore",
+      source: "Open-Meteo Flood modelled river discharge; Open-Meteo precipitation; cached GBIF/OBIS record density",
+      state: nutrientEvidence,
+      timestamp: env?.fetchedAt ?? null,
+      weight: 8,
+      note: "A stand-in for nitrate and phosphate, not a concentration. It is labelled proxy everywhere it appears.",
+    },
+    {
+      variable: "Occurrence records",
+      value: evidence ? `${evidence.records}` : "0",
+      unit: "records",
+      source: evidence ? `GBIF + OBIS clustered index — ${evidence.label}` : "GBIF + OBIS clustered index, nothing within 300 km",
+      state: "measured",
+      timestamp: evidence?.latestYear != null ? `${evidence.latestYear}` : null,
+      weight: 26,
+      note: "18 points of occurrence evidence plus 8 points of sampling gap. Sampling effort, not abundance.",
+    },
+    {
+      variable: "Solar season",
+      value: `${season}`,
+      unit: "days ≥ 10 h daylight",
+      source: "Astronomical day length from latitude",
+      state: "inferred",
+      timestamp: new Date().toISOString().slice(0, 10),
+      weight: 8,
+      note: "Ice cover, turbidity and stratification are not included.",
+    },
+    {
+      variable: "Elevation",
+      value: elev != null ? `${round(elev, 0)}` : "unavailable",
+      unit: "m",
+      source: elev != null ? "AWS Terrain Tiles (DEM pixel under the point)" : "no terrain value",
+      state: elev != null ? "measured" : "missing",
+      timestamp: null,
+      weight: 6,
+      note: "Feeds the accessibility heuristic only.",
+    },
+  ];
+
+  const summary = buildSummary({ score, environment, occurrence, confidence, salinity, temperature, evidence });
 
   return {
     lat,
     lon,
     score,
+    indexLabel: INDEX_LABEL,
+    indexNote: INDEX_NOTE,
     verdict: verdictFor(score),
     summary,
     location,
     strain,
+    suitability,
+    provenance,
     candidates,
     risks,
     caveats,
@@ -395,6 +676,16 @@ export function assess(input: AssessInput): Assessment {
           label: evidence.label,
         }
       : null,
+    par: {
+      valueWm2: par?.parWm2 ?? null,
+      valueUmol: par?.parUmol ?? null,
+      peakWm2: par?.peakParWm2 ?? null,
+      state: lightEvidence,
+      method: par?.method ?? "none",
+      source: par?.source ?? "No PAR source answered",
+      observedAt: par?.observedAt ?? null,
+      note: par?.note ?? "No PAR reading was requested for this point.",
+    },
     inputs: {
       salinityPsu: salinity.value,
       salinitySource: salinity.source,
@@ -416,26 +707,26 @@ function dayOfYear(date: Date): number {
 }
 
 function verdictFor(score: number): string {
-  if (score >= 8) return "Exceptional candidate — go and sample it";
-  if (score >= 6.5) return "Strong candidate";
-  if (score >= 5) return "Reasonable candidate, with caveats";
-  if (score >= 3.5) return "Weak candidate";
-  return "Poor candidate";
+  if (score >= 8) return "High index — strong candidate to sample";
+  if (score >= 6.5) return "Elevated index — good candidate";
+  if (score >= 5) return "Middle index — reasonable candidate, with caveats";
+  if (score >= 3.5) return "Low index — weak candidate";
+  return "Very low index — poor candidate";
 }
 
 function buildSummary(args: {
   score: number;
-  location: ScoreLane;
-  strain: ScoreLane;
+  environment: SuitabilityIndex;
+  occurrence: SuitabilityIndex;
+  confidence: SuitabilityIndex;
   salinity: Resolved;
   temperature: Resolved;
   evidence: EvidenceView | null;
-  waterType: unknown;
 }): string {
-  const { score, location, strain, salinity, temperature, evidence } = args;
+  const { score, environment, occurrence, confidence, salinity, temperature, evidence } = args;
   const bits: string[] = [];
   bits.push(
-    `Scores ${score.toFixed(1)}/10: location ${Math.round(location.score * 100)}% and strain potential ${Math.round(strain.score * 100)}%, weighted ${LANE_WEIGHTS.location}/${LANE_WEIGHTS.strain}.`,
+    `${INDEX_LABEL} ${score.toFixed(1)}/10 — a weighted heuristic, not a probability. Environmental suitability ${environment.index == null ? "unavailable" : `${environment.index.toFixed(1)}/10`}, occurrence evidence ${occurrence.index == null ? "unavailable" : `${occurrence.index.toFixed(1)}/10`}, evidence confidence ${confidence.index ?? "unavailable"}/100.`,
   );
   if (salinity.value != null) bits.push(`Water is about ${salinity.value} PSU at ${temperature.value != null ? `${round(temperature.value, 1)} °C` : "an unknown temperature"}.`);
   if (evidence && evidence.records > 0) {
@@ -449,15 +740,16 @@ function buildSummary(args: {
 function buildCandidates(args: {
   salinity: Resolved;
   temperature: Resolved;
-  ph: Resolved;
   evidence: EvidenceView | null;
   waterType: unknown;
 }): StrainCandidate[] {
-  const { salinity, temperature, ph, evidence, waterType } = args;
+  const { salinity, temperature, evidence, waterType } = args;
   const out: StrainCandidate[] = [];
 
   for (const g of GENERA) {
-    const parts = [nicheMatch(salinity.value, g.salinity), nicheMatch(temperature.value, g.temp), nicheMatch(ph.value, g.ph)].filter(
+    // pH is not one of these axes: there is no pH source, so including a pH
+    // prior would reward a value nobody measured.
+    const parts = [nicheMatch(salinity.value, g.salinity), nicheMatch(temperature.value, g.temp)].filter(
       (v): v is number => v != null,
     );
     const niche = parts.length ? parts.reduce((s, v) => s + v, 0) / parts.length : 0.3;
@@ -473,9 +765,6 @@ function buildCandidates(args: {
     }
     if (temperature.value != null && (nicheMatch(temperature.value, g.temp) ?? 0) >= 0.6) {
       reasons.push(`${round(temperature.value, 1)} °C fits its ${g.temp[0]}–${g.temp[1]} °C window`);
-    }
-    if (ph.value != null && (nicheMatch(ph.value, g.ph) ?? 0) >= 0.6) {
-      reasons.push(`pH ${ph.value} within ${g.ph[0]}–${g.ph[1]}`);
     }
     if (String(waterType) === "hypersaline" && g.id === "dunaliella") reasons.push("hypersaline habitat is the Dunaliella niche");
     if (String(waterType) === "alkaline" && g.id === "arthrospira") reasons.push("alkaline soda chemistry is the Arthrospira niche");

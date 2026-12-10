@@ -54,9 +54,10 @@ export default function MethodologyPage() {
         </div>
 
         <p className="mb-6 text-[12px] leading-relaxed text-mist/80">
-          This page is the full audit trail for every number in the app. Scores are deterministic: the same inputs always produce the same rating, with no
-          model API, no hidden coefficients and no invented observations. Where an input is missing, it is labelled missing rather than guessed at silently.
-          Methodology version {METHODOLOGY_VERSION}.
+          This page is the full audit trail for every number in the app. The 0–10 number is the{" "}
+          <strong className="text-foam">Exploratory Habitat Suitability Index</strong>: a weighted heuristic, not a probability. Calculations are deterministic —
+          the same inputs always produce the same index, with no model API, no hidden coefficients and no invented observations. Where an input is missing, it is
+          labelled missing rather than guessed at silently. Methodology version {METHODOLOGY_VERSION}.
         </p>
 
         <div className="mb-6">
@@ -76,7 +77,8 @@ export default function MethodologyPage() {
               ["Bloom scene", "One Sentinel-2 L2A scene for the chosen date range, read from a 55 km sample box centred on the searched area, found through Element84 Earth Search. B04, B05 and the SCL mask are read from COGs in the browser; NDCI, date, cloud cover, valid-water coverage, the searched area and the sample box used are shown.", "Loaded on request; not cached"],
               ["Water area", "The enclosing OpenStreetMap water polygon from Nominatim, with area computed from that real geometry. Administrative boundaries are refused.", "Looked up per click, cached 10 minutes"],
               ["Occurrence evidence layer", `All ${EVIDENCE_META.count} clusters in the occurrence index. Searching an area draws every cluster whose measured footprint touches it as a green dot, with no top-N cut; with no area selected the same clusters are coloured by primary genus. This is separate from the 266 data-derived sites because it includes clusters too small to be a site.`, "Shipped with the app; rebuilt by scripts/build-sites.mjs"],
-              ["Score and confidence", "Model-inferred by the formulas below, from the inputs listed. Not measured in the field.", "Recomputed on every request"],
+              ["Exploratory Habitat Suitability Index and confidence", "A deterministic weighted heuristic from the inputs listed, shown with environmental suitability, occurrence evidence and evidence confidence. Not measured in the field and not a probability.", "Recomputed on every request"],
+              ["Photosynthetically active radiation (PAR)", "NASA POWER ALLSKY_SFC_PAR_TOT (CERES SYN1deg, modelled) for the last two days, with 0.45 × Open-Meteo shortwave radiation as a stated fallback. Keyless. UV index is not used for algae.", "Cached six hours per half-degree cell; recomputed on every request when the cache is cold"],
             ]}
           />
         </section>
@@ -110,43 +112,54 @@ export default function MethodologyPage() {
         </section>
 
         <section className="mb-8 space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-mist">3. The /10 strain rating</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-mist">3. The Exploratory Habitat Suitability Index</h2>
           <p className="text-[12px] leading-relaxed text-mist/80">
-            Two lanes: location suitability ({LANE_WEIGHTS.location} points) and strain potential ({LANE_WEIGHTS.strain} points). Each input has a weight and a
-            0–1 subscore; contributions are weight × subscore, and the final score is
+            The 0–10 number is the <strong className="text-foam">Exploratory Habitat Suitability Index</strong>. It is a weighted heuristic, not a calibrated
+            probability: 8/10 does not mean an 80% chance of algae or of a successful sample. Nothing in the app converts it to a percentage chance, and the
+            panel prints “not a probability” beside it.
+          </p>
+          <p className="text-[12px] leading-relaxed text-mist/80">
+            It has two lanes: environmental and evidence terms ({LANE_WEIGHTS.location} points) and evidence and strain terms ({LANE_WEIGHTS.strain} points).
+            Each input has a weight and a 0–1 subscore; contributions are weight × subscore, and the index is{" "}
             <code className="mx-1 rounded bg-deep px-1">5.5 × location + 4.5 × strain</code>. Every subscore, its raw input, its evidence class
-            (measured / inferred / proxy / missing) and its contribution are shown in the panel.
+            (measured / modelled / inferred / proxy / missing) and its contribution are shown in the panel.
           </p>
           <Table
-            head={["Input", "Weight", "Computed from", "Evidence class"]}
+            head={["Term", "Weight", "Computed from", "Evidence class"]}
             rows={[
               ...LOCATION_WEIGHTS.map((w) => [
-                `${w.label} (location)`,
+                `${w.label} (environment)`,
                 w.weight,
                 {
-                  salinity: "OBIS sea-surface salinity median, editorial site salinity, or a stated open-ocean 35 PSU assumption. Subscore = best niche membership across the ten genera.",
-                  thermal: "OBIS in-situ water temperature median, Open-Meteo Marine sea-surface temperature, or air temperature as an explicit proxy.",
-                  light: "Peak UV index (scaled against 10) from Open-Meteo, or current shortwave radiation scaled against 900 W/m².",
-                  nutrients: "Proxy only: modelled river discharge (Open-Meteo Flood), today's precipitation, and nearby algal records. No measured N/P is used.",
+                  salinity: "OBIS sea-surface salinity median, editorial site salinity, or nothing at all. A point with no salinity is flagged and floored; no open-ocean default is substituted. Subscore = best niche membership across the ten genera.",
+                  thermal: "OBIS in-situ water temperature median, Open-Meteo Marine sea-surface temperature (modelled), an editorial site range, or air temperature as an explicit proxy.",
+                  light: "Photosynthetically active radiation (PAR, 400–700 nm), daylight mean, scaled against 200 W/m² (about 900 µmol m⁻² s⁻¹). From NASA POWER ALLSKY_SFC_PAR_TOT (CERES SYN1deg), or 0.45 × Open-Meteo shortwave as a stated fallback. Modelled, never measured. The UV index is not used: it is weighted for human skin and eyes.",
+                  nutrients: "Proxy only: modelled river discharge (Open-Meteo Flood), today's precipitation, and nearby algal records. Nitrate and phosphate are not measured by this build.",
                   season: "Astronomical days per year with ≥10 h daylight plus today's day length. Ice cover and water temperature are not included.",
                   access: "Heuristic: terrain elevation, distance to the nearest recorded site, and whether the point is open water.",
                 }[w.key] ?? "",
                 {
                   salinity: "measured / inferred / missing",
-                  thermal: "measured / proxy",
-                  light: "measured",
-                  nutrients: "proxy",
+                  thermal: "measured / modelled / inferred / proxy",
+                  light: "modelled / missing",
+                  nutrients: "proxy / missing",
                   season: "inferred",
                   access: "proxy",
                 }[w.key] ?? "",
               ]),
+              [
+                "pH",
+                0,
+                "Not scored. No pH dataset is connected, so pH reads “data unavailable”. The documented pH ranges on seven editorial sites are used for handling guidance only, with that basis printed, and never enter the index.",
+                "missing",
+              ],
               ...STRAIN_WEIGHTS.map((w) => [
-                `${w.label} (strain)`,
+                `${w.label} (evidence and strain)`,
                 w.weight,
                 {
                   evidence: "log10(1 + records)/log10(121), distinct datasets/4, recency since the latest record, all damped by distance to the nearest cluster.",
-                  ecology: "Extremophile prior: salinity above 40 PSU, pH away from 8, and temperature above 28 °C each raise the weight.",
-                  genusFit: "Mean of salinity, temperature and pH niche membership for the best-fitting target genus.",
+                  ecology: "Extremophile prior from salinity above 40 PSU and temperature above 28 °C. pH is not an axis: there is no pH source to put in it.",
+                  genusFit: "Mean of salinity and temperature niche membership for the best-fitting target genus. pH priors are listed but not scored.",
                   gap: "(1 − records/60) × (0.4 + 0.85 × genus fit): plausible but undersampled habitats score higher.",
                 }[w.key] ?? "",
                 "inferred",
@@ -154,17 +167,56 @@ export default function MethodologyPage() {
             ]}
           />
           <p className="text-[11px] leading-relaxed text-mist/60">
-            Bands: 8.0+ exceptional, 6.5+ strong, 5.0+ reasonable, 3.5+ weak, below 3.5 poor. Candidate genera are ranked by 0.6 × niche membership +
-            0.4 × log-scaled local record count, and labelled strong (≥0.65), possible (≥0.42) or unlikely.
+            Index bands: 8.0+ high, 6.5+ elevated, 5.0+ middle, 3.5+ low, below 3.5 very low. They describe the index, not a chance of finding algae. Candidate
+            genera are ranked by 0.6 × niche membership + 0.4 × log-scaled local record count, and labelled strong (≥0.65), possible (≥0.42) or unlikely.
           </p>
+
+          <h3 className="pt-1 text-[12px] font-semibold text-foam">Provenance of every scored variable</h3>
+          <p className="text-[12px] leading-relaxed text-mist/80">
+            Every variable carries one row in the panel: value, unit, named source, whether it is measured, modelled or a proxy, its timestamp, and the points it
+            carries in the 0–100 weighted index. A weight of zero means the variable is reported but not scored.
+          </p>
+          <Table
+            head={["Variable", "Unit", "Source", "State", "Timestamp", "Weight"]}
+            rows={[
+              ["Salinity", "PSU", "OBIS attached sea-surface salinity median, or an editorial site record with its basis named. No default is substituted.", "measured / inferred / missing", "OBIS record date where exposed; otherwise the site update time", 12],
+              ["Water temperature", "°C", "OBIS in-situ median, Open-Meteo Marine sea-surface temperature, an editorial range, or air temperature as a declared proxy.", "measured / modelled / inferred / proxy", "Open-Meteo observation time, or the site update time", 12],
+              ["pH", "pH units", "None connected. Editorial ranges are used for handling guidance only and named as such there.", "missing", "—", 0],
+              ["PAR (light)", "W/m² and µmol m⁻² s⁻¹", "NASA POWER ALLSKY_SFC_PAR_TOT, or 0.45 × Open-Meteo shortwave radiation when POWER does not answer.", "modelled", "Last POWER hour used, or the Open-Meteo observation time", 9],
+              ["Nitrate", "mg/L NO₃-N", "None connected. No keyless nitrate dataset is used by this build.", "missing", "—", 0],
+              ["Phosphate", "mg/L PO₄-P", "None connected. No keyless phosphate dataset is used by this build.", "missing", "—", 0],
+              ["Nutrient context (proxy)", "0–1 subscore", "Open-Meteo Flood modelled river discharge, Open-Meteo precipitation, and cached GBIF/OBIS record density.", "proxy", "Open-Meteo fetch time", 8],
+              ["Occurrence records", "records", "GBIF and OBIS clustered occurrence index, with dataset count, year range and nearest-cluster distance.", "measured", "Latest record year", 26],
+              ["Solar season", "days ≥ 10 h daylight", "Astronomical day length from latitude.", "inferred", "At request time", 8],
+              ["Elevation", "m", "AWS Terrain Tiles (DEM pixel under the point).", "measured / missing", "—", 6],
+            ]}
+          />
         </section>
 
         <section className="mb-8 space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-mist">4. Confidence, two separate halves</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-mist">4. Three numbers, and why they disagree</h2>
+          <p className="text-[12px] leading-relaxed text-mist/80">
+            The index is shown beside three separate numbers, and they are never multiplied together into one headline:
+          </p>
+          <Table
+            head={["Number", "Scale", "What it answers", "Built from"]}
+            rows={[
+              ["Environmental suitability", "0–10 index", "Can the environment support the organism?", "Temperature, salinity, PAR light and the nutrient proxy. Nothing about sampling."],
+              ["Occurrence evidence", "0–10 index", "Has this genus actually been recorded here?", "GBIF and OBIS record counts, dataset count, dates, and distance to the nearest recorded cluster. Sampling effort, not abundance."],
+              ["Evidence confidence", "0–100", "How good are the inputs?", "Measured versus modelled or proxy, record density, source diversity, freshness and spatial precision."],
+            ]}
+          />
+          <p className="text-[12px] leading-relaxed text-mist/80">
+            They can disagree, and that is the point. A remote soda lake can be perfect for Arthrospira and have no GBIF or OBIS record within 300 km: high
+            environmental suitability, low occurrence evidence, low evidence confidence. A well-sampled estuary can carry hundreds of records from many datasets —
+            high occurrence evidence and high confidence — while its temperature, salinity or light make it poor for the target genera right now. Reading only one
+            number hides one of those two stories, so the panel always shows all three beside the index.
+          </p>
           <p className="text-[12px] leading-relaxed text-mist/80">
             Model confidence answers “how strong is the underlying evidence?” Community confidence answers “how many independent people corroborate it, and how
             much do they agree?” They are never merged into one number without showing both. The combined value is
-            <code className="mx-1 rounded bg-deep px-1">overall = 0.65 × model + 0.35 × community</code>.
+            <code className="mx-1 rounded bg-deep px-1">overall = 0.65 × model + 0.35 × community</code>. Evidence confidence in the panel is the model half
+            on a 0–100 scale.
           </p>
           <Table
             head={["Component", "Points", "Formula"]}
@@ -218,9 +270,24 @@ export default function MethodologyPage() {
         <section className="mb-8 space-y-3">
           <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-mist">7. Limits you should assume</h2>
           <ul className="list-disc space-y-1.5 pl-5 text-[12px] leading-relaxed text-mist/80">
+            <li>
+              <strong className="text-foam">ERDDAP / chlorophyll timeout.</strong> The chlorophyll read for the Water panel comes from CoastWatch ERDDAP. On a slow
+              day it does not answer before the route timeout, and the panel then says the read timed out and shows no chlorophyll value. A timed-out group is
+              retried after 30 seconds, but the gap is real: no value is invented to fill it.
+            </li>
+            <li>
+              <strong className="text-foam">Single-scene NDCI.</strong> The bloom panel reads one Sentinel-2 L2A scene for the chosen date range. It is not a time
+              series or a climatology, and a clear scene is not evidence that no bloom exists. The 20 m red-edge bands are resampled, so small patches are smoothed.
+            </li>
+            <li>
+              <strong className="text-foam">GBIF and OBIS sampling bias.</strong> Occurrence records measure where people sampled. Well-studied coasts, ports and
+              research sites look rich; remote basins and exposed coasts are under-recorded. A blank area is a gap in the record, not proof that a genus is absent.
+            </li>
             <li>Occurrence records measure sampling effort. Well-studied coasts look richer than remote basins regardless of biology.</li>
             <li>One page of up to 300 records per taxon per source is harvested. GBIF holds far more for some genera; clusters are therefore illustrative of where records exist, not a complete census.</li>
-            <li>Nutrients and accessibility are proxies. There is no keyless global nutrient raster in this build, and this is stated on every score that uses them.</li>
+            <li>Nutrients and accessibility are proxies. There is no keyless global nitrate or phosphate raster in this build, and this is stated on every index that uses them.</li>
+            <li>pH is not scored. No pH dataset is connected, so the panel says “pH: data unavailable”. A documented site range is used for handling guidance only, with that basis printed.</li>
+            <li>PAR is modelled. NASA POWER computes it from satellite fluxes; the shortwave fallback is a stated 0.45 conversion. Neither is a ground measurement, so light is never labelled measured.</li>
             <li>Salinity is only real where a site or an OBIS record supplies it. Inland points without measurements get a flagged assumption, and coastal oceanic points fall back to 35 PSU.</li>
             <li>Live conditions are modelled Open-Meteo fields, not a buoy at the site. Marine variables are unavailable inland.</li>
             <li>Photographic ground-level imagery is optional and partial: the live-camera viewer can show a keyless KartaView photo near the camera, but Street View and Mapillary are not wired. Coverage is sparse and archive photos are often years old. The separate “Stand here” view remains terrain-based.</li>

@@ -24,9 +24,12 @@ import { priorFor } from "./prior";
 import { PROFILED_TAXA, TRAITS, type TaxonTrait, type WaterClass } from "./traits";
 import { densityReadout } from "./density";
 import { createBudget, remaining, withBudget, type SubrequestBudget } from "./budget";
+import { fetchPar, resolvePar } from "@/lib/par";
+import { INDEX_LABEL, INDEX_NOTE } from "@/lib/index-label";
 import type { HabitatInput, HabitatScore, MissingInput, Prediction, TaxaPrediction } from "./types";
 
-export const METHODOLOGY_VERSION = "1.0.0";
+export const METHODOLOGY_VERSION = "2.0.0";
+export { INDEX_LABEL, INDEX_NOTE };
 
 /** Published weights. They sum to 100 and are shown on every panel. */
 export const WEIGHTS = [
@@ -126,10 +129,10 @@ function band(score10: number): HabitatScore["band"] {
 }
 
 const BAND_WORDS: Record<HabitatScore["band"], string> = {
-  exceptional: "very likely to support dense microalgae",
-  high: "likely to support dense microalgae",
-  moderate: "may support microalgae, with clear limits",
-  low: "unlikely to support dense microalgae",
+  exceptional: "high index — conditions strongly favour dense microalgae",
+  high: "elevated index — conditions favour dense microalgae",
+  moderate: "middle index — microalgae are possible, with clear limits",
+  low: "low index — conditions are against a dense community",
   none: "no prediction",
 };
 
@@ -152,8 +155,10 @@ export async function predictPoint(lat: number, lon: number, hints: PredictionHi
 async function runPrediction(lat: number, lon: number, budget: SubrequestBudget, hints: PredictionHints): Promise<Prediction> {
   const checkedAt = new Date().toISOString();
   // Terrain first, always, even on a dry click: one request, and it must not be
-  // the one that starves behind the 10 km JRC scan.
+  // the one that starves behind the 10 km JRC scan. PAR runs beside it: it is
+  // the light input, and a slow POWER answer must not delay water or terrain.
   const terrainPromise = readTerrain(lat, lon);
+  const parPromise = fetchPar(lat, lon);
 
   // The water lookup (point tiles, the 3 s Nominatim reverse, then a bounded
   // 10 km scan) and the environment run beside terrain.
@@ -175,6 +180,9 @@ async function runPrediction(lat: number, lon: number, budget: SubrequestBudget,
 
   // Read even on a dry click, so the panel always has the elevation it shows.
   const terrain: TerrainResult = await terrainPromise;
+  // PAR falls back to 0.45 × shortwave when NASA POWER has no answer. Both
+  // paths are modelled, and the panel names which one was used.
+  const par = resolvePar(await parPromise, env?.current.shortwaveWm2 ?? null);
 
   const waterTempC = env?.current.waterTempC ?? null;
   const airTempC = env?.current.airTempC ?? null;
@@ -362,6 +370,13 @@ async function runPrediction(lat: number, lon: number, budget: SubrequestBudget,
           water.section.status === "no-water"
             ? "No prediction — dry land, with no water within 10 km"
             : "No prediction — the water checks did not complete",
+        indexLabel: INDEX_LABEL,
+        indexNote: INDEX_NOTE,
+        indices: {
+          environment: { key: "environment", label: "Environmental suitability", index: null, scale: 10, note: "No water at this point, so no environmental index is given.", parts: [] },
+          occurrence: { key: "occurrence", label: "Occurrence evidence", index: null, scale: 10, note: "A dry point is not ranked.", parts: [] },
+          confidence: { key: "confidence", label: "Evidence confidence", index: null, scale: 100, note: "No inputs were scored.", parts: [] },
+        },
         availableWeight,
         totalWeight: TOTAL_WEIGHT,
         confidence: "none",
@@ -371,7 +386,14 @@ async function runPrediction(lat: number, lon: number, budget: SubrequestBudget,
         score10,
         score100: Math.round(score100),
         band: band(score10),
-        sentence: `${score10.toFixed(1)}/10 — ${BAND_WORDS[band(score10)]}`,
+        sentence: `${score10.toFixed(1)}/10 index — ${BAND_WORDS[band(score10)]}`,
+        indexLabel: INDEX_LABEL,
+        indexNote: INDEX_NOTE,
+        indices: {
+          environment: { key: "environment", label: "Environmental suitability", index: null, scale: 10, note: "", parts: [] },
+          occurrence: { key: "occurrence", label: "Occurrence evidence", index: null, scale: 10, note: "", parts: [] },
+          confidence: { key: "confidence", label: "Evidence confidence", index: null, scale: 100, note: "", parts: [] },
+        },
         availableWeight,
         totalWeight: TOTAL_WEIGHT,
         confidence,
@@ -397,8 +419,10 @@ async function runPrediction(lat: number, lon: number, budget: SubrequestBudget,
     temperatureC: tempC,
     temperatureSub: inputs.find((input) => input.key === "temperature")?.sub ?? null,
     temperatureState: tempState,
-    uvMax: env?.today?.uvMax ?? env?.current.uvIndex ?? null,
-    shortwaveWm2: env?.current.shortwaveWm2 ?? null,
+    parWm2: par.parWm2,
+    parUmol: par.parUmol,
+    parSource: par.source,
+    parState: par.state,
     dischargeM3s: env?.riverDischargeM3s ?? null,
     precipMm: env?.today?.precipSumMm ?? null,
     nearbyRecords: prior.total,
@@ -407,12 +431,75 @@ async function runPrediction(lat: number, lon: number, budget: SubrequestBudget,
     ranked: ranked.slice(0, 6).map((taxon) => ({ targetKey: taxon.targetKey ?? "", name: taxon.name, score10: taxon.score10 })),
   });
 
+  // ---- three separate numbers, never multiplied into one headline ----------
+  // Environment: the density inputs (nutrients proxy, temperature, PAR light,
+  // water type). Occurrence: the GBIF prior, which is sampling effort.
+  // Confidence: how much weight has a value and how much of it is measured.
+  const measuredWeight = inputs.filter((input) => input.state === "measured").reduce((sum, input) => sum + input.weight, 0);
+  const measuredShare = measuredWeight / TOTAL_WEIGHT;
+  const availableShare = availableWeight / TOTAL_WEIGHT;
+  const confidenceIndex = dry ? null : Math.round(100 * availableShare * (0.5 + 0.5 * measuredShare));
+  const occurrenceIndex = dry ? null : prior.total > 0 ? round1(priorFit(prior.total) * 10) : 0;
+  const environmentIndex = dry ? null : density.score100 == null ? null : round1(density.score100 / 10);
+
+  const indices: HabitatScore["indices"] = {
+    environment: {
+      key: "environment",
+      label: "Environmental suitability",
+      index: environmentIndex,
+      scale: 10,
+      note:
+        "Can the water and light support this organism? Weighted from the density inputs: the nutrient proxy, water temperature, PAR light and water type. It says nothing about whether anyone has sampled here.",
+      parts: density.factors.map((factor) => ({
+        label: factor.label,
+        value: `${factor.value} — ${factor.state}`,
+        state: factor.state,
+      })),
+    },
+    occurrence: {
+      key: "occurrence",
+      label: "Occurrence evidence",
+      index: occurrenceIndex,
+      scale: 10,
+      note: dry
+        ? "A dry point is not ranked, so there is no occurrence evidence to show."
+        : "Has this genus actually been recorded here? From the cached GBIF + OBIS index within 250 km. Record counts measure sampling effort, not abundance.",
+      parts: [
+        { label: "Target-genus records within 250 km", value: `${prior.total}`, state: "measured" },
+        { label: "Genera with records here", value: `${prior.section.taxa.length}`, state: "measured" },
+        {
+          label: "Share within 25 km",
+          value: `${Math.round((prior.section.fraction.within25Km ?? 0) * 100)}%`,
+          state: "measured",
+        },
+        { label: "Index generated", value: prior.section.generatedAt.slice(0, 10), state: "measured" },
+      ],
+    },
+    confidence: {
+      key: "confidence",
+      label: "Evidence confidence",
+      index: confidenceIndex,
+      scale: 100,
+      note:
+        "How good are the inputs? Combines how much of the published weight has a value with how much of that weight is a measurement rather than a proxy or a model. This is confidence in the inputs, not in the habitat.",
+      parts: [
+        { label: "Weight with a value", value: `${availableWeight} of ${TOTAL_WEIGHT}`, state: "measured" },
+        { label: "Weight measured in situ", value: `${measuredWeight} of ${TOTAL_WEIGHT}`, state: "measured" },
+        { label: "Light source", value: `${par.state === "modelled" ? "modelled PAR" : "no PAR"} (${par.method})`, state: par.state },
+        { label: "Missing inputs", value: missing.length ? missing.map((entry) => entry.label).join(", ") : "none", state: missing.length ? "missing" : "measured" },
+      ],
+    },
+  };
+
+  const habitatWithIndices: HabitatScore = { ...habitat, indices };
+
   const notes: string[] = [];
   if (dry) notes.push("A dry click produces no habitat score and no taxon ranking. That is the whole answer.");
   if (water.section.status === "near-water") notes.push("The score is for the nearest water body, not for the clicked point on land.");
   if (water.section.status === "incomplete") notes.push("One or more water checks failed. A failed check is not evidence of dry land, so no score is produced.");
   notes.push(`The prior counts ${prior.total} target-genus records within 250 km from a cached index generated ${prior.section.generatedAt.slice(0, 10)}; it is sampling effort, not abundance.`);
   notes.push("Every taxon score uses the same water, temperature and prior inputs. Taxon trait ranges come from the cited statements in data/species/*.json, never from a default.");
+  notes.push(`Light is modelled PAR (${par.method === "nasa-power" ? "NASA POWER, CERES SYN1deg" : par.method === "shortwave-fraction" ? "0.45 × Open-Meteo shortwave" : "unavailable"}), not UV. pH is not scored: no pH dataset is connected.`);
   if (tempC != null && tempC < 8) {
     notes.push(`Cold water is not a gate: at ${tempC.toFixed(1)} °C the ranking keeps cold-adapted genera such as Chlamydomonas, Chlorella, Scenedesmus and polar diatoms. The temperature range in a profile is a prior, not a limit.`);
   }
@@ -424,7 +511,18 @@ async function runPrediction(lat: number, lon: number, budget: SubrequestBudget,
     ok: true,
     point: { lat, lon, checkedAt, label: water.section.nearest?.name ?? null },
     water: water.section,
-    habitat,
+    par: {
+      valueWm2: par.parWm2,
+      valueUmol: par.parUmol,
+      peakWm2: par.peakParWm2,
+      state: par.state,
+      method: par.method,
+      source: par.source,
+      url: par.url,
+      observedAt: par.observedAt,
+      note: par.note,
+    },
+    habitat: habitatWithIndices,
     inputs,
     missing,
     prior: dry ? null : prior.section,
