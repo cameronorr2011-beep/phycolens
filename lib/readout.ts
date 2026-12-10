@@ -88,9 +88,9 @@ function factsFor(prediction: Prediction): string {
   if (prediction.prior) {
     lines.push(`Cached occurrence prior: ${prediction.prior.totalRecords} target-genus records within 250 km, ${prediction.prior.taxa.length} genera. This is sampling effort, not abundance.`);
   }
-  lines.push(`Modelled bloom density band: ${prediction.density.band ?? "none"}. ${prediction.density.sentence}`);
+  lines.push(`Habitat density band from the habitat model (not a live bloom estimate): ${prediction.density.band ?? "none"}. ${prediction.density.sentence}`);
   lines.push(`Modelled algal kind: ${prediction.density.type.label ?? "none"}.`);
-  lines.push("The density band is a model output, not a cell count. Do not write a cells-per-mL number.");
+  lines.push("The density band is a model output, not a cell count. Do not write a cells-per-mL number. Do not describe a bloom probability, a bloom severity or a moderate bloom; those are separate live estimates and are not in these facts.");
   return lines.join("\n");
 }
 
@@ -118,6 +118,7 @@ export async function pointReadout(
       "Only the items in the Missing inputs list are missing. An input marked proxy is a stand-in measurement, not a gap. " +
       "Grey water in a satellite scene means no data or cloud cover, never clean water; do not mention a scene value that is not in the facts. " +
       "Cold water can still grow algae, so never call cold water sterile. " +
+      "Never write the word bloom or describe a bloom probability, bloom severity or a moderate bloom; the density band is a habitat-model output, not a bloom forecast. " +
       "Do not write digits except the habitat score, exactly as given. Do not add any other number, species, source or measurement. " +
       "If the score is none, say there is no score and why.",
     maxTokens: 420,

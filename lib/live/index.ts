@@ -171,7 +171,9 @@ async function cachedGroup(key: string, build: () => Promise<LiveGroup>): Promis
   // A failed scene is a moment, not a fact for five minutes: let the next click
   // try again after half a minute instead of repeating the same failure.
   const status = group.values.status;
-  const transient = status === "incomplete" || status === "no-scene" || status === "error";
+  const failedNote = /did not answer|no answer|failed|timed out|timeout/i.test(group.note);
+  const transient =
+    status === "incomplete" || status === "no-scene" || status === "error" || status === "timeout" || failedNote;
   groups.set(key, { at: Date.now(), group, ttl: transient ? 30_000 : LIVE_GROUP_CACHE_MS });
   return group;
 }

@@ -234,7 +234,7 @@ export async function readSpecies(
   try {
     const got = await request("Species", url, deps, { "user-agent": USER_AGENT });
     if (!got.ok) {
-      return { records: null, newest: null, note: `Species did not answer (HTTP ${got.status}).` };
+      return { records: null, newest: null, note: "The species list did not answer. The taxa below come from the cached records." };
     }
     const body = JSON.parse(got.text) as any;
     const results: any[] = Array.isArray(body?.results) ? body.results : [];
@@ -269,8 +269,8 @@ export async function readSpecies(
 
     return { records: total, newest, note };
   } catch (error) {
-    if (isTimeout(error)) return { records: null, newest: null, note: "Species did not answer in time." };
-    return { records: null, newest: null, note: `Species failed: ${(error as Error).message}.` };
+    if (isTimeout(error)) return { records: null, newest: null, note: "The species list did not answer in time. The taxa below come from the cached records." };
+    return { records: null, newest: null, note: "The species list did not answer. The taxa below come from the cached records." };
   }
 }
 

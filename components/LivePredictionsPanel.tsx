@@ -199,6 +199,22 @@ function readLive(body: unknown): Group[] {
 
   const add = (id: string, title: string, entry: unknown, note: unknown) => {
     const rows = flatten(entry, firstText(body, DATE_KEYS), id === "group" ? title : id);
+    if (id === "water" && isObject(entry)) {
+      const chlaAt = text(entry.chlorophyllAt);
+      const sstAt = text(entry.sstAt);
+      const chlaSource = text(entry.chlorophyllSource);
+      const sstSource = text(entry.sstSource);
+      for (const row of rows) {
+        if (row.key === "chlorophyllMgM3" || row.key === "chlorophyllAt") {
+          row.date = chlaAt ?? row.date;
+          row.source = chlaSource ?? row.source;
+        }
+        if (row.key === "sstC" || row.key === "sstAt") {
+          row.date = sstAt ?? row.date;
+          row.source = sstSource ?? row.source;
+        }
+      }
+    }
     groups.push({ id, title, rows, note: text(note), raw: isObject(entry) ? entry : null });
     seen.add(id);
   };
@@ -845,7 +861,7 @@ function WeatherNow({
         <span className="text-mist/65">Wind</span>
         <span className="tabular text-right text-foam">{wind != null ? `${wind} km/h` : "no data"}</span>
         <span className="text-mist/65">Observed</span>
-        <span className="tabular text-right text-foam">{observed ? shortDate(observed) : "no data"}</span>
+        <span className="tabular text-right text-foam">{observed ? stamp(observed) : "no data"}</span>
       </div>
       <p className="mt-1 break-words text-[9px] leading-snug text-mist/45">{group.note}</p>
       {landOnly ? (
@@ -1251,10 +1267,13 @@ function GroupBlock({ group }: { group: Group }) {
                     <span className="font-medium text-foam">{row.label}</span>
                     <span className={`tabular break-words ${row.notRead ? "text-mist/55" : "text-foam/90"}`}>{row.value}</span>
                   </span>
-                  <span className="tabular block text-[9px] leading-snug text-mist/45">
-                    {row.date ? `dated ${shortDate(row.date)}` : "no date"}
-                    {row.source ? ` · ${row.source}` : ""}
-                  </span>
+                  {row.date || row.source ? (
+                    <span className="tabular block text-[9px] leading-snug text-mist/45">
+                      {row.date ? `dated ${shortDate(row.date)}` : null}
+                      {row.date && row.source ? " · " : null}
+                      {row.source ?? null}
+                    </span>
+                  ) : null}
                 </span>
               </div>
             </li>
