@@ -21,7 +21,8 @@ interface Sequence {
 }
 
 interface Shot {
-  provider: "mapillary" | "google";
+  provider: "mapillary" | "google" | "kartaview";
+  providerLabel?: string;
   imageUrl: string;
   capturedAt: string | null;
   distanceM: number;
@@ -193,6 +194,7 @@ export default function StreetView({ lat, lon, panelOpen = false, onMove, onClos
       setShotLoading(true);
       setShot({
         provider: parent.provider,
+        providerLabel: parent.providerLabel,
         attribution: parent.attribution,
         licence: parent.licence,
         note: parent.note,
@@ -309,7 +311,11 @@ export default function StreetView({ lat, lon, panelOpen = false, onMove, onClos
           <div className="flex items-center gap-1.5 text-[10px] text-foam">
             <span className={`h-1.5 w-1.5 rounded-full ${shot?.isPano && !forceFlat ? "bg-aqua" : "bg-sky"}`} />
             {shot ? (shot.isPano && !forceFlat ? "360° street view" : "Street photo · flat") : "Street view"}
-            {shot ? <span className="text-mist/50">· {shot.provider === "mapillary" ? "Mapillary" : "Street View"}</span> : null}
+            {shot ? (
+              <span className="text-mist/50">
+                · {shot.providerLabel ?? (shot.provider === "mapillary" ? "Mapillary" : shot.provider === "kartaview" ? "KartaView" : "Street View")}
+              </span>
+            ) : null}
           </div>
           {shot ? (
             <div className="tabular text-[9px] text-mist/60">
