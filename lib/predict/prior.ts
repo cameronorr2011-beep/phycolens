@@ -3,9 +3,12 @@
  *
  * The index is built at build time by scripts/fetch-occurrences.mjs and shipped
  * as data/occurrence-clusters.json: 476 clusters of GBIF/OBIS records for the
- * target genera, each with a per-genus count and a generation date. A click does
- * not call GBIF at all — it reads this file, so ranking stays inside the time
- * budget and the same point always gives the same answer.
+ * target genera, each with a per-genus count and a generation date. The prior
+ * reads the cleaned per-genus counts (duplicate taxon-cell-day rows,
+ * genus-or-higher records and bad coordinates removed by
+ * lib/occurrence-quality.ts), not the raw harvest that the map dots show. A click
+ * does not call GBIF at all — it reads this file, so ranking stays inside the
+ * time budget and the same point always gives the same answer.
  *
  * Records measure sampling effort as much as abundance. Every consumer of this
  * module has to say so, and this one says it in `note`.
@@ -40,7 +43,7 @@ export function priorFor(lat: number, lon: number, names: Record<string, string>
     if (distanceKm <= 100) fraction.within100Km += 1;
     if (distanceKm <= 25) fraction.within25Km += 1;
 
-    for (const [targetKey, records] of Object.entries(cluster.genera ?? {})) {
+    for (const [targetKey, records] of Object.entries(cluster.quality?.genusCounts ?? cluster.genera ?? {})) {
       if (!records) continue;
       const entry = byTarget[targetKey] ?? { targetKey, records: 0, nearestKm: null };
       entry.records += records;
@@ -69,7 +72,7 @@ export function priorFor(lat: number, lon: number, names: Record<string, string>
       generatedAt: EVIDENCE_META.generatedAt,
       source: "GBIF and OBIS occurrence records, clustered at build time (data/occurrence-clusters.json)",
       fraction,
-      note: `The prior reads ${EVIDENCE.length} cached clusters globally and counts the target-genus records inside 25, 100 and 250 km. It is a sampling-effort map, not an abundance map, and it covers the ten genera in lib/genera.ts — a genus with no cluster has no prior here, which is shown as a gap rather than scored as zero.`,
+      note: `The prior reads ${EVIDENCE.length} cached clusters globally and counts the cleaned target-genus records inside 25, 100 and 250 km. Cleaning removes duplicate taxon-cell-day rows, genus-or-higher records and records with coordinate problems, so these numbers are lower than the raw harvest counts on the map dots. It is a sampling-effort map, not an abundance map, and it covers the ten genera in lib/genera.ts — a genus with no cleaned record has no prior here, which is shown as a gap rather than scored as zero.`,
     },
   };
 }

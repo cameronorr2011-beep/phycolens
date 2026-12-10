@@ -3,6 +3,8 @@ import { clamp, dayLengthHours, round, seasonDays } from "./geo";
 import { riskGuidance } from "./risk";
 import { modelConfidence, type ConfidenceInput } from "./confidence";
 import { nearestEvidence } from "./evidence";
+import { occurrenceEvidenceSubscore } from "./occurrence-quality";
+import type { SamplingEffort } from "./occurrence-quality";
 import { parSubscore, type ParReading } from "./par";
 import { INDEX_LABEL, INDEX_NOTE } from "./index-label";
 
@@ -57,7 +59,10 @@ const ENVIRONMENT_WEIGHTS = [
 
 interface EvidenceView {
   distanceKm: number;
+  /** Cleaned records in the cell window (duplicates, genus-only and bad coordinates removed). */
   records: number;
+  /** Raw records in the same window, before cleaning. */
+  rawRecords: number;
   datasets: number;
   generaCount: number;
   genusMap: Record<string, number>;
@@ -68,6 +73,8 @@ interface EvidenceView {
   salinityObs: number;
   waterTempC: number | null;
   tempObs: number;
+  /** Effort in the cell and its eight neighbours, from lib/occurrence-quality.ts. */
+  quality: SamplingEffort | null;
 }
 
 interface Resolved {
@@ -121,8 +128,9 @@ export function assess(input: AssessInput): Assessment {
   const evidence: EvidenceView | null = site
     ? {
         distanceKm: 0,
-        records: site.records ?? 0,
-        datasets: site.datasetCount ?? 0,
+        records: site.quality ? site.quality.records : site.records ?? 0,
+        rawRecords: site.records ?? 0,
+        datasets: site.quality ? site.quality.datasets : site.datasetCount ?? 0,
         generaCount: Object.keys(site.genera ?? {}).length,
         genusMap: site.genera ?? {},
         latestYear: site.latestYear ?? null,
@@ -132,12 +140,14 @@ export function assess(input: AssessInput): Assessment {
         salinityObs: site.salinityObs ?? 0,
         waterTempC: site.observedTempC ?? null,
         tempObs: site.tempObs ?? 0,
+        quality: site.quality ?? null,
       }
     : nearest
       ? {
           distanceKm: nearest.distanceKm,
-          records: nearest.cluster.records,
-          datasets: nearest.cluster.datasetCount,
+          records: nearest.cluster.quality ? nearest.cluster.quality.records : nearest.cluster.records,
+          rawRecords: nearest.cluster.records,
+          datasets: nearest.cluster.quality ? nearest.cluster.quality.datasets : nearest.cluster.datasetCount,
           generaCount: Object.keys(nearest.cluster.genera).length,
           genusMap: nearest.cluster.genera,
           latestYear: nearest.cluster.latestYear,
@@ -147,6 +157,7 @@ export function assess(input: AssessInput): Assessment {
           salinityObs: nearest.cluster.salinityObs,
           waterTempC: nearest.cluster.waterTempC,
           tempObs: nearest.cluster.waterTempObs,
+          quality: nearest.cluster.quality ?? null,
         }
       : null;
 
@@ -280,12 +291,18 @@ export function assess(input: AssessInput): Assessment {
   const accessSub = clamp(0.42 * elevFactor + 0.38 * proximityFactor + 0.2 * waterFactor, 0.05, 1);
 
   // ---- strain lane ---------------------------------------------------------
-  const recordScore = evidence ? clamp(Math.log10(1 + evidence.records) / Math.log10(1 + 120)) : 0;
-  const datasetScore = evidence ? clamp(evidence.datasets / 4) : 0;
+  // Occurrence evidence reads the cleaned count, the distinct datasets and the
+  // published effort factor for the cell window. Raw record counts never enter
+  // the index: they would reward a repeated survey more than a real habitat.
   const nowYear = new Date().getUTCFullYear();
-  const recencyScore = evidence?.latestYear ? clamp(1 - Math.max(0, nowYear - evidence.latestYear) / 20) : 0;
-  const proximity = evidence ? clamp(1 - evidence.distanceKm / 300, 0.12, 1) : 0;
-  const evidenceSub = clamp((0.58 * recordScore + 0.27 * datasetScore + 0.15 * recencyScore) * (0.45 + 0.55 * proximity));
+  const evidenceSub = occurrenceEvidenceSubscore({
+    records: evidence?.records ?? 0,
+    datasets: evidence?.datasets ?? 0,
+    latestYear: evidence?.latestYear ?? null,
+    nowYear,
+    distanceKm: evidence?.distanceKm ?? null,
+    effortFactor: evidence?.quality?.factor ?? null,
+  });
 
   const extremeSal = salinity.value == null ? 0.2 : clamp((salinity.value - 40) / 240);
   const extremeTemp = temperature.value == null ? 0.15 : clamp((temperature.value - 28) / 35);
@@ -357,11 +374,11 @@ export function assess(input: AssessInput): Assessment {
       STRAIN_WEIGHTS[0],
       LANE_WEIGHTS.strain,
       evidence
-        ? `${evidence.records} records, ${evidence.datasets} datasets, ${evidence.distanceKm === 0 ? "at site" : `${round(evidence.distanceKm, 0)} km away`}`
+        ? `${evidence.records} cleaned records (${Math.max(0, evidence.rawRecords - evidence.records)} removed), ${evidence.datasets} datasets, effort ${evidence.quality?.factor ?? "n/a"}, ${evidence.distanceKm === 0 ? "at site" : `${round(evidence.distanceKm, 0)} km away`}`
         : "no records within 300 km",
       evidenceSub,
       "measured",
-      "Occurrence records measure sampling effort as much as abundance — read this as 'someone looked here', not 'this is a bloom'.",
+      "Occurrence records measure sampling effort as much as abundance. Records are cleaned first (duplicates, genus-only and bad coordinates removed) and the term is discounted by effort in the cell and its eight neighbours — read this as 'someone looked here thoroughly', not 'this is a bloom'.",
     ),
     partOf(
       STRAIN_WEIGHTS[1],
@@ -439,13 +456,23 @@ export function assess(input: AssessInput): Assessment {
     index: occIndex,
     scale: 10,
     note: evidence
-      ? "Has this genus actually been recorded here? Built from GBIF and OBIS record counts, dataset count, dates and distance to the nearest recorded cluster. Sampling effort, not abundance."
+      ? "Has this genus actually been recorded here, after cleaning? Duplicate taxon-cell-day records, genus-only records and records with coordinate problems are removed, then the count is discounted by sampling effort in the cell and its eight neighbours. Sampling effort, not abundance."
       : "No GBIF or OBIS record of a target genus within 300 km. That is a sampling gap, not proof that nothing lives here.",
     parts: [
       {
-        label: "Records within 300 km",
-        value: evidence ? `${evidence.records}` : "0",
+        label: "Records after cleaning",
+        value: evidence ? `${evidence.records} of ${evidence.rawRecords}` : "0",
         state: "measured",
+      },
+      {
+        label: "Removed (duplicate, genus, coordinates)",
+        value: evidence ? `${Math.max(0, evidence.rawRecords - evidence.records)}` : "0",
+        state: "measured",
+      },
+      {
+        label: "Sampling effort factor",
+        value: evidence?.quality ? `${evidence.quality.factor} of 1 · ${evidence.quality.cells} cell${evidence.quality.cells === 1 ? "" : "s"}` : "not available",
+        state: evidence?.quality ? "measured" : "missing",
       },
       {
         label: "Distinct datasets",
@@ -468,13 +495,16 @@ export function assess(input: AssessInput): Assessment {
   const evidencePayload = {
     kind: (site?.kind ?? (evidence ? "data" : "community")) as NonNullable<SitePayload["kind"]>,
     sources: site?.sources ?? [],
-    records: evidence && evidence.distanceKm <= 30 ? evidence.records : 0,
+    records: evidence && evidence.distanceKm <= 30 ? evidence.rawRecords : 0,
     datasetCount: evidence && evidence.distanceKm <= 30 ? evidence.datasets : 0,
     latestYear: evidence?.latestYear ?? null,
     radiusKm: evidence?.radiusKm ?? null,
     salinityObs: evidence?.salinityObs ?? 0,
     tempObs: evidence?.tempObs ?? 0,
     genera: evidence?.genusMap ?? {},
+    // Confidence reads the cleaned effort, so a duplicated or thin cluster cannot
+    // earn high confidence from its raw record count.
+    quality: evidence && evidence.distanceKm <= 30 ? evidence.quality ?? null : null,
   };
   const evidenceConfidence = modelConfidence(evidencePayload as ConfidenceInput);
 
@@ -487,7 +517,7 @@ export function assess(input: AssessInput): Assessment {
     index: evidenceConfidence.model,
     scale: 100,
     note:
-      "How good are the inputs? Record density, source diversity, freshness, spatial precision, and how much of the score weight is measured rather than modelled or a proxy. This is confidence in the inputs, not in the habitat.",
+      "How good are the inputs? Record density after cleaning, source diversity, freshness, spatial precision, sampling effort, and how much of the score weight is measured rather than modelled or a proxy. This is confidence in the inputs, not in the habitat.",
     parts: [
       {
         label: "Measured share of score weight",
@@ -495,11 +525,16 @@ export function assess(input: AssessInput): Assessment {
         state: "measured",
       },
       {
+        label: "Sampling effort factor",
+        value: evidence?.quality ? `${evidence.quality.factor} of 1 · ${evidence.quality.datasetsPerCell} datasets per cell` : "no cleaned effort available",
+        state: evidence?.quality ? "measured" : "missing",
+      },
+      {
         label: "Modelled or proxy weight",
         value: `${100 - Math.round(measuredWeight)}/100 points`,
         state: "measured",
       },
-      { label: "Record density", value: `${evidence?.records ?? 0} records in the nearest cluster`, state: "measured" },
+      { label: "Record density", value: `${evidence?.records ?? 0} cleaned records in the cell window`, state: "measured" },
       { label: "Source diversity", value: `${evidence?.datasets ?? 0} distinct datasets`, state: "measured" },
       {
         label: "Freshness",
@@ -534,6 +569,7 @@ export function assess(input: AssessInput): Assessment {
     `${INDEX_LABEL} is a weighted heuristic from 0 to 10, not a probability. 8/10 is not an 80% chance of anything.`,
     "Environmental suitability, occurrence evidence and evidence confidence are shown separately on purpose; they can disagree.",
     "Occurrence records reflect where people sampled, not where algae are abundant; remote habitats are systematically under-recorded.",
+    "The cached occurrence index is cleaned before scoring: duplicate taxon-cell-day records, genus-only records and records with coordinate problems are removed, and occurrence evidence and evidence confidence are discounted by sampling effort in the cell and its eight neighbours.",
     "Genus niche ranges are literature priors used as plausibility filters, not local measurements.",
     "pH is not scored: no pH dataset is connected, so the field reads 'data unavailable' rather than a default value.",
   ];
@@ -618,13 +654,15 @@ export function assess(input: AssessInput): Assessment {
     },
     {
       variable: "Occurrence records",
-      value: evidence ? `${evidence.records}` : "0",
+      value: evidence ? `${evidence.records} cleaned of ${evidence.rawRecords}` : "0",
       unit: "records",
-      source: evidence ? `GBIF + OBIS clustered index — ${evidence.label}` : "GBIF + OBIS clustered index, nothing within 300 km",
+      source: evidence
+        ? `GBIF + OBIS clustered index — ${evidence.label}, cleaned by lib/occurrence-quality.ts (${evidence.quality ? `effort ${evidence.quality.factor} over ${evidence.quality.cells} cells` : "no cleaned effort available"})`
+        : "GBIF + OBIS clustered index, nothing within 300 km",
       state: "measured",
       timestamp: evidence?.latestYear != null ? `${evidence.latestYear}` : null,
       weight: 26,
-      note: "18 points of occurrence evidence plus 8 points of sampling gap. Sampling effort, not abundance.",
+      note: "18 points of occurrence evidence plus 8 points of sampling gap. Duplicates, genus-level records and bad coordinates are removed; the count is discounted by effort, not by abundance.",
     },
     {
       variable: "Solar season",
@@ -670,10 +708,13 @@ export function assess(input: AssessInput): Assessment {
       ? {
           distanceKm: round(evidence.distanceKm, 1),
           records: evidence.records,
+          rawRecords: evidence.rawRecords,
+          duplicatesRemoved: Math.max(0, evidence.rawRecords - evidence.records),
           datasets: evidence.datasets,
           genera: evidence.generaCount,
           latestYear: evidence.latestYear,
           label: evidence.label,
+          effort: evidence.quality,
         }
       : null,
     par: {
@@ -729,8 +770,10 @@ function buildSummary(args: {
     `${INDEX_LABEL} ${score.toFixed(1)}/10 — a weighted heuristic, not a probability. Environmental suitability ${environment.index == null ? "unavailable" : `${environment.index.toFixed(1)}/10`}, occurrence evidence ${occurrence.index == null ? "unavailable" : `${occurrence.index.toFixed(1)}/10`}, evidence confidence ${confidence.index ?? "unavailable"}/100.`,
   );
   if (salinity.value != null) bits.push(`Water is about ${salinity.value} PSU at ${temperature.value != null ? `${round(temperature.value, 1)} °C` : "an unknown temperature"}.`);
-  if (evidence && evidence.records > 0) {
-    bits.push(`${evidence.records} algal records (${evidence.datasets} datasets) sit ${evidence.distanceKm < 1 ? "at this point" : `${round(evidence.distanceKm, 0)} km away`}.`);
+  if (evidence && evidence.rawRecords > 0) {
+    bits.push(
+      `${evidence.records} cleaned algal records of ${evidence.rawRecords} raw (${evidence.datasets} datasets) sit ${evidence.distanceKm < 1 ? "at this point" : `${round(evidence.distanceKm, 0)} km away`}.`,
+    );
   } else {
     bits.push("No algal occurrence records were found within 300 km, so this is a discovery-style bet rather than a confirmed habitat.");
   }

@@ -1,5 +1,6 @@
 import type { Confidence, ConfidencePart, RatingSummary, SitePayload } from "./types";
 import { clamp, round } from "./geo";
+import { effortAdjustedValue } from "./occurrence-quality";
 
 /**
  * Documented confidence formulas. Both halves are computed separately and shown
@@ -23,26 +24,38 @@ import { clamp, round } from "./geo";
  *   One anonymous rater therefore lands near 21, not near 90.
  *   No raters at all gives 0 community confidence.
  *
+ * SAMPLING EFFORT — the record and dataset halves are multiplied by the effort
+ * factor from lib/occurrence-quality.ts (0.25–1). A site with no cleaned
+ * evidence (`quality` absent) keeps a factor of 1. A well-sampled bay cannot
+ * reach high confidence from repeated records of the same taxon in one cell on
+ * one day, and a thin sample cannot reach it at all.
+ *
  * OVERALL = 0.65 × model + 0.35 × community.
  */
 export type ConfidenceInput = Pick<
   SitePayload,
-  "kind" | "records" | "datasetCount" | "latestYear" | "radiusKm" | "salinityObs" | "tempObs" | "sources"
+  "kind" | "records" | "datasetCount" | "latestYear" | "radiusKm" | "salinityObs" | "tempObs" | "sources" | "quality"
 >;
 
 export function modelConfidence(payload: ConfidenceInput, ratingSummary?: RatingSummary): Confidence {
   const nowYear = new Date().getUTCFullYear();
-  const records = payload.records ?? 0;
-  const datasets = payload.datasetCount ?? 0;
+  const quality = payload.quality ?? null;
+  const effortFactor = quality ? clamp(quality.factor) : 1;
+  const records = quality ? quality.records : payload.records ?? 0;
+  const rawRecords = payload.records ?? 0;
+  const datasets = quality ? quality.datasets : payload.datasetCount ?? 0;
   const latest = payload.latestYear ?? null;
   const radius = payload.radiusKm ?? null;
   const salObs = payload.salinityObs ?? 0;
   const tempObs = payload.tempObs ?? 0;
 
-  const recordsValue = clamp(Math.log10(1 + records) / Math.log10(151));
+  const recordsValue = effortAdjustedValue(Math.log10(1 + records) / Math.log10(151), effortFactor);
   const isEditorial = payload.kind === "editorial";
   const citedRefs = payload.sources?.length ?? 0;
-  const sourcesValue = isEditorial ? clamp(citedRefs / 3) : clamp(datasets / 4);
+  const sourcesValue = isEditorial ? clamp(citedRefs / 3) : effortAdjustedValue(datasets / 4, effortFactor);
+  const effortNote = quality
+    ? `Effort factor ${quality.factor} from ${quality.records} cleaned record${quality.records === 1 ? "" : "s"} in ${quality.cells} cell${quality.cells === 1 ? "" : "s"} across ${quality.datasets} dataset${quality.datasets === 1 ? "" : "s"}; ${Math.max(0, rawRecords - quality.records)} duplicate or unusable record${rawRecords - quality.records === 1 ? "" : "s"} removed.`
+    : null;
   const recencyValue = latest ? clamp(1 - Math.max(0, nowYear - latest) / 15) : 0;
   const resolutionValue = radius == null ? 0.9 : clamp(1 - (radius - 1) / 120);
   const measurementValue = clamp((salObs + tempObs) / 8);
@@ -54,7 +67,9 @@ export function modelConfidence(payload: ConfidenceInput, ratingSummary?: Rating
       weight: 35,
       value: round(recordsValue, 3),
       contribution: round(35 * recordsValue, 1),
-      detail: `${records} georeferenced record${records === 1 ? "" : "s"} in this cluster`,
+      detail: quality
+        ? `${records} cleaned record${records === 1 ? "" : "s"} in the cell window (${effortNote})`
+        : `${records} georeferenced record${records === 1 ? "" : "s"} in this cluster`,
     },
     {
       key: "sources",
@@ -64,7 +79,8 @@ export function modelConfidence(payload: ConfidenceInput, ratingSummary?: Rating
       contribution: round(20 * sourcesValue, 1),
       detail: isEditorial
         ? `${citedRefs} cited reference${citedRefs === 1 ? "" : "s"} (no occurrence records)`
-        : `${datasets} independent dataset${datasets === 1 ? "" : "s"} (GBIF/OBIS collections)`,
+        : `${datasets} independent dataset${datasets === 1 ? "" : "s"} (GBIF/OBIS collections)` +
+          (quality ? `, discounted by effort factor ${quality.factor} (${quality.datasetsPerCell} per occupied cell)` : ""),
     },
     {
       key: "recency",

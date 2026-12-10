@@ -96,6 +96,10 @@ export interface GbifOccurrence {
   targetKey: string;
   scientificName: string | null;
   genus: string | null;
+  /** GBIF taxonRank, used by lib/occurrence-quality.ts to drop coarse records. */
+  taxonRank: string | null;
+  /** GBIF issue codes, when GBIF returns them. */
+  issues: string[] | null;
   lat: number;
   lon: number;
   eventDate: string | null;
@@ -226,6 +230,8 @@ function toOccurrence(raw: any, targetKey: string): GbifOccurrence | null {
     targetKey,
     scientificName: typeof raw.scientificName === "string" ? raw.scientificName : null,
     genus: typeof raw.genus === "string" ? raw.genus : null,
+    taxonRank: typeof raw.taxonRank === "string" ? raw.taxonRank : null,
+    issues: Array.isArray(raw.issues) ? raw.issues.filter((issue: unknown) => typeof issue === "string") : null,
     lat,
     lon,
     eventDate: typeof raw.eventDate === "string" ? raw.eventDate : null,

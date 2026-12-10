@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { fetchGbifOccurrences } from "@/lib/gbif-live";
-import { bboxAreaKm2, bboxSizeKm, parseBBox } from "@/lib/sources";
+import { bboxAreaKm2, bboxCenter, bboxSizeKm, parseBBox } from "@/lib/sources";
+import { cleanOccurrences, effortAround } from "@/lib/occurrence-quality";
 import { fingerprint, rateLimit } from "@/lib/api";
 import { cacheControlFor, isFreshRequest, liveFreshness, lookupPrecomputed, precomputedSourceResult } from "@/lib/precomputed";
 import type { PrecomputedHit } from "@/lib/precomputed";
@@ -71,6 +72,33 @@ export async function GET(request: Request) {
   }
 
   const data = result.data;
+  // Clean the records this call actually returned, then measure effort in the
+  // cell and its eight neighbours. The counts below therefore answer "what is
+  // usable evidence here", not "how many rows did GBIF send".
+  const cleaned = cleanOccurrences(
+    data.records.map((record) => ({
+      src: "GBIF",
+      genus: record.genus ?? record.targetKey,
+      taxonRank: record.taxonRank,
+      scientificName: record.scientificName,
+      lat: record.lat,
+      lon: record.lon,
+      eventDate: record.eventDate,
+      year: record.year,
+      datasetKey: record.datasetKey,
+      issues: record.issues,
+    })),
+  );
+  const center = bboxCenter(parsed.bbox);
+  const effort = effortAround(cleaned.records, center.lat, center.lon);
+  const quality = {
+    ...effort,
+    rawRecords: data.records.length,
+    cleanedRecords: cleaned.records.length,
+    cleaning: cleaned.report,
+    note:
+      "Applied to the records returned by this call, not to GBIF's full match count. Effort is counted in the box centre's cell and its eight neighbours, so a record far from the centre is not counted.",
+  };
   const emptyReason =
     data.count > 0
       ? null
@@ -82,7 +110,13 @@ export async function GET(request: Request) {
     {
       occurrences: data,
       meta: result.meta,
-      warnings: result.warnings,
+      warnings: [
+        ...result.warnings,
+        `Records cleaned: ${cleaned.report.kept} of ${cleaned.report.input} kept ` +
+          `(${cleaned.report.dropped.coordinate} coordinate problems, ${cleaned.report.dropped.coarseRank} genus-or-higher, ` +
+          `${cleaned.report.dropped.duplicate} duplicates in ${cleaned.report.duplicateGroups} taxon-cell-day groups).`,
+      ],
+      quality,
       mode: "live",
       emptyReason,
       freshness: liveFreshness([{ source: "gbif", fetchedAt: result.meta.fetchedAt, cached: result.meta.cached }], result.meta.fetchedAt),

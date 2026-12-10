@@ -339,7 +339,7 @@ async function runPrediction(lat: number, lon: number, budget: SubrequestBudget,
   addInput({
     key: "prior",
     label: "GBIF occurrence prior",
-    display: `${prior.total} target-genus records within 250 km`,
+    display: `${prior.total} cleaned target-genus records within 250 km`,
     value: prior.total,
     unit: "records",
     weight: 22,
@@ -469,13 +469,9 @@ async function runPrediction(lat: number, lon: number, budget: SubrequestBudget,
         ? "A dry point is not ranked, so there is no occurrence evidence to show."
         : "Has this genus actually been recorded here? From the cached GBIF + OBIS index within 250 km. Record counts measure sampling effort, not abundance.",
       parts: [
-        { label: "Target-genus records within 250 km", value: `${prior.total}`, state: "measured" },
+        { label: "Cleaned target-genus records within 250 km", value: `${prior.total}`, state: "measured" },
         { label: "Genera with records here", value: `${prior.section.taxa.length}`, state: "measured" },
-        {
-          label: "Share within 25 km",
-          value: `${Math.round((prior.section.fraction.within25Km ?? 0) * 100)}%`,
-          state: "measured",
-        },
+        { label: "Clusters within 25 km", value: `${prior.section.fraction.within25Km ?? 0}`, state: "measured" },
         { label: "Index generated", value: prior.section.generatedAt.slice(0, 10), state: "measured" },
       ],
     },
@@ -501,7 +497,7 @@ async function runPrediction(lat: number, lon: number, budget: SubrequestBudget,
   if (dry) notes.push("A dry click produces no habitat score and no taxon ranking. That is the whole answer.");
   if (water.section.status === "near-water") notes.push("The score is for the nearest water body, not for the clicked point on land.");
   if (water.section.status === "incomplete") notes.push("One or more water checks failed. A failed check is not evidence of dry land, so no score is produced.");
-  notes.push(`The prior counts ${prior.total} target-genus records within 250 km from a cached index generated ${prior.section.generatedAt.slice(0, 10)}; it is sampling effort, not abundance.`);
+  notes.push(`The prior counts ${prior.total} cleaned target-genus records within 250 km from a cached index generated ${prior.section.generatedAt.slice(0, 10)}; duplicates, genus-only rows and bad coordinates are removed first. It is sampling effort, not abundance.`);
   notes.push("Every taxon score uses the same water, temperature and prior inputs. Taxon trait ranges come from the cited statements in data/species/*.json, never from a default.");
   notes.push(`Light is modelled PAR (${par.method === "nasa-power" ? "NASA POWER, CERES SYN1deg" : par.method === "shortwave-fraction" ? "0.45 × Open-Meteo shortwave" : "unavailable"}), not UV. pH is not scored: no pH dataset is connected.`);
   if (tempC != null && tempC < 8) {

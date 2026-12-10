@@ -11,6 +11,7 @@
  * counts and years are all direct aggregates of the harvest.
  */
 import { readFile, writeFile } from "node:fs/promises";
+import { cleanOccurrences, countInWindow, effortAround } from "../lib/occurrence-quality.ts";
 
 const CLUSTER_KM = 55;
 const MAP_SITE_MIN_RECORDS = 4;
@@ -109,6 +110,25 @@ const editorial = JSON.parse(await readFile("data/editorial-sites.json", "utf8")
 const records = raw.records;
 console.log(`Raw records: ${records.length} (generated ${raw.generatedAt})`);
 
+// Position of each raw record, so a cleaned record can be traced back to the
+// cluster it belongs to. Clustering itself still runs on the raw records.
+records.forEach((record, index) => {
+  record.sourceIndex = index;
+});
+
+// --- occurrence-data quality, one shared pass -------------------------------
+// Every cluster and site below is scored from this cleaned set: coordinate
+// problems and genus-only records removed, then one record per taxon-cell-day.
+// Clustering still runs on the raw records so cluster geometry, names and site
+// slugs stay stable; the cleaned effort travels beside the raw counts.
+const cleaned = cleanOccurrences(records);
+const qualityReport = cleaned.report;
+console.log(
+  `Cleaned: kept ${qualityReport.kept} of ${qualityReport.input} — ` +
+    `${qualityReport.dropped.coordinate} coordinate problems, ${qualityReport.dropped.coarseRank} genus-or-higher, ` +
+    `${qualityReport.dropped.duplicate} duplicates in ${qualityReport.duplicateGroups} taxon-cell-day groups`,
+);
+
 // --- greedy spatial clustering on the densest cells first -------------------
 const buckets = new Map();
 for (const r of records) {
@@ -135,6 +155,7 @@ for (const rec of ordered) {
       lon: rec.lon,
       records: 0,
       genera: {},
+      members: [],
       countries: {},
       regions: {},
       datasets: {},
@@ -151,6 +172,7 @@ for (const rec of ordered) {
     hit = clusters[clusters.length - 1];
   }
   hit.records += 1;
+  hit.members.push(rec.sourceIndex);
   hit.genera[rec.genus] = (hit.genera[rec.genus] || 0) + 1;
   if (rec.country) hit.countries[rec.country] = (hit.countries[rec.country] || 0) + 1;
   const cr = cleanRegion(rec.region);
@@ -180,10 +202,23 @@ const evidence = clusters
     const genusCounts = Object.fromEntries(Object.entries(c.genera).sort((a, b) => b[1] - a[1]));
     const primaryGenus = Object.keys(genusCounts)[0];
     const datasetIds = Object.keys(c.datasets);
+    // Cleaned records that belong to this cluster. Each raw record sits in one
+    // cluster, so summing these per-genus counts across nearby clusters does not
+    // count a record twice; the raw `genera` map stays for the map dots.
+    const members = new Set(c.members);
+    const cleanedGenus = {};
+    for (const record of cleaned.records) {
+      if (!members.has(record.index)) continue;
+      cleanedGenus[record.genus] = (cleanedGenus[record.genus] || 0) + 1;
+    }
+    const cleanedGenusCounts = Object.fromEntries(Object.entries(cleanedGenus).sort((a, b) => b[1] - a[1]));
+    // Effort in this cluster's cell and its eight neighbours, over cleaned records.
+    const effort = effortAround(cleaned.records, c.lat, c.lon);
     return {
       lat: Math.round(c.lat * 1e4) / 1e4,
       lon: Math.round(c.lon * 1e4) / 1e4,
       records: c.records,
+      quality: { ...effort, rawRecords: countInWindow(records, c.lat, c.lon), genusCounts: cleanedGenusCounts },
       radiusKm: Math.max(1, Math.round(c.maxDistKm)),
       genera: genusCounts,
       primaryGenus,
@@ -207,7 +242,11 @@ const evidence = clusters
 
 await writeFile(
   "data/occurrence-clusters.json",
-  JSON.stringify({ generatedAt: new Date().toISOString(), clusterRadiusKm: CLUSTER_KM, count: evidence.length, clusters: evidence }, null, 0),
+  JSON.stringify(
+    { generatedAt: new Date().toISOString(), clusterRadiusKm: CLUSTER_KM, count: evidence.length, quality: qualityReport, clusters: evidence },
+    null,
+    0,
+  ),
 );
 console.log(`Evidence clusters: ${evidence.length}`);
 
@@ -254,6 +293,9 @@ const sites = evidence
       records: c.records,
       recordSources: c.sources,
       datasetCount: c.datasetCount,
+      // The per-genus cleaned counts are read from the cluster index only, so a
+      // site copy would ship kilobytes nobody reads.
+      quality: { ...c.quality, genusCounts: undefined },
       firstYear: c.earliestYear,
       latestYear: c.latestYear,
       observedSalinityPsu: c.salinityPsu,

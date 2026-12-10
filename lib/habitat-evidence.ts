@@ -9,8 +9,13 @@
  * missing with the reason.
  *
  * CONFIDENCE — deliberately simple and published:
- *   GBIF occurrence records .... 40   (10 when GBIF answered with zero records:
- *                                      weak negative evidence, not absence)
+ *   GBIF occurrence records .... 40   (10 when GBIF answered with zero usable
+ *                                      records after cleaning: weak negative
+ *                                      evidence, not absence)
+ *   The GBIF half reads the cleaned record list from lib/occurrence-quality.ts:
+ *   duplicate taxon-cell-day rows, genus-or-higher identifications and records
+ *   with coordinate problems are removed first, and the cleaning totals are
+ *   printed beside the value.
  *   USGS water measurements .... 35   (only when at least one value came back)
  *   Sentinel-2 window indices ... 25   (only when the window had usable pixels)
  *   Sum of the sources that produced values, so 3 real sources = 100 and a
@@ -22,6 +27,7 @@ import { bboxAround, bboxSizeKm, isIsoDay, isoDay, sourceError } from "./sources
 import type { BBox, SourceError, SourceKey, SourceResult } from "./sources";
 import { fetchGbifOccurrences } from "./gbif-live";
 import type { GbifAreaResult } from "./gbif-live";
+import { cleanOccurrences } from "./occurrence-quality";
 import { fetchUsgsWater } from "./usgs-water";
 import type { UsgsWaterResult } from "./usgs-water";
 import { fetchSentinelArea } from "./sentinel2";
@@ -134,6 +140,33 @@ export async function assessHabitat(input: HabitatInput): Promise<HabitatEvidenc
     fetchSentinelArea({ bbox, from, to, maxCloudPct: input.maxCloudPct }),
   ]);
 
+  // ---- cleaning -----------------------------------------------------------
+  // One shared pass over the records GBIF returned. A row that repeats a taxon
+  // in the same cell on the same day, names only a genus, or carries a
+  // coordinate problem is not counted as evidence here.
+  const cleanedOccurrences = occurrences.ok
+    ? cleanOccurrences(
+        occurrences.data.records.map((record) => ({
+          src: "GBIF",
+          genus: record.genus ?? record.targetKey,
+          taxonRank: record.taxonRank,
+          scientificName: record.scientificName,
+          lat: record.lat,
+          lon: record.lon,
+          eventDate: record.eventDate,
+          year: record.year,
+          datasetKey: record.datasetKey,
+          issues: record.issues,
+        })),
+      )
+    : null;
+  const cleanCount = cleanedOccurrences?.records.length ?? 0;
+  const cleaningNote = cleanedOccurrences
+    ? `${cleanedOccurrences.report.kept} of ${cleanedOccurrences.report.input} records kept after cleaning ` +
+      `(${cleanedOccurrences.report.dropped.coordinate} coordinate problems, ${cleanedOccurrences.report.dropped.coarseRank} genus-or-higher, ` +
+      `${cleanedOccurrences.report.dropped.duplicate} duplicates in ${cleanedOccurrences.report.duplicateGroups} taxon-cell-day groups).`
+    : null;
+
   // ---- outcomes ----------------------------------------------------------
   const outcomes: SourceOutcome[] = [];
 
@@ -142,11 +175,13 @@ export async function assessHabitat(input: HabitatInput): Promise<HabitatEvidenc
       ? {
           source: "gbif",
           label: occurrences.meta.label,
-          status: occurrences.data.records.length > 0 ? "data" : "answered_no_data",
+          status: cleanCount > 0 ? "data" : "answered_no_data",
           summary:
-            occurrences.data.records.length > 0
-              ? `${occurrences.data.records.length} occurrence record(s) of the target genera, from ${occurrences.data.datasetCount} dataset(s)${occurrences.data.latestYear ? `, most recent ${occurrences.data.latestYear}` : ""}.`
-              : `GBIF matched 0 target-genus records inside the searched box${occurrences.data.skippedTaxa.length ? ` (${occurrences.data.skippedTaxa.length} name(s) not queried, see the result)` : ""}.`,
+            cleanCount > 0
+              ? `${cleanCount} usable occurrence record(s) of the target genera after cleaning, from ${occurrences.data.datasetCount} dataset(s)${occurrences.data.latestYear ? `, most recent ${occurrences.data.latestYear}` : ""}. ${cleaningNote}`
+              : occurrences.data.records.length > 0
+                ? `GBIF returned ${occurrences.data.records.length} record(s), but none survived cleaning. ${cleaningNote} That is not evidence of the habitat.`
+                : `GBIF matched 0 target-genus records inside the searched box${occurrences.data.skippedTaxa.length ? ` (${occurrences.data.skippedTaxa.length} name(s) not queried, see the result)` : ""}.`,
           fetchedAt: occurrences.meta.fetchedAt,
           cached: occurrences.meta.cached,
           error: null,
@@ -221,14 +256,14 @@ export async function assessHabitat(input: HabitatInput): Promise<HabitatEvidenc
     const data = occurrences.data;
     values.push({
       key: "gbif.occurrenceRecords",
-      label: "Target-genus occurrence records in the box",
-      value: data.count,
+      label: "Target-genus occurrence records in the box, after cleaning",
+      value: cleanCount,
       unit: "records",
       source: "gbif",
       sourceLabel: occurrences.meta.label,
       observedAt: null,
       kind: "measured",
-      detail: `${data.matchedTotal} matched by GBIF; ${data.datasetCount} distinct dataset(s); ${data.capped ? data.cap.note : "complete for the searched box"}`,
+      detail: `${cleaningNote} ${data.matchedTotal} matched by GBIF; ${data.datasetCount} distinct dataset(s); ${data.capped ? data.cap.note : "complete for the searched box"}`,
     });
     if (data.latestYear != null) {
       values.push({
@@ -319,12 +354,12 @@ export async function assessHabitat(input: HabitatInput): Promise<HabitatEvidenc
     {
       source: "gbif",
       weight: 40,
-      credit: !occurrences.ok ? 0 : occurrences.data.records.length > 0 ? 40 : 10,
+      credit: !occurrences.ok ? 0 : cleanCount > 0 ? 40 : 10,
       reason: !occurrences.ok
         ? "GBIF did not answer, so it contributes nothing."
-        : occurrences.data.records.length > 0
-          ? `${occurrences.data.records.length} occurrence record(s) in the searched box.`
-          : "GBIF answered with zero target-genus records: weak negative evidence, so a tenth of the weight.",
+        : cleanCount > 0
+          ? `${cleanCount} usable occurrence record(s) in the searched box after cleaning. ${cleaningNote}`
+          : "GBIF answered with no usable target-genus records after cleaning: weak negative evidence, so a tenth of the weight.",
     },
     {
       source: "usgs",
@@ -383,6 +418,11 @@ export async function assessHabitat(input: HabitatInput): Promise<HabitatEvidenc
     "Every value above is copied from a source response with its own timestamp; nothing is interpolated, averaged across sources, or carried over from a nearby point.",
     "A missing value is missing, not zero: fields absent from `values` were not measured here.",
   ];
+  if (cleaningNote) {
+    caveats.push(
+      `Occurrence records are cleaned before they are counted: ${cleaningNote} Cleaning removes repeated taxon-cell-day rows, genus-or-higher identifications and records with coordinate problems, so a scored count can be much lower than the raw response.`,
+    );
+  }
   if (derived) {
     caveats.push(
       `No bounding box was supplied, so the area searched is a ±${DERIVED_BBOX_HALF_SPAN_DEG}° box (about ${Math.round(bboxKm.widthKm)} × ${Math.round(bboxKm.heightKm)} km) around the point.`,
