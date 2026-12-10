@@ -534,9 +534,48 @@ export default function MethodologyPage() {
           </p>
         </section>
 
+        <section className="mb-8 space-y-3">
+          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-mist">11. Species niche view</h2>
+          <p className="text-[12px] leading-relaxed text-mist/80">
+            The species panel answers a different question from the index: where can one species live across the world? Pick{" "}
+            <strong className="text-foam">Tisochrysis lutea</strong>, <strong className="text-foam">Nannochloropsis oculata</strong>, or any of the ten genera the
+            app already lists. The panel has its own switch for the layer and it starts off. The layer and the records are never merged into one number.
+          </p>
+          <p className="text-[12px] leading-relaxed text-mist/80">
+            <strong className="text-foam">The layer</strong> is a 5° world grid built from NOAA World Ocean Atlas 2018 annual means: sea-surface salinity and
+            sea-surface temperature, 1° decadally averaged over 1955–2017. Each 5° cell is the mean of the valid 1° surface values in its block, and a cell is kept
+            only when both fields have at least three valid values, so a coast cannot turn one pixel into a number. The third axis is the same astronomical season
+            term the index uses. The fit is the <strong className="text-foam">lowest</strong> of the three axis scores, so one failed axis cannot be hidden by two good
+            ones; a cell counts as suitable at 0.5 of 1 or more. The layer has no PAR and no nutrient proxy, because this build has no global field for either.
+          </p>
+          <p className="text-[12px] leading-relaxed text-mist/80">
+            <strong className="text-foam">The range</strong> is never invented. A species entry uses a published species-level range when one is committed: for
+            T. lutea, the profile cites 35.9 ± 4.8 g/L salinity and 21.2 ± 5.8 °C across the ocean regions where it was detected, and the panel uses mean ± 1 SE.
+            When no species range is committed, the entry uses that genus' prior from section 7 and says so. A published mean ± 1 SE describes where the alga was
+            found, not a laboratory tolerance limit.
+          </p>
+          <p className="text-[12px] leading-relaxed text-mist/80">
+            <strong className="text-foam">The records</strong> are the same cleaned GBIF and OBIS rows the rest of the app uses, drawn in a separate colour. Cleaning
+            removes duplicate taxon-cell-day rows, genus-only rows and records with coordinate problems, so the dot count is smaller than the raw harvest; the panel
+            prints both. A record is a place someone sampled. It is not an abundance estimate, and it is not proof that the species is absent anywhere else.
+          </p>
+          <p className="text-[12px] leading-relaxed text-mist/80">
+            The plain summary states three things and nothing more: the area-weighted share of assessed ocean cells that fit, the places with the most cleaned
+            records, and how many of those records fall in fitting cells. If records and layer disagree, the summary says so rather than picking a winner.
+          </p>
+          <p className="text-[11px] leading-relaxed text-mist/60">
+            Limits. The layer is an annual climate average, not today's water; a 5° cell is about 550 km across at the equator and can span a shelf, a front and
+            open ocean; a global mean cannot see upwelling, ice cover, turbidity or a local bloom. The layer does not use pH, nitrate or phosphate, because none of
+            those is connected, and it does not change the headline index or any weight. The spread of cleaned records is sampling effort, so a coast with four
+            records and a remote basin with none are not a comparison of abundance. Species records are cleaned at genus-cell-year level, so a repeated survey of one
+            place contributes one dot.
+          </p>
+        </section>
+
         <div className="border-t border-line/70 pt-4 text-[10px] text-mist/50">
-          Data: GBIF (gbif.org), OBIS (obis.org), Open-Meteo (open-meteo.com, CC BY 4.0), Esri World Imagery, AWS Terrain Tiles, OpenFreeMap/OpenStreetMap (ODbL),
-          Nominatim (ODbL), TfL JamCams, Caltrans CCTV, KartaView (CC BY-SA), Sentinel-2 L2A via Element84 Earth Search (ESA Copernicus). Build{" "}
+          Data: GBIF (gbif.org), OBIS (obis.org), Open-Meteo (open-meteo.com, CC BY 4.0), NOAA World Ocean Atlas 2018 (NCEI), Esri World Imagery, AWS Terrain Tiles,
+          OpenFreeMap/OpenStreetMap (ODbL), Nominatim (ODbL), TfL JamCams, Caltrans CCTV, KartaView (CC BY-SA), Sentinel-2 L2A via Element84 Earth Search (ESA
+          Copernicus). Build{" "}
           {EVIDENCE_META.generatedAt.slice(0, 10)}.
         </div>
       </div>

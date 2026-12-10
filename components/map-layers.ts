@@ -58,6 +58,71 @@ export function installMapLayers(map: MapLibreMap): void {
     paint: { "raster-opacity": 0, "raster-fade-duration": 0 },
   });
 
+  // Species niche: one species at a time. The fill is the 5° environment layer
+  // (WOA18 salinity and temperature plus the solar season); the dots are its
+  // cleaned occurrence records. They are separate layers with separate
+  // meanings and are never merged into one number. Both start hidden.
+  map.addSource("niche-cells", {
+    type: "geojson",
+    attribution: "Species niche: NOAA World Ocean Atlas 2018 (salinity, temperature) · records GBIF + OBIS",
+    data: { type: "FeatureCollection", features: [] },
+  });
+  map.addLayer({
+    id: "niche-fill",
+    type: "fill",
+    source: "niche-cells",
+    layout: { visibility: "none" },
+    paint: {
+      // Low alpha keeps the imagery and every other dot readable, including at
+      // 390 px, where a strong wash would hide the coast.
+      "fill-color": [
+        "interpolate",
+        ["linear"],
+        ["get", "fit"],
+        0.3,
+        "rgba(34,197,94,0)",
+        0.45,
+        "rgba(34,197,94,0.08)",
+        0.6,
+        "rgba(34,197,94,0.18)",
+        0.8,
+        "rgba(74,222,128,0.28)",
+        1,
+        "rgba(134,239,172,0.38)",
+      ],
+      "fill-outline-color": "rgba(0,0,0,0)",
+    },
+  });
+  map.addSource("niche-records", {
+    type: "geojson",
+    data: { type: "FeatureCollection", features: [] },
+  });
+  map.addLayer({
+    id: "niche-record-halo",
+    type: "circle",
+    source: "niche-records",
+    layout: { visibility: "none" },
+    paint: {
+      "circle-radius": 6,
+      "circle-color": "#c084fc",
+      "circle-opacity": 0.16,
+      "circle-blur": 1,
+    },
+  });
+  map.addLayer({
+    id: "niche-record-points",
+    type: "circle",
+    source: "niche-records",
+    layout: { visibility: "none" },
+    paint: {
+      "circle-radius": 3,
+      "circle-color": "#c084fc",
+      "circle-stroke-color": "#1b1030",
+      "circle-stroke-width": 0.8,
+      "circle-opacity": 0.95,
+    },
+  });
+
   // All 476 occurrence clusters, shown only in evidence view. They are a
   // separate layer from the 266 data-derived sites on purpose: this is the
   // fuller evidence index, including clusters too small to be a site.
