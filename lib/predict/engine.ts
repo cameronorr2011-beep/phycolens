@@ -18,6 +18,7 @@
  */
 import { fetchEnvironment } from "@/lib/env";
 import { clamp } from "@/lib/geo";
+import { temperatureSuitability } from "./temperature";
 import { lookupWater, waterTypeFrom } from "./water";
 import { readTerrain, type TerrainResult } from "./terrain";
 import { priorFor } from "./prior";
@@ -83,16 +84,6 @@ function temperatureFit(trait: TaxonTrait, tempC: number | null, tempIsProxy: bo
     value: clamp(1 - 0.6 * (distance / margin), 0.45, 1),
     reason: `${tempC.toFixed(1)} °C${where} is ${distance.toFixed(1)} °C outside its cited ${min}–${max} °C range but inside the tolerance band`,
   };
-}
-
-/** A smooth temperature preference with no hard cold cut-off. */
-function temperatureSuitability(tempC: number): number {
-  if (tempC >= 12 && tempC <= 26) return 1;
-  if (tempC > 26) return clamp(1 - (tempC - 26) / 14, 0.35, 1);
-  if (tempC >= 6) return 0.85 + (tempC - 6) * 0.025;
-  if (tempC >= 0) return 0.7 + tempC * 0.025;
-  if (tempC >= -5) return 0.6 + (tempC + 5) * 0.02;
-  return clamp(0.5 + (tempC + 5) * 0.005, 0.35, 0.6);
 }
 
 /**

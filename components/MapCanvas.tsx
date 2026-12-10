@@ -9,8 +9,9 @@ import type { Storm, WeatherLayers } from "@/lib/live/layers";
 import { compassWord } from "@/lib/live/layers";
 import { EVIDENCE, EVIDENCE_META } from "@/lib/evidence";
 import { liveStateLabel, type CameraLiveness, type LiveCamera } from "@/lib/live-cameras";
-import { FIELD_LAYERS, type FieldAnswer, type FieldBbox, type FieldLayer } from "@/lib/live/field";
+import { FIELD_LAYERS, HEATMAP_FIELD_LAYERS, isHeatmapLayer, type FieldAnswer, type FieldBbox, type FieldLayer } from "@/lib/live/field";
 import { fetchField } from "@/lib/live/field-client";
+import { HEATMAP_RAMPS, heatmapCellLabel, heatmapFeatures, heatmapGradient } from "@/lib/heatmap";
 import { useOccurrenceLayer } from "./useOccurrenceLayer";
 import { installMapLayers } from "./map-layers";
 
@@ -21,6 +22,9 @@ const FIELD_IDS: Record<FieldLayer, { source: string; layer: string }> = {
   wind: { source: "wind-field", layer: "wind-field-arrows" },
   temperature: { source: "temp-field", layer: "temp-field-labels" },
   currents: { source: "current-field", layer: "current-field-arrows" },
+  sst: { source: "sst-heat", layer: "sst-heat" },
+  chlorophyll: { source: "chlorophyll-heat", layer: "chlorophyll-heat" },
+  suitability: { source: "suitability-heat", layer: "suitability-heat" },
 };
 
 /** A dated, keyless Sentinel-2 true-colour crop pinned to a searched box. */
@@ -91,6 +95,10 @@ interface Props {
   windOn?: boolean;
   currentsOn?: boolean;
   surfaceTempOn?: boolean;
+  /** Heatmap fields. Each is independent of the arrow layers. */
+  sstHeatOn?: boolean;
+  chlorophyllHeatOn?: boolean;
+  suitabilityHeatOn?: boolean;
   /** One species' 5° environment layer and its cleaned records, drawn apart. */
   niche?: {
     cells: { lat: number; lon: number; fit: number; waterFraction: number }[];
@@ -210,6 +218,9 @@ export default function MapCanvas(props: Props) {
     wind: { status: "idle", data: null },
     temperature: { status: "idle", data: null },
     currents: { status: "idle", data: null },
+    sst: { status: "idle", data: null },
+    chlorophyll: { status: "idle", data: null },
+    suitability: { status: "idle", data: null },
   });
   const fieldAbortRef = useRef<Partial<Record<FieldLayer, AbortController>>>({});
 
@@ -858,6 +869,9 @@ export default function MapCanvas(props: Props) {
     if (props.windOn) active.push("wind");
     if (props.surfaceTempOn) active.push("temperature");
     if (props.currentsOn) active.push("currents");
+    if (props.sstHeatOn) active.push("sst");
+    if (props.chlorophyllHeatOn) active.push("chlorophyll");
+    if (props.suitabilityHeatOn) active.push("suitability");
 
     // Clear every layer that is now off before any request can start.
     const next: Record<FieldLayer, FieldState> = { ...fields };
@@ -902,14 +916,16 @@ export default function MapCanvas(props: Props) {
           try {
             const data = await fetchField(layer, bbox, zoom, controller.signal, map.getCanvas().clientWidth || 1280);
             if (cancelled || controller.signal.aborted) return;
-            const features = data.points.map((point) => ({
-              type: "Feature" as const,
-              geometry: { type: "Point" as const, coordinates: [point.lon, point.lat] },
-              properties:
-                layer === "temperature"
-                  ? { temp: point.value, label: `${Math.round(point.value)}°` }
-                  : { speed: point.value, rot: point.direction ?? 0 },
-            }));
+            const features: any[] = isHeatmapLayer(layer)
+              ? heatmapFeatures(data)
+              : data.points.map((point) => ({
+                  type: "Feature" as const,
+                  geometry: { type: "Point" as const, coordinates: [point.lon, point.lat] },
+                  properties:
+                    layer === "temperature"
+                      ? { temp: point.value, label: `${Math.round(point.value)}°` }
+                      : { speed: point.value, rot: point.direction ?? 0 },
+                }));
             const source = map.getSource(ids.source) as maplibregl.GeoJSONSource | undefined;
             source?.setData({ type: "FeatureCollection", features } as any);
             if (map.getLayer(ids.layer)) {
@@ -944,7 +960,7 @@ export default function MapCanvas(props: Props) {
     };
     // `fields` is deliberately not a dependency: this effect owns the clear.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, props.windOn, props.surfaceTempOn, props.currentsOn]);
+  }, [ready, props.windOn, props.surfaceTempOn, props.currentsOn, props.sstHeatOn, props.chlorophyllHeatOn, props.suitabilityHeatOn]);
 
   // --- bloom overlay -------------------------------------------------------
   useEffect(() => {
@@ -1148,7 +1164,12 @@ export default function MapCanvas(props: Props) {
     { layer: "temperature" as const, title: "Air temp", unit: "°C", on: props.surfaceTempOn },
     { layer: "currents" as const, title: "Currents", unit: "km/h", on: props.currentsOn },
   ].filter((entry) => entry.on);
-  const showLegend = fieldLegend.length > 0 || props.stormsOn;
+  const heatLegend = HEATMAP_FIELD_LAYERS.filter((layer) => {
+    if (layer === "sst") return Boolean(props.sstHeatOn);
+    if (layer === "chlorophyll") return Boolean(props.chlorophyllHeatOn);
+    return Boolean(props.suitabilityHeatOn);
+  }).map((layer) => ({ layer, ramp: HEATMAP_RAMPS[layer], state: fields[layer] }));
+  const showLegend = fieldLegend.length > 0 || heatLegend.length > 0 || props.stormsOn;
 
   return (
     <div
@@ -1245,9 +1266,9 @@ export default function MapCanvas(props: Props) {
       ) : null}
 
       {showLegend ? (
-        <div className="pointer-events-none absolute bottom-16 right-2 z-20 w-[150px] sm:w-[188px]">
+        <div className={`pointer-events-none absolute bottom-16 right-2 z-20 ${heatLegend.length ? "w-[168px] sm:w-[220px]" : "w-[150px] sm:w-[188px]"}`}>
           <div className="glass rounded-lg px-2 py-1.5 text-[8px] leading-snug text-mist shadow-lg">
-            <div className="mb-1 text-[8px] uppercase tracking-[0.14em] text-mist/55">Weather on map</div>
+            <div className="mb-1 text-[8px] uppercase tracking-[0.14em] text-mist/55">{heatLegend.length ? "Map fields" : "Weather on map"}</div>
             {fieldLegend.map((entry) => {
               const state = fields[entry.layer];
               const detail =
@@ -1267,6 +1288,34 @@ export default function MapCanvas(props: Props) {
                 </div>
               );
             })}
+            {heatLegend.map(({ layer, ramp, state }) => {
+              const data = state.data;
+              const detail =
+                state.status === "loading"
+                  ? "reading…"
+                  : state.status === "ready" && data
+                    ? `${data.points.length} cells · ${fieldTime(data.updatedAt)}`
+                    : data?.note ?? (state.status === "error" ? "No answer for this view." : "No data for this view.");
+              return (
+                <div key={layer} className="mt-1.5 border-t border-line/30 pt-1 first:mt-0 first:border-0 first:pt-0">
+                  <div className="flex items-baseline gap-1 font-medium text-foam/90">
+                    {ramp.label} <span className="font-normal text-mist/50">{ramp.unit}</span>
+                  </div>
+                  <div className="mt-0.5 h-1.5 w-full rounded-sm" style={{ background: heatmapGradient(layer) }} />
+                  <div className="flex justify-between text-[7px] text-mist/45">
+                    <span>{ramp.domain[0]}</span>
+                    <span>{ramp.domain[1]}</span>
+                  </div>
+                  <div className={state.status === "empty" || state.status === "error" ? "text-amber-200/75" : "text-mist/55"}>{detail}</div>
+                  {data ? (
+                    <div className="text-[7px] leading-snug text-mist/40">
+                      {heatmapCellLabel(data.cellDeg)} · {data.source}
+                    </div>
+                  ) : null}
+                  <div className="text-[7px] leading-snug text-mist/40">{ramp.caveat} Blank = no value, not zero.</div>
+                </div>
+              );
+            })}
             {props.stormsOn ? (
               <div className="mt-1 first:mt-0">
                 <div className="flex items-center gap-1 font-medium text-foam/90">
@@ -1280,7 +1329,9 @@ export default function MapCanvas(props: Props) {
                 </div>
               </div>
             ) : null}
-            <div className="mt-1 border-t border-line/40 pt-1 text-[7px] text-mist/40">Keyless · Open-Meteo / NOAA NHC</div>
+            <div className="mt-1 border-t border-line/40 pt-1 text-[7px] text-mist/40">
+              {heatLegend.length ? "Heatmaps are modelled or satellite fields, not point measurements." : "Keyless · Open-Meteo / NOAA NHC"}
+            </div>
           </div>
         </div>
       ) : null}

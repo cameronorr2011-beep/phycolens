@@ -869,6 +869,9 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         windOn={weatherOn && layers.wind}
         currentsOn={weatherOn && layers.currents}
         surfaceTempOn={weatherOn && layers.surfaceTemp}
+        sstHeatOn={weatherOn && layers.sstHeat}
+        chlorophyllHeatOn={weatherOn && layers.chlorophyllHeat}
+        suitabilityHeatOn={weatherOn && layers.suitabilityHeat}
         niche={nicheOverlay}
         bloom={null}
         onSelectCamera={(id) => {
@@ -1061,6 +1064,9 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
                 { key: "surfaceTemp", label: "Temp" },
                 { key: "currents", label: "Currents" },
                 { key: "storms", label: "Storms" },
+                { key: "sstHeat", label: "SST field" },
+                { key: "chlorophyllHeat", label: "Chlorophyll" },
+                { key: "suitabilityHeat", label: "Suitability" },
               ] as { key: LayerKey; label: string }[]).map(({ key, label }) => {
                 const on = layers[key];
                 return (
@@ -1079,7 +1085,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
               })}
             </div>
             <p className="mt-0.5 text-[8px] leading-snug text-mist/45">
-              Wind and air temp: Open-Meteo · currents: Open-Meteo Marine · storms: NOAA NHC. Keyless, worldwide.
+              Wind and air temp: Open-Meteo · currents: Open-Meteo Marine · storms: NOAA NHC. Heatmaps: Open-Meteo Marine, NOAA CoastWatch and the PhycoLens field. Keyless, worldwide.
             </p>
           </div>
         ) : null}
