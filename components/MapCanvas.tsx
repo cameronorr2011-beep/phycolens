@@ -11,10 +11,19 @@ import type { Storm, WeatherLayers } from "@/lib/live/layers";
 import { compassWord } from "@/lib/live/layers";
 import { EVIDENCE, EVIDENCE_META } from "@/lib/evidence";
 import { liveStateLabel, type CameraLiveness, type LiveCamera } from "@/lib/live-cameras";
+import { FIELD_LAYERS, type FieldAnswer, type FieldBbox, type FieldLayer } from "@/lib/live/field";
+import { fetchField } from "@/lib/live/field-client";
 import { useOccurrenceLayer } from "./useOccurrenceLayer";
 import { installMapLayers } from "./map-layers";
 
 export type MapMode = "explore" | "find" | "person" | "add";
+
+type FieldState = { status: "idle" | "loading" | "ready" | "empty" | "error"; data: FieldAnswer | null };
+const FIELD_IDS: Record<FieldLayer, { source: string; layer: string }> = {
+  wind: { source: "wind-field", layer: "wind-field-arrows" },
+  temperature: { source: "temp-field", layer: "temp-field-labels" },
+  currents: { source: "current-field", layer: "current-field-arrows" },
+};
 
 /** A dated, keyless Sentinel-2 true-colour crop pinned to a searched box. */
 export interface ImageryOverlay {
@@ -78,6 +87,9 @@ interface Props {
   /** Active tropical systems from NOAA NHC, drawn as rings, never as data dots. */
   storms?: Storm[];
   stormsOn?: boolean;
+  /** Human note from the NHC read, shown when the storm layer has nothing to draw. */
+  stormNote?: string | null;
+  stormUpdatedAt?: string | null;
   /** Wind, current and surface temperature at the point the panel is reading. */
   conditions?: WeatherLayers | null;
   windOn?: boolean;
@@ -162,6 +174,13 @@ const STYLE: any = {
   ],
 };
 
+function fieldTime(value: string | null): string {
+  if (!value) return "time not given";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return `${date.toISOString().slice(11, 16)} UTC`;
+}
+
 function elevAt(map: maplibregl.Map, lat: number, lon: number): number | null {
   try {
     const e = map.queryTerrainElevation([lon, lat]);
@@ -185,6 +204,12 @@ export default function MapCanvas(props: Props) {
   // on style load instead of holding a dimmed map for seconds.
   const [styleReady, setStyleReady] = useState(false);
   const [cam, setCam] = useState({ zoom: 1.4, pitch: 0, bearing: 0, elevation: null as number | null, lat: 0, lon: 0 });
+  const [fields, setFields] = useState<Record<FieldLayer, FieldState>>({
+    wind: { status: "idle", data: null },
+    temperature: { status: "idle", data: null },
+    currents: { status: "idle", data: null },
+  });
+  const fieldAbortRef = useRef<Partial<Record<FieldLayer, AbortController>>>({});
 
   // 0.5° GBIF cells for the current view, and the country totals at the centre.
   const occ = useOccurrenceLayer(cam);
@@ -279,7 +304,32 @@ export default function MapCanvas(props: Props) {
 
     popupRef.current = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12 });
 
+    const showStormPopup = (feature: maplibregl.MapGeoJSONFeature, lngLat: { lng: number; lat: number }) => {
+      const popup = popupRef.current;
+      if (!popup) return;
+      const p = feature.properties as any;
+      const name = String(p.name ?? "Tropical system").replace(/[<>&]/g, "");
+      const category = String(p.category ?? "tropical system").replace(/[<>&]/g, "");
+      const wind = Number(p.wind);
+      const time = typeof p.time === "string" && p.time ? `${p.time.slice(0, 16).replace("T", " ")} UTC` : "time not given";
+      popup
+        .setLngLat(lngLat)
+        .setHTML(
+          `<div style="font-weight:600;margin-bottom:2px">${name}</div>` +
+            `<div style="color:#fca5a5;font-size:11px">${category}${Number.isFinite(wind) ? ` · ${Math.round(wind)} km/h` : ""}</div>` +
+            `<div style="color:#9dbac4;font-size:10px">${time} · NOAA NHC</div>`,
+        )
+        .addTo(map);
+    };
+
     map.on("click", (e) => {
+      const storm = cb.current.stormsOn && map.getLayer("storm-ring")
+        ? map.queryRenderedFeatures(e.point, { layers: ["storm-ring"] })[0]
+        : undefined;
+      if (storm) {
+        showStormPopup(storm, e.lngLat);
+        return;
+      }
       const camera = map.queryRenderedFeatures(e.point, { layers: ["live-camera-points"] })[0];
       if (camera?.properties?.id) {
         cb.current.onSelectCamera(String(camera.properties.id));
@@ -388,6 +438,17 @@ export default function MapCanvas(props: Props) {
         .addTo(map);
     });
     map.on("mouseleave", "hotspot-points", () => {
+      map.getCanvas().style.cursor = "";
+      popupRef.current?.remove();
+    });
+
+    map.on("mousemove", "storm-ring", (e) => {
+      const feature = e.features?.[0];
+      if (!feature) return;
+      map.getCanvas().style.cursor = "pointer";
+      showStormPopup(feature, e.lngLat);
+    });
+    map.on("mouseleave", "storm-ring", () => {
       map.getCanvas().style.cursor = "";
       popupRef.current?.remove();
     });
@@ -676,8 +737,10 @@ export default function MapCanvas(props: Props) {
             id: storm.id,
             name: storm.name,
             classification: storm.classification,
+            category: storm.classification,
             wind: storm.maxWindKph,
             pressure: storm.pressureHpa,
+            time: storm.updatedAt,
           },
         })),
       } as any);
@@ -735,6 +798,104 @@ export default function MapCanvas(props: Props) {
       conditionMarkerRef.current.setLngLat([props.conditions!.lon, props.conditions!.lat]);
     }
   }, [props.conditions, props.windOn, props.currentsOn, props.surfaceTempOn, ready]);
+
+  // --- map-wide wind, temperature and current fields ----------------------
+  // One debounced read per active layer for the visible box. The browser and
+  // server both cache for 30 minutes; no layer off means no request at all.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    const active: FieldLayer[] = [];
+    if (props.windOn) active.push("wind");
+    if (props.surfaceTempOn) active.push("temperature");
+    if (props.currentsOn) active.push("currents");
+
+    // Clear every layer that is now off before any request can start.
+    const next: Record<FieldLayer, FieldState> = { ...fields };
+    let changed = false;
+    for (const layer of FIELD_LAYERS) {
+      if (active.includes(layer)) continue;
+      fieldAbortRef.current[layer]?.abort();
+      fieldAbortRef.current[layer] = undefined;
+      const ids = FIELD_IDS[layer];
+      const source = map.getSource(ids.source) as maplibregl.GeoJSONSource | undefined;
+      source?.setData({ type: "FeatureCollection", features: [] } as any);
+      if (map.getLayer(ids.layer)) map.setLayoutProperty(ids.layer, "visibility", "none");
+      if (next[layer].status !== "idle" || next[layer].data) {
+        next[layer] = { status: "idle", data: null };
+        changed = true;
+      }
+    }
+    if (changed) setFields(next);
+    if (!active.length) return;
+
+    let cancelled = false;
+    let timer: number | null = null;
+
+    const load = async () => {
+      if (cancelled) return;
+      const bounds = map.getBounds();
+      const bbox: FieldBbox = [
+        Math.max(-180, Math.min(180, bounds.getWest())),
+        Math.max(-85, Math.min(85, bounds.getSouth())),
+        Math.max(-180, Math.min(180, bounds.getEast())),
+        Math.max(-85, Math.min(85, bounds.getNorth())),
+      ];
+      const zoom = map.getZoom();
+      await Promise.all(
+        active.map(async (layer) => {
+          const ids = FIELD_IDS[layer];
+          fieldAbortRef.current[layer]?.abort();
+          const controller = new AbortController();
+          fieldAbortRef.current[layer] = controller;
+          if (map.getLayer(ids.layer)) map.setLayoutProperty(ids.layer, "visibility", "none");
+          setFields((previous) => ({ ...previous, [layer]: { status: "loading", data: null } }));
+          try {
+            const data = await fetchField(layer, bbox, zoom, controller.signal, map.getCanvas().clientWidth || 1280);
+            if (cancelled || controller.signal.aborted) return;
+            const features = data.points.map((point) => ({
+              type: "Feature" as const,
+              geometry: { type: "Point" as const, coordinates: [point.lon, point.lat] },
+              properties:
+                layer === "temperature"
+                  ? { temp: point.value, label: `${Math.round(point.value)}°` }
+                  : { speed: point.value, rot: point.direction ?? 0 },
+            }));
+            const source = map.getSource(ids.source) as maplibregl.GeoJSONSource | undefined;
+            source?.setData({ type: "FeatureCollection", features } as any);
+            if (map.getLayer(ids.layer)) {
+              map.setLayoutProperty(ids.layer, "visibility", features.length ? "visible" : "none");
+            }
+            setFields((previous) => ({
+              ...previous,
+              [layer]: { status: features.length ? "ready" : "empty", data },
+            }));
+          } catch (error) {
+            if (cancelled || controller.signal.aborted || (error as Error).name === "AbortError") return;
+            if (map.getLayer(ids.layer)) map.setLayoutProperty(ids.layer, "visibility", "none");
+            setFields((previous) => ({ ...previous, [layer]: { status: "error", data: null } }));
+          }
+        }),
+      );
+    };
+
+    const schedule = () => {
+      if (timer != null) window.clearTimeout(timer);
+      timer = window.setTimeout(() => void load(), 450);
+    };
+    schedule();
+    map.on("moveend", schedule);
+    map.on("zoomend", schedule);
+    return () => {
+      cancelled = true;
+      if (timer != null) window.clearTimeout(timer);
+      map.off("moveend", schedule);
+      map.off("zoomend", schedule);
+      for (const layer of active) fieldAbortRef.current[layer]?.abort();
+    };
+    // `fields` is deliberately not a dependency: this effect owns the clear.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, props.windOn, props.surfaceTempOn, props.currentsOn]);
 
   // --- bloom overlay -------------------------------------------------------
   useEffect(() => {
@@ -1070,9 +1231,15 @@ export default function MapCanvas(props: Props) {
     };
   }, [props.firstPerson, walk, look]);
 
-  // --- first person HUD ----------------------------------------------------
+  // --- first person HUD and the field legend -------------------------------
   const env = props.personEnvironment;
   const compass = bearingToCompass(cam.bearing);
+  const fieldLegend = [
+    { layer: "wind" as const, title: "Wind", unit: "km/h", on: props.windOn },
+    { layer: "temperature" as const, title: "Air temp", unit: "°C", on: props.surfaceTempOn },
+    { layer: "currents" as const, title: "Currents", unit: "km/h", on: props.currentsOn },
+  ].filter((entry) => entry.on);
+  const showLegend = fieldLegend.length > 0 || props.stormsOn;
 
   return (
     <div className="absolute inset-0">
@@ -1212,6 +1379,47 @@ export default function MapCanvas(props: Props) {
               Back to globe
             </button>
             <p className="mt-1 text-center text-[9px] text-mist/40">drag to look · W/S walk · A/D strafe · Q/E turn · Esc out</p>
+          </div>
+        </div>
+      ) : null}
+
+      {showLegend ? (
+        <div className="pointer-events-none absolute bottom-16 right-2 z-20 w-[150px] sm:w-[188px]">
+          <div className="glass rounded-lg px-2 py-1.5 text-[8px] leading-snug text-mist shadow-lg">
+            <div className="mb-1 text-[8px] uppercase tracking-[0.14em] text-mist/55">Weather on map</div>
+            {fieldLegend.map((entry) => {
+              const state = fields[entry.layer];
+              const detail =
+                state.status === "loading"
+                  ? "reading…"
+                  : state.status === "ready" && state.data
+                    ? `${state.data.points.length} points · ${fieldTime(state.data.updatedAt)}`
+                    : state.data?.note ?? (state.status === "error" ? "No answer for this view." : "No data for this view.");
+              const dot = entry.layer === "wind" ? "#38bdf8" : entry.layer === "temperature" ? "#e8f5f7" : "#7dffe7";
+              return (
+                <div key={entry.layer} className="mt-1 first:mt-0">
+                  <div className="flex items-center gap-1 font-medium text-foam/90">
+                    <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ backgroundColor: dot }} aria-hidden />
+                    {entry.title} <span className="font-normal text-mist/50">{entry.unit}</span>
+                  </div>
+                  <div className={state.status === "empty" || state.status === "error" ? "text-amber-200/75" : "text-mist/55"}>{detail}</div>
+                </div>
+              );
+            })}
+            {props.stormsOn ? (
+              <div className="mt-1 first:mt-0">
+                <div className="flex items-center gap-1 font-medium text-foam/90">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#f87171]" aria-hidden />
+                  Storms <span className="font-normal text-mist/50">NHC</span>
+                </div>
+                <div className={props.storms?.length ? "text-mist/55" : "text-amber-200/75"}>
+                  {props.storms?.length
+                    ? `${props.storms.length} active · ${fieldTime(props.stormUpdatedAt ?? null)}`
+                    : props.stormNote ?? "No active tropical systems in the NHC basins."}
+                </div>
+              </div>
+            ) : null}
+            <div className="mt-1 border-t border-line/40 pt-1 text-[7px] text-mist/40">Keyless · Open-Meteo / NOAA NHC</div>
           </div>
         </div>
       ) : null}
