@@ -15,7 +15,7 @@
     "refresh:precomputed": "node scripts/refresh-precomputed.mjs",
     "pretypecheck": "node scripts/build-prediction-traits.mjs && node scripts/stamp-build.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "npm run test:edit-review && npm run test:map-readout && npm run test:score-split && npm run test:occurrence-quality && npm run test:street-photos && npm run test:street-view && npm run test:bloom-history && npm run test:live-route && npm run test:weather-field && npm run test:predict-russia && npm run test:place-search",
+    "test": "npm run test:edit-review && npm run test:map-readout && npm run test:score-split && npm run test:occurrence-quality && npm run test:validation && npm run test:street-photos && npm run test:street-view && npm run test:bloom-history && npm run test:live-route && npm run test:weather-field && npm run test:predict-russia && npm run test:place-search",
     "test:live-route": "node scripts/test-live-route.mjs",
     "test:weather-field": "node scripts/test-weather-field.mjs",
     "test:predict-russia": "node scripts/test-predict-russia.mjs",
@@ -25,6 +25,7 @@
     "test:map-readout": "node scripts/test-map-readout.mjs",
     "test:score-split": "node scripts/test-score-split.mjs",
     "test:occurrence-quality": "node scripts/test-occurrence-quality.mjs",
+    "test:validation": "node --import ./scripts/lib/ts-load.mjs scripts/test-validation.mjs",
     "test:street-photos": "node scripts/test-street-photos.mjs",
   "test:street-view": "node scripts/test-street-view.mjs"
   },

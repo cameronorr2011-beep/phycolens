@@ -118,10 +118,16 @@ export interface AssessInput {
   narrative?: string | null;
   /** PAR for this point, already resolved by lib/par.ts. */
   par?: ParReading | null;
+  /**
+   * Year used for record recency. Defaults to the current UTC year. Only a
+   * validation script passes it, so a published test can be reproduced later.
+   */
+  nowYear?: number;
 }
 
 export function assess(input: AssessInput): Assessment {
   const { lat, lon, site, env, elevationM } = input;
+  const nowYear = input.nowYear ?? new Date().getUTCFullYear();
   const nearest = site ? null : nearestEvidence(lat, lon, 300);
   const par = input.par ?? null;
 
@@ -294,7 +300,6 @@ export function assess(input: AssessInput): Assessment {
   // Occurrence evidence reads the cleaned count, the distinct datasets and the
   // published effort factor for the cell window. Raw record counts never enter
   // the index: they would reward a repeated survey more than a real habitat.
-  const nowYear = new Date().getUTCFullYear();
   const evidenceSub = occurrenceEvidenceSubscore({
     records: evidence?.records ?? 0,
     datasets: evidence?.datasets ?? 0,
