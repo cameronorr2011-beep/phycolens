@@ -1,0 +1,31 @@
+name: Apply occurrence panel patch
+
+# One-off: applies the committed patch on this branch, then removes itself.
+on:
+  push:
+    branches: [fix/occurrence-panel-species-always]
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: github.event.head_commit.message != 'ci: apply the occurrence panel patch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/occurrence-panel-species-always
+          fetch-depth: 0
+      - name: Apply the patch
+        run: |
+          git apply --check .ci/occ-panel.patch
+          git apply .ci/occ-panel.patch
+          rm -f .ci/occ-panel.patch
+          rm -f .github/workflows/apply-occ-panel.yml
+          git config user.name "Buffy"
+          git config user.email "noreply@freebuff.com"
+          git add -A
+          git commit -m "fix(panel): always show algae species and scores on a dot click"
+          git push origin HEAD:fix/occurrence-panel-species-always
