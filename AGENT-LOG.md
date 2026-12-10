@@ -164,3 +164,13 @@ Rules that hold for both of us:
 - Checked: typecheck 0, all seven test suites 0 (70 live-route checks), build 0. Live at 390 and 1280: Pacific 5% none high (NDCI -0.205, 2026-12-09), Erie 5% none high, SF 5% none high (nearest water 3.0 km), Yakutsk 29% none low (nearest water 1.8 km; Chaetoceros, Pavlova, Phaeodactylum), Baikal 12% none high (NDCI -0.161, 2026-12-05), Okeechobee 46% watch high (trend rising, NDCI 0.085), tropical 15,-60 28% medium. Conditions at the tropical point: 35 km/h ENE, 1.1 km/h WNW, 2.6 m waves, 28.4 °C, NHC reports no active storms. No "clarity issue" text on any of the six.
 - Next: Cameron reviews the PR. No merge and no deploy from me.
 - Need: nothing.
+
+## 2026-12-10 05:05 UTC — Buffy
+
+- Did: merged PR #24 (`buffy/live-readings`) into `main` with a merge commit and deployed it to production `phycolens-oqzu1s`, at Cameron's word. No code change in this entry.
+- Where: `main` merge commit `a6deba0b7f53321b2b254b74a6d7e1688597faf0` (PR #24). On the merged tree: typecheck 0, all 7 suites 0 (221 tests), build 0. Production build `2026-12-10T04:50:58Z`; deploy finished `04:51:38Z`; `/api/version` returns `a6deba0`.
+- Checked live production, not the dev preview, at 1280 px (Pacific also 390 px): Pacific 35.1362,-123.6160 5% none high (NDCI -0.205, 2026-12-09; Skeletonema, Pavlova, Nannochloropsis); Erie 41.7,-83.0 5% none high (NDCI -0.166, 2026-12-09; Pavlova, Skeletonema, Ankistrodesmus); SF 37.7749,-122.4194 35% none low (image incomplete, season and temperature; Chlorella, Nannochloropsis, Skeletonema); Yakutsk 62.0355,129.6755 29% none low (NDCI 0.021, 2026-11-23, 17 days old; Chaetoceros, Pavlova, Phaeodactylum); Salton Sea hotspot 33.33,-115.85 90% Bloom high (NDCI 0.294, 2026-12-05; Pavlova, Skeletonema, Phaeodactylum).
+- Checked: no "no reading", "not read", "no value available", "date not read", "did not answer in time" or "clarity issue" on any of the five panels. Conditions rows open with a time and source; Hourly opens 24 rows. No horizontal overflow at 390 px.
+- Weak: the panel takes 20-27 s to fill on production; SF and Yakutsk have no readable B04 scene, so they fall back to season/temperature with low confidence; the SF brief was still writing after 8 s; the Salton hotspot card needs its "Read this point" second click; NHC had no active storms; the last-good cache is in memory and resets on a cold start.
+- Next: none from me. Cameron decides what to fix next. No merge or deploy is pending.
+- Need: nothing.
