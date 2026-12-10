@@ -3,6 +3,16 @@ import PlainWords from "@/components/PlainWords";
 import { GENERA } from "@/lib/genera";
 import { LOCATION_WEIGHTS, STRAIN_WEIGHTS, LANE_WEIGHTS, METHODOLOGY_VERSION } from "@/lib/scoring";
 import { EVIDENCE_META, EVIDENCE_QUALITY } from "@/lib/evidence";
+import {
+  HOLDOUTS,
+  NULL_PLACES,
+  SENSITIVITY_MAX_MOVE,
+  SENSITIVITY_ROWS,
+  SENSITIVITY_SCENARIOS,
+  VALIDATION_GRID_DEG,
+  VALIDATION_RADIUS_KM,
+  VALIDATION_REFERENCE_YEAR,
+} from "@/lib/validation-summary";
 import { LIVE_CAMERAS } from "@/lib/live-cameras";
 
 export const metadata = { title: "PhycoLens — methodology and limits" };
@@ -304,7 +314,75 @@ export default function MethodologyPage() {
         </section>
 
         <section className="mb-8 space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-mist">5. Risk, corrosion and handling guidance</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-mist">
+            5. Has the index been tested on places it did not see?
+          </h2>
+          <p className="text-[12px] leading-relaxed text-mist/80">
+            This is a first, small test, and it is reported with its numbers rather than a verdict. The data was split by{" "}
+            <strong className="text-foam">place, not at random</strong>: every fifth place in the index, and separately every
+            place on the Pacific coast of North America between 32° and 49° north and 126° and 114° west. A place is a
+            recorded cluster; holding it out means the run did not see any of its records.
+          </p>
+          <p className="text-[12px] leading-relaxed text-mist/80">
+            For each held-out place the run removed that place&apos;s own cleaned records and scored the place at its centre
+            with the records of all the other places. The score was then compared with {NULL_PLACES.toLocaleString()} points
+            on a {VALIDATION_GRID_DEG}° grid that have no cleaned record in their own 3 × 3 cell window (about{" "}
+            {VALIDATION_RADIUS_KM} km across). Those points are coordinates, not survey sites: a place with no record is a gap in
+            sampling, not proof that a genus is absent.
+          </p>
+          <Table
+            head={["Held out", "Places", "Records removed", "Still above 0", "Ranked hit rate", "AUC against no-record places"]}
+            rows={HOLDOUTS.map((holdout) => [
+              holdout.label,
+              holdout.places,
+              holdout.recordsRemoved,
+              holdout.aboveZero,
+              `${holdout.hitRatePct}%`,
+              holdout.auc.toFixed(2),
+            ])}
+          />
+          <p className="text-[12px] leading-relaxed text-mist/80">
+            Read the AUC with care. Every no-record place scores exactly 0, because occurrence evidence needs a cleaned record
+            in the place&apos;s 3 × 3 window. The AUC is therefore fixed by the hit rate, 0.5 + half of it, and is not a second,
+            independent measure. What the test shows is simple: when a place&apos;s own records are hidden, the occurrence term
+            still finds evidence for one place in three, and only because another recorded place lies in an adjacent half-degree
+            cell. On the coast, where every place was held out at once, it finds none.
+          </p>
+          <p className="text-[12px] leading-relaxed text-mist/80">
+            A second look used the held-out records themselves: among the {HOLDOUTS[0].places} held-out places, a higher score
+            from the other places went with more held-out records only weakly (AUC{" "}
+            {HOLDOUTS[0].withinSplit?.auc.toFixed(2)}; the {HOLDOUTS[0].withinSplit?.aboveMedian} places above the median of{" "}
+            {HOLDOUTS[0].withinSplit?.medianRecords} records against the {HOLDOUTS[0].withinSplit?.atOrBelow} at or below it).
+          </p>
+          <p className="text-[11px] leading-relaxed text-mist/60">
+            What this does not prove. This is one harvest ({VALIDATION_REFERENCE_YEAR}), split by place; the held-out records come
+            from the same GBIF and OBIS harvest, not from new field work. No detection probability, occupancy model or calibration
+            is fitted, so the index is still not a probability. A no-record point is not a surveyed absence. Nine coastal places
+            are too few for a confident number. The test supports one plain statement: occurrence evidence records where people
+            sampled, and it does not predict an unsampled place.
+          </p>
+          <p className="text-[12px] leading-relaxed text-mist/80">
+            <strong className="text-foam">Weight sensitivity.</strong> The same five known points were scored with the two lane
+            weights moved and with the nutrient proxy cut from 8 to 3 points; in that last column the other environmental weights
+            are scaled up so the environmental lane still totals 55. The run used a fixed offline snapshot — no live weather, no
+            PAR, no terrain, no river discharge, with salinity and temperature from the nearest recorded place — so the published
+            column can be compared with the score beside the map and the other columns isolate the weights.
+          </p>
+          <Table
+            head={["Place", ...SENSITIVITY_SCENARIOS]}
+            rows={SENSITIVITY_ROWS.map((row) => [row.place, ...row.scores.map((score) => score.toFixed(1))])}
+          />
+          <p className="text-[12px] leading-relaxed text-mist/80">
+            The headline moves by at most {SENSITIVITY_MAX_MOVE.toFixed(1)} points. The order is not fixed. Lake Tahoe is 0.1 above
+            the Pacific at the published weights, and the two tie at 30 / 70, at 70 / 30 and with the nutrient proxy cut. Lake Erie
+            and the Salton Sea are tied at the published weights, then the Salton Sea sits up to 0.2 above Lake Erie when habitat is
+            weighted 70. The weights are a published choice, not a fitted result, so differences below about 0.3 points are not
+            meaningful and the ranking of close places can change with the weights.
+          </p>
+        </section>
+
+        <section className="mb-8 space-y-3">
+          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-mist">6. Risk, corrosion and handling guidance</h2>
           <p className="text-[12px] leading-relaxed text-mist/80">
             Rules, not opinions, and each item prints the rule that fired. Salinity ≥ 80 PSU triggers severe chloride corrosion guidance (HDPE/PP/PVDF, 904L
             or duplex where metal is unavoidable); 30–79 PSU triggers 316L-minimum guidance. pH ≥ 9 or an alkaline classification triggers carbonate scaling
@@ -315,7 +393,7 @@ export default function MethodologyPage() {
         </section>
 
         <section className="mb-8 space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-mist">6. Genus niche priors</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-mist">7. Genus niche priors</h2>
           <p className="text-[12px] leading-relaxed text-mist/80">
             These ranges are approximate priors compiled from culturing literature and used as plausibility filters. They are not local measurements, and the
             references column lists where they come from.
@@ -333,7 +411,7 @@ export default function MethodologyPage() {
         </section>
 
         <section className="mb-8 space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-mist">7. Limits you should assume</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-mist">8. Limits you should assume</h2>
           <ul className="list-disc space-y-1.5 pl-5 text-[12px] leading-relaxed text-mist/80">
             <li>
               <strong className="text-foam">ERDDAP / chlorophyll timeout.</strong> The chlorophyll read for the Water panel comes from CoastWatch ERDDAP. On a slow
@@ -369,7 +447,7 @@ export default function MethodologyPage() {
         </section>
 
         <section className="mb-8 space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-mist">8. Live cameras, bloom scene, water area and place search</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-mist">9. Live cameras, bloom scene, water area and place search</h2>
 
           <h3 className="pt-1 text-[12px] font-semibold text-foam">Live public cameras</h3>
           <p className="text-[12px] leading-relaxed text-mist/80">
@@ -438,7 +516,7 @@ export default function MethodologyPage() {
         </section>
 
         <section className="mb-10 space-y-3">
-          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-mist">9. Optional model narrative</h2>
+          <h2 className="text-sm font-semibold uppercase tracking-[0.14em] text-mist">10. Optional model narrative</h2>
           <p className="text-[12px] leading-relaxed text-mist/80">
             If an <code className="rounded bg-deep px-1">OPENAI_API_KEY</code> is configured on the server <em>and</em> a request asks for it
             (<code className="rounded bg-deep px-1">narrative=1</code>), the app adds a short prose summary. It is off by default, it never changes a score, and
