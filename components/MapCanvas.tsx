@@ -1,12 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { PointerEvent as ReactPointerEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { DragEvent as ReactDragEvent } from "react";
 import maplibregl from "maplibre-gl";
-import StreetPhoto from "./StreetPhoto";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { bearingToCompass, formatCoord, offsetPoint } from "@/lib/geo";
-import type { EnvironmentSnapshot, SiteListItem } from "@/lib/types";
+import type { SiteListItem } from "@/lib/types";
 import type { Storm, WeatherLayers } from "@/lib/live/layers";
 import { compassWord } from "@/lib/live/layers";
 import { EVIDENCE, EVIDENCE_META } from "@/lib/evidence";
@@ -62,16 +60,14 @@ interface Props {
   firstPerson: boolean;
   projection: "globe" | "mercator";
   imagery: ImageryOverlay | null;
-  personEnvironment: EnvironmentSnapshot | null;
-  personEnvLoading: boolean;
-  personEnvError: string | null;
   onSelectSite: (slug: string) => void;
   /** A cell note never replaces the point read; it travels with it. */
   onPickPoint: (lat: number, lon: number, elevation: number | null, cell: OccurrenceCellNote | null) => void;
   onAddPoint: (lat: number, lon: number) => void;
   onPersonMove: (lat: number, lon: number, elevation: number | null) => void;
   onDropPerson: () => void;
-  onExitFirstPerson: () => void;
+  /** A person chip dropped from the toolbar, at map coordinates. */
+  onDropPersonAt: (lat: number, lon: number) => void;
   onCamera?: (c: { lat: number; lon: number; zoom: number; pitch: number; bearing: number }) => void;
   cameras: LiveCamera[];
   liveness: Record<string, CameraLiveness>;
@@ -198,7 +194,6 @@ export default function MapCanvas(props: Props) {
   const conditionMarkerRef = useRef<maplibregl.Marker | null>(null);
   const popupRef = useRef<maplibregl.Popup | null>(null);
   const loadedRef = useRef(false);
-  const prevFirstPerson = useRef(false);
   const [ready, setReady] = useState(false);
   // The style is usable well before every first tile arrives, so the veil clears
   // on style load instead of holding a dimmed map for seconds.
@@ -623,6 +618,7 @@ export default function MapCanvas(props: Props) {
         if (map.getLayer(layer)) map.setLayoutProperty(layer, "visibility", visibility);
       }
     };
+
     if (loadedRef.current) apply();
     else map.once("load", apply);
   }, [props.cameras, props.liveness, props.liveOnly, ready]);
@@ -955,89 +951,20 @@ export default function MapCanvas(props: Props) {
     }
     try {
       if (props.projection === "globe") map.setTerrain(null);
-      else map.setTerrain({ source: "terrain-dem", exaggeration: props.firstPerson ? 1 : 1.35 });
+      else map.setTerrain({ source: "terrain-dem", exaggeration: 1.35 });
     } catch {
       /* terrain is best-effort */
     }
-  }, [props.projection, props.firstPerson, ready]);
-
-  // --- first person entry / exit -------------------------------------------
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !loadedRef.current) return;
-    if (props.firstPerson && props.person) {
-      prevFirstPerson.current = true;
-      const { lat, lon } = props.person;
-      const target: [number, number] = [lon, lat];
-      // Cancel any in-flight fly-to (for example a site that finished loading
-      // while the reader was pressing Stand here) so it cannot steal the camera.
-      map.stop();
-      map.dragPan.enable();
-      map.touchZoomRotate.enable();
-
-      // MapLibre places the eye using the terrain height at the centre, so wait
-      // for that height before moving; otherwise the camera sits inside the
-      // ground. The rest of the drop-in is a fixed sequence rather than a
-      // combined zoom+pitch animation, which stalls the raster tiles.
-      let tries = 0;
-      const start = () => {
-        const dem = map.getSource("terrain-dem") as unknown as { loaded?: () => boolean } | undefined;
-        const demReady = typeof dem?.loaded === "function" ? dem.loaded() : false;
-        const elevation = elevAt(map, lat, lon);
-        // A height of 0 means "no data yet" here; accepting it would place the
-        // eye at sea level, 600 m under this lake bed, and show its underside.
-        // A genuinely sea-level point simply settles on 0 after the wait.
-        if ((!demReady || elevation == null || (elevation === 0 && tries < 8)) && tries++ < 20) {
-          window.setTimeout(start, 250);
-          return;
-        }
-        // Street scale: about 3–4 m per screen pixel at this latitude, close
-        // enough that roads, fields and shorelines read as places, not regions.
-        // Ease rather than jump so a marker click visibly flies down.
-        map.easeTo({ center: target, zoom: 15.2, pitch: 8, bearing: map.getBearing(), duration: 2000, essential: true });
-        // Tilt only once the destination tiles are in and the height reading has
-        // stopped changing; tilting earlier leaves rectangular DEM holes.
-        let checks = 0;
-        let previousHeight: number | null = null;
-        const tilt = () => {
-          const height = elevAt(map, lat, lon);
-          const stable = height != null && height === previousHeight;
-          previousHeight = height;
-          if ((!map.areTilesLoaded() || !stable) && checks++ < 24) {
-            window.setTimeout(tilt, 250);
-            return;
-          }
-          map.easeTo({ pitch: 80, duration: 1400, essential: true });
-          window.setTimeout(() => {
-            map.resize();
-            map.triggerRepaint();
-            setCam((c) => ({ ...c, elevation: height ?? c.elevation }));
-            // A tile that arrived after the tilt still needs one forced frame.
-            map.once("idle", () => {
-              map.resize();
-              map.triggerRepaint();
-            });
-          }, 1600);
-        };
-        // Let the 2 s descent finish before the tilt to street level.
-        window.setTimeout(tilt, 2100);
-
-      };
-      start();
-    } else if (!props.firstPerson && prevFirstPerson.current) {
-      prevFirstPerson.current = false;
-      map.easeTo({ zoom: 5, pitch: 0, bearing: 0, duration: 1600, essential: true });
-    }
-  }, [props.firstPerson, props.person]);
+  }, [props.projection, ready]);
 
   // --- fly-to --------------------------------------------------------------
-  // Declared after the first-person effect so a search or bloom fly-to wins
-  // over the exit-from-ground easeTo in the same render.
+  // A search or bloom fly-to wins over the exit-from-street easeTo in the same
+  // render, so this effect is declared after the projection effect.
   const lastFocus = useRef<FocusTarget | null>(null);
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !props.focus) return;
-    // A late site load must not yank the camera out from under the ground view.
+    // A late site load must not yank the camera out from under the street view.
     if (props.firstPerson) return;
     // Each focus target is flown to once, not again when first-person ends.
     if (lastFocus.current === props.focus) return;
@@ -1136,104 +1063,33 @@ export default function MapCanvas(props: Props) {
     searchPinRef.current.getElement().setAttribute("aria-label", `Searched place: ${props.searchPin.label}`);
   }, [props.searchPin, ready]);
 
-  const walk = useCallback((meters: number, strafe = 0, duration = 420) => {
-    const map = mapRef.current;
-    if (!map) return;
-    const c = map.getCenter();
-    const bearing = (map.getBearing() * Math.PI) / 180;
-    const north = meters * Math.cos(bearing) - strafe * Math.sin(bearing);
-    const east = meters * Math.sin(bearing) + strafe * Math.cos(bearing);
-    const [lat, lon] = offsetPoint(c.lat, c.lng, north, east);
-    map.easeTo({ center: [lon, lat], duration, essential: true });
-    cb.current.onPersonMove(lat, lon, elevAt(map, lat, lon));
-  }, []);
+  // --- drop a person on the map --------------------------------------------
+  // The person chip is dragged from the screen centre. The map turns the drop
+  // into coordinates, so the reader picks the exact corner, not a guess.
+  const [dragOver, setDragOver] = useState(false);
 
-  // --- drag to look ---------------------------------------------------------
-  // In the ground view a transparent layer owns the pointer, so a drag turns
-  // the head instead of sliding the map. The HUD sits above it and keeps its
-  // buttons; walking stays on WASD, the arrows and the on-screen controls.
-  const lookDrag = useRef<{ id: number; x: number; y: number; bearing: number; pitch: number } | null>(null);
+  const dragHasPerson = (event: ReactDragEvent<HTMLDivElement>) =>
+    event.dataTransfer.types.includes("application/x-phycolens-person");
 
-  const startLook = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const map = mapRef.current;
-    if (!map) return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    lookDrag.current = {
-      id: event.pointerId,
-      x: event.clientX,
-      y: event.clientY,
-      bearing: map.getBearing(),
-      pitch: map.getPitch(),
-    };
+  const onMapDragOver = (event: ReactDragEvent<HTMLDivElement>) => {
+    if (!dragHasPerson(event)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = "copy";
+    if (!dragOver) setDragOver(true);
   };
 
-  const moveLook = (event: ReactPointerEvent<HTMLDivElement>) => {
-    const drag = lookDrag.current;
-    const map = mapRef.current;
-    if (!drag || !map || drag.id !== event.pointerId) return;
-    map.setBearing(drag.bearing - (event.clientX - drag.x) * 0.22);
-    map.setPitch(Math.max(35, Math.min(85, drag.pitch - (event.clientY - drag.y) * 0.22)));
-  };
-
-  const endLook = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (lookDrag.current?.id === event.pointerId) lookDrag.current = null;
-  };
-
-  const look = useCallback((dPitch: number, dBearing: number) => {
+  const onMapDrop = (event: ReactDragEvent<HTMLDivElement>) => {
+    if (!dragHasPerson(event)) return;
+    event.preventDefault();
+    setDragOver(false);
     const map = mapRef.current;
     if (!map) return;
-    map.easeTo({
-      pitch: Math.max(0, Math.min(85, map.getPitch() + dPitch)),
-      bearing: map.getBearing() + dBearing,
-      duration: 300,
-    });
-  }, []);
+    const rect = event.currentTarget.getBoundingClientRect();
+    const point = map.unproject([event.clientX - rect.left, event.clientY - rect.top]);
+    cb.current.onDropPersonAt(point.lat, point.lng);
+  };
 
-  useEffect(() => {
-    if (!props.firstPerson) return;
-    // Held keys walk at a steady 12.5 m/s, independent of the OS key-repeat
-    // rate. A quick tap still moves once, so short presses are not lost.
-    const held = new Set<string>();
-    const onKeyDown = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
-      const k = e.key.toLowerCase();
-      if (k === "escape") {
-        cb.current.onExitFirstPerson();
-        return;
-      }
-      if (["w", "a", "s", "d", "arrowup", "arrowdown"].includes(k)) e.preventDefault();
-      if (!held.has(k)) {
-        if (k === "w" || k === "arrowup") walk(2);
-        else if (k === "s" || k === "arrowdown") walk(-2);
-        else if (k === "a") walk(0, -2);
-        else if (k === "d") walk(0, 2);
-        else if (k === "q" || k === "arrowleft") look(0, -18);
-        else if (k === "e" || k === "arrowright") look(0, 18);
-      }
-      held.add(k);
-    };
-    const onKeyUp = (e: KeyboardEvent) => held.delete(e.key.toLowerCase());
-    const onBlur = () => held.clear();
-    const timer = window.setInterval(() => {
-      const forward = (held.has("w") || held.has("arrowup") ? 1 : 0) - (held.has("s") || held.has("arrowdown") ? 1 : 0);
-      const strafe = (held.has("d") ? 1 : 0) - (held.has("a") ? 1 : 0);
-      if (forward || strafe) walk(forward * 1.5, strafe * 1.5, 150);
-    }, 120);
-    window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("keyup", onKeyUp);
-    window.addEventListener("blur", onBlur);
-    return () => {
-      window.clearInterval(timer);
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("keyup", onKeyUp);
-      window.removeEventListener("blur", onBlur);
-    };
-  }, [props.firstPerson, walk, look]);
-
-  // --- first person HUD and the field legend -------------------------------
-  const env = props.personEnvironment;
-  const compass = bearingToCompass(cam.bearing);
+  // --- field legend --------------------------------------------------------
   const fieldLegend = [
     { layer: "wind" as const, title: "Wind", unit: "km/h", on: props.windOn },
     { layer: "temperature" as const, title: "Air temp", unit: "°C", on: props.surfaceTempOn },
@@ -1242,7 +1098,15 @@ export default function MapCanvas(props: Props) {
   const showLegend = fieldLegend.length > 0 || props.stormsOn;
 
   return (
-    <div className="absolute inset-0">
+    <div
+      className="absolute inset-0"
+      onDragOver={onMapDragOver}
+      onDragLeave={(event) => {
+        if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
+        setDragOver(false);
+      }}
+      onDrop={onMapDrop}
+    >
       <div ref={containerRef} className="absolute inset-0 h-full w-full" />
 
       {!styleReady ? (
@@ -1254,26 +1118,37 @@ export default function MapCanvas(props: Props) {
         </div>
       ) : null}
 
-      {props.firstPerson ? (
-        <div
-          className="absolute inset-0 z-10 cursor-grab active:cursor-grabbing"
-          style={{ touchAction: "none" }}
-          onPointerDown={startLook}
-          onPointerMove={moveLook}
-          onPointerUp={endLook}
-          onPointerCancel={endLook}
-          role="presentation"
-          aria-label="Drag to look around the ground view"
-        />
+      {dragOver ? (
+        <div className="pointer-events-none absolute inset-0 z-30 flex items-center justify-center bg-abyss/45">
+          <div className="rounded-xl border border-dashed border-aqua/70 bg-deep/85 px-4 py-3 text-center shadow-2xl">
+            <p className="text-[12px] font-medium text-foam">Drop to stand here</p>
+            <p className="mt-0.5 text-[10px] text-mist/70">The street view opens at this point.</p>
+          </div>
+        </div>
       ) : null}
 
       {/* drop-the-person card */}
       {props.mode === "person" && !props.firstPerson ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-28 z-20 flex justify-center px-3 md:bottom-24">
-          <div className="glass pointer-events-auto flex max-w-sm items-center gap-3 rounded-xl px-3 py-2.5 shadow-2xl">
+          <div className="glass pointer-events-auto flex max-w-md items-center gap-2.5 rounded-xl px-2.5 py-2.5 shadow-2xl">
+            <div
+              draggable
+              onDragStart={(event) => {
+                event.dataTransfer.setData("application/x-phycolens-person", "1");
+                event.dataTransfer.effectAllowed = "copy";
+              }}
+              className="flex shrink-0 cursor-grab flex-col items-center rounded-lg border border-aqua/40 bg-aqua/10 px-2 py-1 text-aqua active:cursor-grabbing"
+              title="Drag me onto the map"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                <circle cx="12" cy="6" r="2.6" />
+                <path d="M12 9v6M8.5 20l1.8-5h3.4l1.8 5M8.5 12.5h7" />
+              </svg>
+              <span className="mt-0.5 text-[8px] uppercase tracking-wider">Drag me</span>
+            </div>
             <div className="min-w-0">
-              <p className="text-[11px] font-medium text-foam">Drag the pin to where you want to stand</p>
-              <p className="text-[10px] leading-snug text-mist/70">Drop it in, then the camera tilts low over the terrain with a horizon.</p>
+              <p className="text-[11px] font-medium text-foam">Drop the person on the map</p>
+              <p className="text-[10px] leading-snug text-mist/70">Or move the pin, then press Stand here.</p>
             </div>
             <button
               type="button"
@@ -1312,73 +1187,6 @@ export default function MapCanvas(props: Props) {
         <div className="pointer-events-none absolute left-2 top-[92px] z-20 max-w-[92vw] lg:left-[268px] lg:top-[74px]">
           <div className="glass rounded-lg px-2.5 py-1.5 text-[10px] leading-tight text-rose" role="status">
             The GBIF occurrence index could not be loaded, so no dots and no country totals are shown.
-          </div>
-        </div>
-      ) : null}
-
-      {/* first person HUD */}
-      {props.firstPerson && props.person ? (
-        <div className="absolute left-3 top-16 z-20 w-[268px] max-w-[calc(100vw-1.5rem)]">
-          <div className="glass rounded-xl p-3 shadow-2xl">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <div className="text-[10px] uppercase tracking-[0.16em] text-aqua">On the ground</div>
-                <div className="tabular text-[11px] text-foam">{formatCoord(props.person.lat, props.person.lon)}</div>
-                <div className="tabular text-[10px] text-mist/70">
-                  {cam.elevation != null ? `${cam.elevation} m elevation` : "elevation loading"} · {Math.round(cam.zoom * 10) / 10} zoom
-                </div>
-              </div>
-              <div className="flex flex-col items-center">
-                <div className="relative h-9 w-9 rounded-full border border-line">
-                  <div className="absolute inset-0 flex items-center justify-center text-[9px] text-mist" style={{ transform: `rotate(${-cam.bearing}deg)` }}>
-                    <span className="absolute top-0.5 font-semibold text-aqua">N</span>
-                    <span className="h-full w-px bg-line" />
-                  </div>
-                </div>
-                <span className="tabular mt-0.5 text-[9px] text-mist/70">{compass} {Math.round(cam.bearing)}°</span>
-              </div>
-            </div>
-
-            <div className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 border-t border-line/70 pt-2 text-[10px]">
-              <span className="text-mist/70">Air</span>
-              <span className="tabular text-right text-foam">{env?.current.airTempC != null ? `${env.current.airTempC.toFixed(1)} °C` : "—"}</span>
-              <span className="text-mist/70">Water (SST)</span>
-              <span className="tabular text-right text-foam">{env?.current.waterTempC != null ? `${env.current.waterTempC.toFixed(1)} °C` : "inland"}</span>
-              <span className="text-mist/70">Wind</span>
-              <span className="tabular text-right text-foam">{env?.current.windKph != null ? `${env.current.windKph.toFixed(0)} km/h` : "—"}</span>
-              <span className="text-mist/70">UV now</span>
-              <span className="tabular text-right text-foam">{env?.current.uvIndex != null ? env.current.uvIndex.toFixed(1) : "—"}</span>
-            </div>
-            <p className="mt-1.5 text-[9px] leading-snug text-mist/50">
-              {props.personEnvLoading
-                ? "fetching live conditions…"
-                : props.personEnvError
-                  ? props.personEnvError
-                  : env
-                    ? `Open-Meteo · updated ${new Date(env.fetchedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`
-                    : "no live data"}
-            </p>
-
-            <div className="mt-2 flex items-center gap-1.5">
-              <button type="button" onClick={() => walk(8)} aria-label="Walk forward" className="flex-1 rounded-md border border-line bg-deep/70 py-1.5 text-[11px] text-foam hover:border-aqua/60">↑ Walk</button>
-              <button type="button" onClick={() => walk(-8)} aria-label="Walk back" className="rounded-md border border-line bg-deep/70 px-2 py-1.5 text-[11px] text-foam hover:border-aqua/60">↓</button>
-              <button type="button" onClick={() => look(0, -20)} aria-label="Look left" className="rounded-md border border-line bg-deep/70 px-2 py-1.5 text-[11px] text-foam hover:border-aqua/60">←</button>
-              <button type="button" onClick={() => look(0, 20)} aria-label="Look right" className="rounded-md border border-line bg-deep/70 px-2 py-1.5 text-[11px] text-foam hover:border-aqua/60">→</button>
-              <button type="button" onClick={() => look(8, 0)} aria-label="Look up" className="rounded-md border border-line bg-deep/70 px-2 py-1.5 text-[11px] text-foam hover:border-aqua/60">⌃</button>
-              <button type="button" onClick={() => look(-8, 0)} aria-label="Look down" className="rounded-md border border-line bg-deep/70 px-2 py-1.5 text-[11px] text-foam hover:border-aqua/60">⌄</button>
-            </div>
-            <StreetPhoto lat={props.person.lat} lon={props.person.lon} />
-            <button
-              type="button"
-              onClick={() => props.onWaterHere(props.person!.lat, props.person!.lon)}
-              className="mt-1.5 w-full rounded-md border border-line bg-deep/70 py-1.5 text-[10px] text-foam hover:border-aqua/60"
-            >
-              Water body at this point
-            </button>
-            <button type="button" onClick={props.onExitFirstPerson} className="mt-1.5 w-full rounded-md border border-line/80 py-1.5 text-[10px] uppercase tracking-[0.14em] text-mist hover:border-rose/50 hover:text-rose">
-              Back to globe
-            </button>
-            <p className="mt-1 text-center text-[9px] text-mist/40">drag to look · W/S walk · A/D strafe · Q/E turn · Esc out</p>
           </div>
         </div>
       ) : null}

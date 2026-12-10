@@ -33,8 +33,20 @@ interface MapillaryFeature {
   id?: string;
   captured_at?: number;
   thumb_1024_url?: string;
+  thumb_2048_url?: string;
   computed_geometry?: { coordinates?: [number, number] };
+  geometry?: { coordinates?: [number, number] };
+  is_pano?: boolean;
+  compass_angle?: number | null;
+  computed_compass_angle?: number | null;
+  sequence?: string;
   creator?: { username?: string } | string;
+}
+
+function headingOf(feature: MapillaryFeature): number | null {
+  const raw = feature.computed_compass_angle ?? feature.compass_angle;
+  if (typeof raw !== "number" || !Number.isFinite(raw)) return null;
+  return Math.round(((raw % 360) + 360) % 360);
 }
 
 function authorOf(feature: MapillaryFeature): string | null {
@@ -61,7 +73,10 @@ export async function mapillaryPhoto(
 
   const url = new URL(MAPILLARY_API);
   url.searchParams.set("access_token", token);
-  url.searchParams.set("fields", "id,captured_at,thumb_1024_url,computed_geometry,creator");
+  url.searchParams.set(
+    "fields",
+    "id,captured_at,thumb_1024_url,thumb_2048_url,computed_geometry,geometry,is_pano,compass_angle,computed_compass_angle,sequence,creator",
+  );
   url.searchParams.set("bbox", bbox);
   url.searchParams.set("limit", "10");
 
@@ -79,7 +94,7 @@ export async function mapillaryPhoto(
 
   const candidates = (body.data ?? [])
     .map((feature) => {
-      const coords = feature.computed_geometry?.coordinates;
+      const coords = feature.computed_geometry?.coordinates ?? feature.geometry?.coordinates;
       if (!coords || !feature.thumb_1024_url) return null;
       const distanceM = Math.round(haversineKm(lat, lon, coords[1], coords[0]) * 1000);
       if (distanceM > radiusM) return null;
@@ -117,7 +132,15 @@ export async function mapillaryPhoto(
     licence: "CC BY-SA 4.0 (Mapillary default)",
     licenceGiven: false,
     author,
-    note: "A dated street-level photo near this point, not a live view.",
+    note: best.feature.is_pano
+      ? "A dated 360° street-level photo near this point, not a live view."
+      : "A dated street-level photo near this point, not a live view.",
+    imageId: best.feature.id,
+    lat: best.feature.computed_geometry?.coordinates?.[1] ?? best.feature.geometry?.coordinates?.[1],
+    lon: best.feature.computed_geometry?.coordinates?.[0] ?? best.feature.geometry?.coordinates?.[0],
+    isPano: Boolean(best.feature.is_pano),
+    heading: headingOf(best.feature),
+    sequenceId: best.feature.sequence ?? null,
   };
 
   return {

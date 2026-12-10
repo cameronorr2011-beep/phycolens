@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import type { MapMode, FocusTarget, ImageryOverlay, OccurrenceCellNote } from "./MapCanvas";
-import type { AssessmentResponse, EnvironmentSnapshot, Site, SiteListItem } from "@/lib/types";
+import type { AssessmentResponse, Site, SiteListItem } from "@/lib/types";
 import SitePanel from "./SitePanel";
 import SiteDialog from "./SiteDialog";
 import HistoryDialog from "./HistoryDialog";
@@ -22,6 +22,7 @@ import { Badge } from "./ui";
 import { DEFAULT_LAYERS, type LayerKey, type LayerToggles, type Storm, type WeatherLayers } from "@/lib/live/layers";
 import LivePredictionsPanel from "./LivePredictionsPanel";
 import type { Briefing } from "@/lib/briefing";
+import StreetView from "./StreetView";
 
 const MapCanvas = dynamic(() => import("./MapCanvas"), {
   ssr: false,
@@ -125,7 +126,11 @@ function clusterTouchesPolygon(lat: number, lon: number, radiusKm: number, polyg
 const NO_AREA_INDICES: number[] = [];
 
 const PANEL =
-  "fixed inset-x-0 bottom-0 z-30 flex max-h-[78dvh] flex-col overflow-hidden rounded-t-2xl border border-line bg-panel shadow-[0_-20px_60px_rgba(0,0,0,0.5)] backdrop-blur-xl lg:absolute lg:inset-x-auto lg:right-3 lg:bottom-3 lg:top-36 lg:max-h-none lg:w-[440px] lg:rounded-xl";
+  "fixed inset-x-0 bottom-0 z-40 flex max-h-[78dvh] flex-col overflow-hidden rounded-t-2xl border border-line bg-panel shadow-[0_-20px_60px_rgba(0,0,0,0.5)] backdrop-blur-xl lg:absolute lg:inset-x-auto lg:right-3 lg:bottom-3 lg:top-36 lg:max-h-none lg:w-[440px] lg:rounded-xl";
+
+/** The same panel, shorter, so the street photo keeps the top half of a phone. */
+const STREET_PANEL =
+  "fixed inset-x-0 bottom-0 z-40 flex max-h-[46dvh] flex-col overflow-hidden rounded-t-2xl border border-line bg-panel shadow-[0_-20px_60px_rgba(0,0,0,0.5)] backdrop-blur-xl lg:absolute lg:inset-x-auto lg:right-3 lg:bottom-3 lg:top-36 lg:max-h-none lg:w-[440px] lg:rounded-xl";
 
 /** One dot, one meaning. The legend and every layer use these exact colours. */
 const DOT = [
@@ -189,9 +194,6 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
   const [firstPerson, setFirstPerson] = useState(false);
   const firstPersonRef = useRef(false);
   firstPersonRef.current = firstPerson;
-  const [personEnv, setPersonEnv] = useState<EnvironmentSnapshot | null>(null);
-  const [personEnvLoading, setPersonEnvLoading] = useState(false);
-  const [personEnvError, setPersonEnvError] = useState<string | null>(null);
 
   const [projection, setProjection] = useState<"globe" | "mercator">("globe");
   const [imagery, setImagery] = useState<ImageryOverlay | null>(null);
@@ -524,15 +526,29 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
     setPanel("evidence");
   }, []);
 
-  /** Evidence dots open the records panel. No ground jump, no second control. */
-  const selectCluster = useCallback((index: number) => {
-    const cluster = EVIDENCE[index];
-    if (!cluster) return;
-    setSelectedCluster(index);
-    setPanel("evidence");
+  /**
+   * Open the street-level view at a point. One entry for the person chip, the
+   * Stand here button and a species dot, so all three behave the same.
+   */
+  const openStreet = useCallback((lat: number, lon: number) => {
+    setPerson({ lat, lon });
+    setFirstPerson(true);
+    setProjection("mercator");
     setMode("explore");
-    setFocus({ lat: cluster.lat, lon: cluster.lon, zoom: 5.6, pitch: 10 });
+    setToast(null);
   }, []);
+
+  /** Evidence dots open the records panel and stand at the dot. */
+  const selectCluster = useCallback(
+    (index: number) => {
+      const cluster = EVIDENCE[index];
+      if (!cluster) return;
+      setSelectedCluster(index);
+      setPanel("evidence");
+      openStreet(cluster.lat, cluster.lon);
+    },
+    [openStreet],
+  );
 
   useEffect(() => {
     if (!toast) return;
@@ -718,58 +734,22 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
     [briefing],
   );
 
-  // person-mode environment
-  useEffect(() => {
-    if (!firstPerson || !person) return;
-    const lat = Math.round(person.lat * 100) / 100;
-    const lon = Math.round(person.lon * 100) / 100;
-    let cancelled = false;
-    setPersonEnvLoading(true);
-    const load = async () => {
-      try {
-        const res = await fetch(`/api/environment?lat=${lat}&lon=${lon}&t=${Date.now()}`, { cache: "no-store" });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "No live data");
-        if (!cancelled) {
-          setPersonEnv(data.environment as EnvironmentSnapshot);
-          setPersonEnvError(null);
-        }
-      } catch (err) {
-        if (!cancelled) setPersonEnvError(err instanceof Error ? err.message : "No live data");
-      } finally {
-        if (!cancelled) setPersonEnvLoading(false);
-      }
-    };
-    void load();
-    const id = setInterval(load, 10 * 60 * 1000);
-    return () => {
-      cancelled = true;
-      clearInterval(id);
-    };
-  }, [firstPerson, person?.lat, person?.lon]);
-
   const startPerson = () => {
     setPanel(null);
     setLiveOpen(false);
     setMode("person");
-    setFirstPerson(false);
     setPerson((prev) => prev ?? { lat: camera.lat, lon: camera.lon });
-    setToast("Drag the pin anywhere on the globe, then press “Stand here”.");
+    setToast("Drag the person onto the map, or press “Stand here”.");
   };
 
   const dropPerson = () => {
     if (!person) return;
-    setProjection("mercator");
-    setFirstPerson(true);
-    setPanel(null);
-    setMode("explore");
+    openStreet(person.lat, person.lon);
   };
 
   const exitFirstPerson = () => {
     setFirstPerson(false);
     setMode("explore");
-    setProjection("globe");
-    setFocus({ lat: person?.lat ?? camera.lat, lon: person?.lon ?? camera.lon, zoom: 1.9, pitch: 0 });
   };
 
   const liveNow = useMemo(() => Object.values(liveness).filter((entry) => entry.state === "live").length, [liveness]);
@@ -801,9 +781,6 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         firstPerson={firstPerson}
         projection={projection}
         imagery={firstPerson ? null : imagery}
-        personEnvironment={personEnv}
-        personEnvLoading={personEnvLoading}
-        personEnvError={personEnvError}
         onSelectSite={(slug) => void selectSite(slug)}
         onPickPoint={pickPoint}
         onAddPoint={(lat, lon) => {
@@ -812,7 +789,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         }}
         onPersonMove={(lat, lon) => setPerson({ lat, lon })}
         onDropPerson={dropPerson}
-        onExitFirstPerson={exitFirstPerson}
+        onDropPersonAt={openStreet}
         onCamera={(c) => setCamera(c)}
         cameras={LIVE_CAMERAS}
         liveness={liveness}
@@ -874,7 +851,9 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
       ) : null}
 
       {/* The one bar: search a place, Weather, Hotspots. Nothing else. */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 z-40 px-2 pt-2 md:px-3 md:pt-3">
+      <header
+        className={`pointer-events-none absolute inset-x-0 top-0 z-40 px-2 pt-2 md:px-3 md:pt-3 ${firstPerson ? "hidden" : ""}`}
+      >
         <div className="pointer-events-auto mx-auto flex max-w-3xl flex-wrap items-center gap-1.5 rounded-xl border border-line/70 bg-panel/92 p-1.5 shadow-xl backdrop-blur-xl">
           <div className="hidden items-center gap-2 rounded-lg px-1 sm:flex">
             <div className="relative flex h-7 w-7 items-center justify-center rounded-full border border-aqua/50 bg-aqua/10">
@@ -1115,7 +1094,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
       ) : null}
 
       {panel === "evidence" ? (
-        <div className={PANEL}>
+        <div className={firstPerson ? STREET_PANEL : PANEL}>
           <EvidencePanel
             selectedIndex={selectedCluster}
             onSelect={selectCluster}
@@ -1207,10 +1186,20 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
       ) : null}
 
       {/* toast */}
-      {toast ? (
+      {toast && !firstPerson ? (
         <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-3">
           <div className="glass max-w-sm rounded-lg px-3 py-2 text-center text-[11px] text-foam shadow-xl">{toast}</div>
         </div>
+      ) : null}
+
+      {firstPerson && person ? (
+        <StreetView
+          lat={person.lat}
+          lon={person.lon}
+          panelOpen={panel != null}
+          onMove={(lat, lon) => setPerson({ lat, lon })}
+          onClose={exitFirstPerson}
+        />
       ) : null}
 
       {loadError && !sites.length ? (

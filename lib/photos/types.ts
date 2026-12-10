@@ -17,6 +17,17 @@ export interface StreetPhoto {
   /** Photographer name or account. Null when the provider does not give one. */
   author: string | null;
   note: string;
+  /** Mapillary image id. Absent for providers that do not expose one. */
+  imageId?: string;
+  /** Coordinate of the photo itself, when the provider gives it. */
+  lat?: number;
+  lon?: number;
+  /** True when the provider marks this as a 360° panorama. */
+  isPano?: boolean;
+  /** Compass heading of the photo, in degrees clockwise from north. */
+  heading?: number | null;
+  /** Sequence the photo belongs to, used for stepping. */
+  sequenceId?: string | null;
 }
 
 export type AttemptStatus = "hit" | "no-photo" | "failed" | "skipped";
