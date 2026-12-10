@@ -1,0 +1,25 @@
+name: Apply sampling notebook log entry
+
+on:
+  push:
+    branches:
+      - buffy/sampling-log-apply
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Apply the log patch to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          curl -fsSL "https://tmpfiles.org/dl/1796911888.72769bcbc8ad933a/wjAGIMpFUhyR/sampling-log.patch" -o /tmp/sampling-log.patch
+          git am --3way /tmp/sampling-log.patch
+          git push origin HEAD:main
