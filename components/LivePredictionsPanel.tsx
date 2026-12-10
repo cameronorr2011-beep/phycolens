@@ -21,6 +21,7 @@ import type { LayerKey, LayerToggles, Storm, WeatherLayers } from "@/lib/live/la
 import { compassWord } from "@/lib/live/layers";
 import { readRecentBloomReadings, type BloomWindowState, type RecentNdciReading } from "@/lib/bloom-history";
 import BloomHistoryChart from "./BloomHistoryChart";
+import SamplingNotebook from "./SamplingNotebook";
 import { Badge, DownloadLinks, Section } from "./ui";
 
 type Read<T> = { status: "loading" } | { status: "ready"; body: T } | { status: "unread"; reason: string };
@@ -596,6 +597,20 @@ export default function LivePredictionsPanel({
               states={recentStates}
             />
           ) : null}
+
+          <SamplingNotebook
+            lat={lat}
+            lon={lon}
+            satellite={
+              numericNdci != null && bloomDate
+                ? {
+                    value: `NDCI ${numericNdci.toFixed(3)}`,
+                    date: bloomDate.slice(0, 10),
+                    source: "Sentinel-2 L2A",
+                  }
+                : null
+            }
+          />
 
           {cell ? (
             <CellNote
