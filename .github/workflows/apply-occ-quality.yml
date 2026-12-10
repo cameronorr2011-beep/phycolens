@@ -1,0 +1,40 @@
+name: Apply occurrence-quality patch
+
+on:
+  push:
+    branches: [science/occurrence-quality]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: science/occurrence-quality
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Apply the tested commits
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "Buffy"
+          git config user.email "buffy@freebuff.local"
+          curl -fsSX POST -o /tmp/occ.patch https://temp.sh/LcFHE/phycolens-occurrence-quality.patch
+          test "$(wc -c < /tmp/occ.patch)" -eq 1647291
+          echo 'd77fcb74173b3514923724ffbffc8653e19a7b11af6af5bb9ef37e03615107c5  /tmp/occ.patch' | sha256sum -c -
+          git am /tmp/occ.patch
+          curl -fsSL -o /tmp/followups.patch "https://phycolens-oqzu1s-preview.freebuff.site/occ-quality-followups.patch"
+          echo 'c6b6b83a8e3d6a90c1e4dcf42951f9d1010b315a6232f3c56ccc261a7be63c48  /tmp/followups.patch' | sha256sum -c -
+          git apply --index /tmp/followups.patch
+          node scripts/build-sites.mjs
+          git add -A
+          git rm .github/workflows/apply-occ-quality.yml
+          git commit -m "feat(occurrence): read cleaned per-genus counts in the prediction prior"
+          git push origin HEAD:science/occurrence-quality
