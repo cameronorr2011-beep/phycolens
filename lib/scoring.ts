@@ -460,13 +460,13 @@ export function assess(input: AssessInput): Assessment {
       : "No GBIF or OBIS record of a target genus within 300 km. That is a sampling gap, not proof that nothing lives here.",
     parts: [
       {
-        label: "Records after cleaning",
-        value: evidence ? `${evidence.records} of ${evidence.rawRecords}` : "0",
+        label: "Records after cleaning (3 × 3 window)",
+        value: evidence ? `${evidence.records}` : "0",
         state: "measured",
       },
       {
-        label: "Removed (duplicate, genus, coordinates)",
-        value: evidence ? `${Math.max(0, evidence.rawRecords - evidence.records)}` : "0",
+        label: "Raw cluster records (map count)",
+        value: evidence ? `${evidence.rawRecords}` : "0",
         state: "measured",
       },
       {
