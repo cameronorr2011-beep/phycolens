@@ -171,7 +171,8 @@ export default function MethodologyPage() {
             removes real repeat sampling within a day; a count of records is not a count of organisms either way. Good–Turing coverage was built for
             presence/absence of taxa, and the ten target genera have very different record volumes. Datasets are not fully independent, because one
             publisher can run many projects. The factor is a published discount, not a fitted correction: no detection probability is estimated and no
-            occupancy model is fitted. The per-genus priors elsewhere in the app still read raw cluster counts and are labelled as sampling effort.
+            occupancy model is fitted. The per-genus priors elsewhere in the app read the cleaned cluster counts, while the record numbers printed on the map
+            stay raw on purpose.
           </p>
         </section>
 

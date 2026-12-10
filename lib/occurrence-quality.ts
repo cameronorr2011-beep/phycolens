@@ -149,6 +149,8 @@ export interface OccurrenceRecord {
 
 /** A record that passed every cleaning rule. */
 export interface CleanOccurrence {
+  /** Position in the input list, so a build script can trace a kept record back. */
+  index: number;
   genus: string;
   lat: number;
   lon: number;
@@ -312,6 +314,7 @@ export function cleanOccurrences(records: readonly OccurrenceRecord[], options: 
       continue;
     }
     clean.push({
+      index: input - 1,
       genus,
       lat: record.lat as number,
       lon: record.lon as number,

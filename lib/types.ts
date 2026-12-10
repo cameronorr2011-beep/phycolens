@@ -7,7 +7,11 @@ export type SiteKind = "data" | "editorial" | "community";
  * neighbours, after duplicate, coordinate and coarse-rank removal.
  * `rawRecords` is the uncleaned count in the same window, kept for display.
  */
-export type OccurrenceQuality = SamplingEffort & { rawRecords: number };
+export type OccurrenceQuality = SamplingEffort & {
+  rawRecords: number;
+  /** Cleaned records of each genus assigned to this cluster, when the build supplies it. */
+  genusCounts?: Record<string, number>;
+};
 
 export type WaterType =
   | "marine"

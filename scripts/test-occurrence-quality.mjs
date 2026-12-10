@@ -225,6 +225,13 @@ const clustersWithQuality = clusterFile.clusters.filter((cluster) => cluster.qua
 check("every cluster carries an effort factor", clustersWithQuality.length === clusterFile.clusters.length, `${clustersWithQuality.length} of ${clusterFile.clusters.length}`);
 check("the largest cluster is discounted", clusterFile.clusters[0].quality.factor < 1, `${clusterFile.clusters[0].quality.factor}`);
 
+const priorSource = read("../lib/predict/prior.ts");
+check("every cluster carries cleaned genus counts", clusterFile.clusters.every((cluster) => cluster.quality && typeof cluster.quality.genusCounts === "object"), `${clusterFile.clusters.filter((cluster) => cluster.quality && cluster.quality.genusCounts).length} of ${clusterFile.clusters.length}`);
+const rawTotal = (cluster) => Object.values(cluster.genera).reduce((sum, value) => sum + value, 0);
+const cleanedTotal = (cluster) => Object.values(cluster.quality.genusCounts ?? {}).reduce((sum, value) => sum + value, 0);
+check("cleaned genus counts never exceed raw cluster counts", clusterFile.clusters.every((cluster) => cleanedTotal(cluster) <= rawTotal(cluster)), `${clusterFile.clusters.filter((cluster) => cleanedTotal(cluster) > 0).length} clusters with cleaned records`);
+check("the prediction prior reads cleaned counts", /cluster\.quality\?\.genusCounts/.test(priorSource));
+
 const scoring = read("../lib/scoring.ts");
 const confidence = read("../lib/confidence.ts");
 const evidence = read("../lib/evidence.ts");

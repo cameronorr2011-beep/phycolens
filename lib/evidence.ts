@@ -7,7 +7,11 @@ import type { SamplingEffort } from "./occurrence-quality";
  * duplicate, genus-only and bad-coordinate records were removed. `rawRecords`
  * is the uncleaned count in the same window.
  */
-export type ClusterQuality = SamplingEffort & { rawRecords: number };
+export type ClusterQuality = SamplingEffort & {
+  rawRecords: number;
+  /** Cleaned records of each genus assigned to this cluster (no window, no double count). */
+  genusCounts?: Record<string, number>;
+};
 
 export interface EvidenceCluster {
   lat: number;

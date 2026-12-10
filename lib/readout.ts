@@ -100,7 +100,7 @@ function factsFor(prediction: Prediction): string {
     lines.push("No taxon is ranked for this point.");
   }
   if (prediction.prior) {
-    lines.push(`Cached occurrence prior: ${prediction.prior.totalRecords} target-genus records within 250 km, ${prediction.prior.taxa.length} genera. This is sampling effort, not abundance.`);
+    lines.push(`Cached occurrence prior: ${prediction.prior.totalRecords} cleaned target-genus records within 250 km, ${prediction.prior.taxa.length} genera. This is sampling effort, not abundance.`);
   }
   lines.push(`Habitat density band from the habitat model (not a live bloom estimate): ${prediction.density.band ?? "none"}. ${prediction.density.sentence}`);
   lines.push(`Modelled algal kind: ${prediction.density.type.label ?? "none"}.`);
