@@ -7,7 +7,7 @@ import { otherCountryRecords } from "@/lib/other-cultures";
 import speciesIndexFile from "@/data/species/index.json";
 import taxaFile from "@/data/target-taxa.json";
 import { formatCount } from "@/lib/format";
-import { Badge, Callout } from "./ui";
+import { Badge, Callout, DownloadLinks } from "./ui";
 
 interface ResolvedTaxon {
   source: string;
@@ -88,6 +88,21 @@ export default function EvidencePanel({
               ? `${area.indices.length === 1 ? "The" : "All"} ${area.indices.length} cluster${area.indices.length === 1 ? "" : "s"} whose footprint touches this ${area.approximate ? "search box (bbox approximation)" : "area"} · sorted by records, every one listed`
               : `Harvested ${EVIDENCE_META.generatedAt.slice(0, 10)} · ${EVIDENCE_META.clusterRadiusKm} km clusters`}
           </p>
+          <DownloadLinks
+            className="mt-1.5"
+            links={[
+              {
+                label: "CSV",
+                href: "/api/export/occurrences?format=csv",
+                title: "The 0.5° occurrence cells behind this map, with record counts and provenance, as CSV",
+              },
+              {
+                label: "GeoJSON",
+                href: "/api/export/occurrences?format=geojson",
+                title: "The 0.5° occurrence cells behind this map, with record counts and provenance, as GeoJSON",
+              },
+            ]}
+          />
           {area && onClearArea ? (
             <button type="button" onClick={onClearArea} className="mt-1 text-[9px] text-sky/70 underline decoration-sky/30 hover:text-sky">
               Clear area filter · show all {EVIDENCE_META.count}

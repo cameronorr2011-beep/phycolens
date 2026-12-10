@@ -20,7 +20,7 @@ import type { IndexSummary, Prediction, TaxaPrediction } from "@/lib/predict/typ
 import type { LayerKey, LayerToggles, Storm, WeatherLayers } from "@/lib/live/layers";
 import { compassWord } from "@/lib/live/layers";
 import { readRecentBloomReadings, type RecentNdciReading } from "@/lib/bloom-history";
-import { Badge, Section } from "./ui";
+import { Badge, DownloadLinks, Section } from "./ui";
 
 type Read<T> = { status: "loading" } | { status: "ready"; body: T } | { status: "unread"; reason: string };
 
@@ -562,6 +562,7 @@ export default function LivePredictionsPanel({
             trend={trend}
             series={series.slice(0, 5)}
             loading={!live || live.status === "loading"}
+            downloadHref={hasBloom && !landOnly ? `/api/export/history?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&format=csv` : null}
           />
 
           {cell ? (
@@ -591,7 +592,10 @@ export default function LivePredictionsPanel({
             />
           ) : null}
 
-          <PredictionBlock read={prediction} />
+          <PredictionBlock
+            read={prediction}
+            download={{ lat, lon, ndci: numericNdci, sceneDate: bloomDate ? bloomDate.slice(0, 10) : null }}
+          />
 
           <SpeciesList read={prediction} liveSpecies={species} />
 
@@ -637,6 +641,7 @@ function BloomNow({
   trend,
   series,
   loading,
+  downloadHref,
 }: {
   bloom: Group | null;
   status: string | null;
@@ -653,6 +658,7 @@ function BloomNow({
   trend: { direction: "rising" | "falling" | "flat"; delta: number; previousDate: string } | null;
   series: RecentNdciReading[];
   loading: boolean;
+  downloadHref: string | null;
 }) {
   if (loading) {
     return (
@@ -729,18 +735,25 @@ function BloomNow({
         </div>
 
         {series.length ? (
-          <details className="mt-1">
-            <summary className="cursor-pointer text-[9px] text-mist/40">
-              last {series.length} clear {series.length === 1 ? "reading" : "readings"}
-            </summary>
-            <ul className="mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5 text-[9px] text-mist/55">
-              {series.map((row) => (
-                <li key={row.date} className="tabular">
-                  {shortDate(row.date)}: {row.ndci.toFixed(3)}
-                </li>
-              ))}
-            </ul>
-          </details>
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+            <details>
+              <summary className="cursor-pointer text-[9px] text-mist/40">
+                last {series.length} clear {series.length === 1 ? "reading" : "readings"}
+              </summary>
+              <ul className="mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5 text-[9px] text-mist/55">
+                {series.map((row) => (
+                  <li key={row.date} className="tabular">
+                    {shortDate(row.date)}: {row.ndci.toFixed(3)}
+                  </li>
+                ))}
+              </ul>
+            </details>
+            {downloadHref ? (
+              <a href={downloadHref} download className="text-[9px] text-aqua underline decoration-aqua/30 hover:text-foam">
+                Download CSV
+              </a>
+            ) : null}
+          </div>
         ) : null}
 
         <p className="mt-1.5 break-words text-[11px] leading-relaxed text-foam/90">
@@ -1116,7 +1129,23 @@ function HabitatIndexCard({ index, tone }: { index: IndexSummary; tone: string }
   );
 }
 
-function PredictionBlock({ read }: { read: Read<Prediction> }) {
+function assessmentExportHref(
+  download: { lat: number; lon: number; ndci: number | null; sceneDate: string | null },
+  format: "json" | "csv",
+): string {
+  const params = new URLSearchParams({ lat: download.lat.toFixed(5), lon: download.lon.toFixed(5), format });
+  if (download.ndci != null && Number.isFinite(download.ndci)) params.set("ndci", download.ndci.toFixed(4));
+  if (download.sceneDate) params.set("sceneDate", download.sceneDate.slice(0, 10));
+  return `/api/export/assessment?${params.toString()}`;
+}
+
+function PredictionBlock({
+  read,
+  download,
+}: {
+  read: Read<Prediction>;
+  download?: { lat: number; lon: number; ndci: number | null; sceneDate: string | null };
+}) {
   if (read.status === "loading") {
     return (
       <Section title="Habitat index" hint="computed in code">
@@ -1172,6 +1201,25 @@ function PredictionBlock({ read }: { read: Read<Prediction> }) {
         <p className="mt-1.5 break-words text-[11px] font-medium leading-snug text-foam">{habitat.sentence}</p>
         <p className="mt-1 text-[10px] leading-snug text-mist/60">{habitat.confidenceNote}</p>
         <p className="mt-0.5 break-words text-[9px] leading-snug text-mist/50">{indexNote}</p>
+
+        {download ? (
+          <DownloadLinks
+            className="mt-2"
+            label="Download reading"
+            links={[
+              {
+                label: "JSON",
+                href: assessmentExportHref(download, "json"),
+                title: "The full assessment for this point, with provenance, as JSON",
+              },
+              {
+                label: "CSV",
+                href: assessmentExportHref(download, "csv"),
+                title: "The key numbers for this point in one row, with provenance, as CSV",
+              },
+            ]}
+          />
+        ) : null}
 
         {indices ? (
           <>

@@ -66,6 +66,34 @@ export function Bar({
   );
 }
 
+/** A small row of file links, not a toolbar. The label is a hint, the chips are the actions. */
+export function DownloadLinks({
+  label = "Download",
+  links,
+  className = "",
+}: {
+  label?: string;
+  links: { label: string; href: string; title?: string }[];
+  className?: string;
+}) {
+  return (
+    <div className={`flex flex-wrap items-center gap-1.5 text-[9px] ${className}`}>
+      <span className="uppercase tracking-[0.12em] text-mist/45">{label}</span>
+      {links.map((link) => (
+        <a
+          key={link.href}
+          href={link.href}
+          download
+          title={link.title}
+          className="rounded border border-line/70 bg-deep/40 px-1.5 py-0.5 font-medium text-mist/75 transition hover:border-aqua/50 hover:text-aqua"
+        >
+          {link.label}
+        </a>
+      ))}
+    </div>
+  );
+}
+
 export function Section({ title, hint, children, className = "" }: { title: string; hint?: string; children: ReactNode; className?: string }) {
   return (
     <section className={`border-t border-line/70 px-4 py-3.5 ${className}`}>

@@ -1,6 +1,7 @@
 "use client";
 
 import type { NichePayload, NicheSpecies } from "@/lib/niche";
+import { DownloadLinks } from "./ui";
 
 interface Props {
   options: NicheSpecies[];
@@ -111,6 +112,25 @@ export default function SpeciesNichePanel({
             />
           </span>
         </button>
+
+        {data ? (
+          <DownloadLinks
+            className="mt-2"
+            label="Download layer"
+            links={[
+              {
+                label: "CSV",
+                href: `/api/export/niche?species=${encodeURIComponent(data.species.id)}&format=csv`,
+                title: "Every 5° cell with its fit and water fraction, with provenance, as CSV",
+              },
+              {
+                label: "GeoJSON",
+                href: `/api/export/niche?species=${encodeURIComponent(data.species.id)}&format=geojson`,
+                title: "Every 5° cell with its fit and water fraction, with provenance, as GeoJSON",
+              },
+            ]}
+          />
+        ) : null}
 
         {error ? (
           <p className="mt-3 rounded-lg border border-rose/40 bg-rose/10 px-3 py-2 text-[11px] leading-snug text-rose">
