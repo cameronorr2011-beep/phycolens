@@ -462,6 +462,97 @@ export function installMapLayers(map: MapLibreMap): void {
     },
   });
 
+  // Weather fields. These are GeoJSON symbol layers, drawn by the map canvas,
+  // not DOM nodes. One source per layer; the data is replaced after a debounced
+  // viewport read. They sit above the bloom raster and below the evidence dots.
+  map.addSource("wind-field", {
+    type: "geojson",
+    data: { type: "FeatureCollection", features: [] },
+  });
+  map.addLayer(
+    {
+      id: "wind-field-arrows",
+      type: "symbol",
+      source: "wind-field",
+      layout: {
+        visibility: "none",
+        "text-field": "▲",
+        "text-size": ["interpolate", ["linear"], ["get", "speed"], 0, 11, 15, 15, 30, 20, 50, 25, 80, 30],
+        "text-rotate": ["get", "rot"],
+        "text-rotation-alignment": "map",
+        "text-offset": [0, -0.9],
+        "text-allow-overlap": true,
+        "text-ignore-placement": true,
+        "text-font": ["Noto Sans Regular"],
+      },
+      paint: {
+        "text-color": ["interpolate", ["linear"], ["get", "speed"], 0, "#bfdbfe", 15, "#38bdf8", 30, "#fbbf24", 50, "#ef4444"],
+        "text-halo-color": "#04121b",
+        "text-halo-width": 1.5,
+        "text-opacity": 1,
+      },
+    },
+    "evidence-halo",
+  );
+
+  map.addSource("temp-field", {
+    type: "geojson",
+    data: { type: "FeatureCollection", features: [] },
+  });
+  map.addLayer(
+    {
+      id: "temp-field-labels",
+      type: "symbol",
+      source: "temp-field",
+      layout: {
+        visibility: "none",
+        "text-field": ["get", "label"],
+        "text-size": 10,
+        "text-offset": [0, 0.9],
+        "text-allow-overlap": true,
+        "text-ignore-placement": true,
+        "text-font": ["Noto Sans Regular"],
+      },
+      paint: {
+        "text-color": ["interpolate", ["linear"], ["get", "temp"], -30, "#bfdbfe", -5, "#7dd3fc", 10, "#e8f5f7", 25, "#fbbf24", 40, "#ef4444"],
+        "text-halo-color": "#04121b",
+        "text-halo-width": 1.7,
+        "text-opacity": 0.9,
+      },
+    },
+    "evidence-halo",
+  );
+
+  map.addSource("current-field", {
+    type: "geojson",
+    data: { type: "FeatureCollection", features: [] },
+  });
+  map.addLayer(
+    {
+      id: "current-field-arrows",
+      type: "symbol",
+      source: "current-field",
+      layout: {
+        visibility: "none",
+        "text-field": "▲",
+        "text-size": ["interpolate", ["linear"], ["get", "speed"], 0, 10, 1, 14, 3, 19, 6, 23],
+        "text-rotate": ["get", "rot"],
+        "text-rotation-alignment": "map",
+        "text-offset": [0, 1.8],
+        "text-allow-overlap": true,
+        "text-ignore-placement": true,
+        "text-font": ["Noto Sans Regular"],
+      },
+      paint: {
+        "text-color": "#7dffe7",
+        "text-halo-color": "#04201f",
+        "text-halo-width": 1.5,
+        "text-opacity": 0.92,
+      },
+    },
+    "evidence-halo",
+  );
+
   // Keep the live cameras on top of every habitat layer. The live ring is
   // the at-a-glance signal; snapshots and failures are deliberately small.
   for (const id of [

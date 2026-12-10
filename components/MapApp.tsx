@@ -169,6 +169,8 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
   const [conditions, setConditions] = useState<WeatherLayers | null>(null);
   const [conditionsState, setConditionsState] = useState<"loading" | "ready" | "unread">("loading");
   const [storms, setStorms] = useState<Storm[] | null>(null);
+  const [stormNote, setStormNote] = useState<string | null>(null);
+  const [stormUpdatedAt, setStormUpdatedAt] = useState<string | null>(null);
 
   // A place search and a map click fill the same panel with the same point.
   const [placePin, setPlacePin] = useState<{ lat: number; lon: number; label: string } | null>(null);
@@ -310,10 +312,20 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
     const load = async () => {
       try {
         const response = await fetch("/api/storms", { headers: { accept: "application/json" } });
-        const body = (await response.json()) as { ok?: boolean; storms?: Storm[] };
-        if (!cancelled && body.ok && Array.isArray(body.storms)) setStorms(body.storms);
+        const body = (await response.json()) as {
+          ok?: boolean;
+          storms?: Storm[];
+          note?: string;
+          updatedAt?: string;
+        };
+        if (!cancelled && body.ok && Array.isArray(body.storms)) {
+          setStorms(body.storms);
+          setStormNote(typeof body.note === "string" ? body.note : null);
+          setStormUpdatedAt(typeof body.updatedAt === "string" ? body.updatedAt : null);
+        }
       } catch {
-        // The last list stays; the panel says if it has none.
+        // The last list stays; the map legend says if it has none.
+        if (!cancelled) setStormNote("The NHC storm feed did not answer. No storm is shown.");
       }
     };
     void load();
@@ -813,7 +825,9 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         hotspots={briefing?.spots ?? []}
         hotspotsOn={hotspotsOn}
         storms={storms ?? []}
-        stormsOn={layers.storms}
+        stormsOn={weatherOn && layers.storms}
+        stormNote={stormNote}
+        stormUpdatedAt={stormUpdatedAt}
         conditions={conditions}
         windOn={weatherOn && layers.wind}
         currentsOn={weatherOn && layers.currents}
@@ -981,6 +995,38 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
             {briefing && briefing.source !== "groq" ? (
               <span className="mt-0.5 block text-[8px] leading-snug text-amber-200/70">{briefing.note}</span>
             ) : null}
+          </div>
+        ) : null}
+
+        {weatherOn ? (
+          <div className="pointer-events-auto mx-auto mt-1 max-w-3xl rounded-lg border border-line/60 bg-panel/85 px-1.5 py-1 shadow-lg backdrop-blur">
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="mr-0.5 text-[8px] uppercase tracking-[0.14em] text-mist/50">Map layers</span>
+              {([
+                { key: "wind", label: "Wind" },
+                { key: "surfaceTemp", label: "Temp" },
+                { key: "currents", label: "Currents" },
+                { key: "storms", label: "Storms" },
+              ] as { key: LayerKey; label: string }[]).map(({ key, label }) => {
+                const on = layers[key];
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => toggleLayer(key)}
+                    className={`rounded border px-1.5 py-0.5 text-[9px] leading-none ${
+                      on ? "border-aqua/60 bg-aqua/10 text-foam" : "border-line/60 bg-deep/40 text-mist/60"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="mt-0.5 text-[8px] leading-snug text-mist/45">
+              Wind and air temp: Open-Meteo · currents: Open-Meteo Marine · storms: NOAA NHC. Keyless, worldwide.
+            </p>
           </div>
         ) : null}
       </header>

@@ -24,9 +24,11 @@ export interface LayerToggles {
 }
 
 export const DEFAULT_LAYERS: LayerToggles = {
-  wind: true,
-  currents: true,
-  storms: true,
+  // The map starts with only the temperature labels on. Wind, currents and
+  // storms are one tap away and make no request until they are switched on.
+  wind: false,
+  currents: false,
+  storms: false,
   surfaceTemp: true,
   hourly: false,
 };
