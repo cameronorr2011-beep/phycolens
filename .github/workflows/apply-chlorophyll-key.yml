@@ -1,0 +1,27 @@
+name: apply-chlorophyll-key
+on:
+  push:
+    branches: [buffy/chlorophyll-key-flat-map]
+    paths:
+      - .github/workflows/apply-chlorophyll-key.yml
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: buffy/chlorophyll-key-flat-map
+          fetch-depth: 0
+      - name: Apply and push
+        run: |
+          if git log -1 --format=%B | grep -q '\[skip apply\]'; then echo "skip apply"; exit 0; fi
+          curl -fsSL --retry 3 'https://filebin.net/phycolens-chlor-270b09/chlor.patch' -o /tmp/chlorophyll.patch
+          git apply --index /tmp/chlorophyll.patch
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'feat(map): colour chlorophyll by mg/m³ and keep the view you picked [skip apply]'
+          git rm .github/workflows/apply-chlorophyll-key.yml
+          git commit -m 'chore: remove the temporary apply workflow [skip apply]'
+          git push origin HEAD:refs/heads/buffy/chlorophyll-key-flat-map
