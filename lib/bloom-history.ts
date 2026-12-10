@@ -47,23 +47,52 @@ export interface BloomHistoryOptions {
 export interface RecentNdciReading {
   date: string;
   ndci: number;
+  /** YYYY-MM window the reading came from. */
+  month?: string;
+  /** The Sentinel-2 scene and collection behind this monthly reading. */
+  sceneId?: string | null;
+  collection?: string | null;
+  passTime?: string | null;
+  tileId?: string | null;
+  cloudPct?: number | null;
+  windowKm?: number | null;
+  /** Present only when the stored reading carries a chlorophyll value. */
+  chlorophyllMgM3?: number | null;
+}
+
+export type BloomWindowStatus = "measured" | "no-scene" | "no-water-pixels" | "incomplete";
+
+export interface BloomWindowState {
+  month: string;
+  status: BloomWindowStatus;
+}
+
+export interface RecentBloomReadings {
+  readings: RecentNdciReading[];
+  monthsAsked: number;
+  /** The monthly windows asked for, newest first. */
+  months: string[];
+  /** Every window's outcome, so a gap can say why it is a gap. */
+  states: BloomWindowState[];
+  error: string | null;
 }
 
 /**
  * The newest clear NDCI readings for one point, for the trend line and the AI
  * summary. Each month is its own /api/bloom/history call, because one Worker
- * invocation cannot read five scenes inside the subrequest cap. Two months run
- * at a time; the newest month is asked for first. Never throws.
+ * invocation cannot read eight scenes inside the subrequest cap. Three months
+ * run at a time; the newest month is asked for first. Never throws.
  */
 export async function readRecentBloomReadings(
   lat: number,
   lon: number,
   options: { count?: number; maxMonths?: number; baseUrl?: string; now?: Date } = {},
-): Promise<{ readings: RecentNdciReading[]; monthsAsked: number; error: string | null }> {
+): Promise<RecentBloomReadings> {
   const want = Math.max(1, Math.min(8, options.count ?? 5));
   const months = historyMonths(options.now ?? new Date()).slice(0, Math.max(want, options.maxMonths ?? 8));
   const queue = [...months];
   const readings: RecentNdciReading[] = [];
+  const states: BloomWindowState[] = [];
   let error: string | null = null;
 
   const worker = async () => {
@@ -75,22 +104,65 @@ export async function readRecentBloomReadings(
           `${options.baseUrl ?? ""}/api/bloom/history?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&month=${month}`,
           { headers: { accept: "application/json" }, cache: "no-store" },
           20_000,
-        )) as { status?: string; date?: string | null; ndci?: number | null; error?: string | null } | null;
-        if (body?.status === "measured" && typeof body.ndci === "number" && Number.isFinite(body.ndci)) {
-          const date = typeof body.date === "string" ? body.date.slice(0, 10) : null;
-          if (date) readings.push({ date, ndci: body.ndci });
+        )) as {
+          status?: string;
+          month?: string;
+          date?: string | null;
+          ndci?: number | null;
+          sceneId?: string | null;
+          collection?: string | null;
+          passTime?: string | null;
+          tileId?: string | null;
+          cloudPct?: number | null;
+          windowKm?: number | null;
+          chlorophyllMgM3?: number | null;
+          error?: string | null;
+        } | null;
+        const status =
+          body?.status === "measured" ||
+          body?.status === "no-scene" ||
+          body?.status === "no-water-pixels" ||
+          body?.status === "incomplete"
+            ? body.status
+            : "incomplete";
+        if (status === "measured" && typeof body?.ndci === "number" && Number.isFinite(body.ndci)) {
+          const date = typeof body?.date === "string" ? body.date.slice(0, 10) : null;
+          if (date) {
+            readings.push({
+              date,
+              ndci: body.ndci,
+              month: typeof body.month === "string" ? body.month : month,
+              sceneId: typeof body.sceneId === "string" ? body.sceneId : null,
+              collection: typeof body.collection === "string" ? body.collection : null,
+              passTime: typeof body.passTime === "string" ? body.passTime : null,
+              tileId: typeof body.tileId === "string" ? body.tileId : null,
+              cloudPct: typeof body.cloudPct === "number" && Number.isFinite(body.cloudPct) ? body.cloudPct : null,
+              windowKm: typeof body.windowKm === "number" && Number.isFinite(body.windowKm) ? body.windowKm : null,
+              chlorophyllMgM3:
+                typeof body?.chlorophyllMgM3 === "number" && Number.isFinite(body.chlorophyllMgM3)
+                  ? body.chlorophyllMgM3
+                  : null,
+            });
+            states.push({ month, status: "measured" });
+            continue;
+          }
         }
+        states.push({ month, status: status === "measured" ? "incomplete" : status });
       } catch (caught) {
+        states.push({ month, status: "incomplete" });
         error = (caught as Error).message;
       }
     }
   };
 
-  await Promise.all([worker(), worker()]);
+  await Promise.all([worker(), worker(), worker()]);
   readings.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  states.sort((a, b) => a.month.localeCompare(b.month));
   return {
     readings: readings.slice(0, want),
     monthsAsked: months.length,
+    months,
+    states,
     error: readings.length ? null : error,
   };
 }

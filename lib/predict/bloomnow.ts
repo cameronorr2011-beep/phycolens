@@ -301,6 +301,13 @@ export interface MonthSceneRead {
   waterPixels: number;
   observedPixels: number;
   error: string | null;
+  /** Source scene, when one was read. The chart marks this on every point. */
+  sceneId: string | null;
+  collection: string | null;
+  passTime: string | null;
+  tileId: string | null;
+  /** Width of the read window after clipping to one COG tile, kilometres. */
+  windowKm: number;
 }
 
 /** Best scene for a month: newest, under the cloud cut, covering the point. */
@@ -358,6 +365,11 @@ export async function readHistoryMonth(lat: number, lon: number, month: string, 
     waterPixels: 0,
     observedPixels: 0,
     error,
+    sceneId: null,
+    collection: null,
+    passTime: null,
+    tileId: null,
+    windowKm: WINDOW_KM,
   });
   const year = Number(month.slice(0, 4));
   const monthIndex = Number(month.slice(5, 7));
@@ -392,6 +404,11 @@ export async function readHistoryMonth(lat: number, lon: number, month: string, 
             waterPixels: reading.waterPixels,
             observedPixels: reading.observedPixels,
             error: null,
+            sceneId: scene.id,
+            collection: COLLECTION,
+            passTime: scene.datetime,
+            tileId: scene.tileId,
+            windowKm: reading.windowKm,
           };
         }
         return empty(
@@ -684,6 +701,8 @@ async function compute(lat: number, lon: number, maxScenes = 2): Promise<BloomNo
     cloudPct: chosen.cloudPct,
     tileId: chosen.tileId,
     stacItemUrl: chosen.stacItemUrl,
+    datetime: chosen.datetime,
+    collection: COLLECTION,
   };
   section.waterPixels = reading.waterPixels;
   section.validPixels = reading.validPixels;
