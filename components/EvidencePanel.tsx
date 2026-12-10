@@ -182,16 +182,7 @@ export default function EvidencePanel({
                 </option>
               ))}
             </select>
-            <button
-              type="button"
-              onClick={onToggleColors}
-              aria-pressed={colorByGenus}
-              className={`rounded-full border px-2 py-1 text-[9px] ${
-                colorByGenus ? "border-aqua/60 bg-aqua/15 text-aqua" : "border-line text-mist hover:border-aqua/40"
-              }`}
-            >
-              {colorByGenus ? "Sites coloured by genus" : "Colour sites by genus"}
-            </button>
+
           </div>
 
           <div className="space-y-1">
@@ -205,7 +196,7 @@ export default function EvidencePanel({
                     selectedIndex === index ? "border-aqua/50 bg-aqua/10" : "border-line/50 bg-deep/30 hover:border-aqua/40"
                   }`}
                 >
-                  {area ? <span className="h-2 w-2 shrink-0 rounded-full bg-[#3ef08a] shadow-[0_0_8px_rgba(62,240,138,0.6)]" aria-hidden /> : null}
+                  {area ? <span className="h-2 w-2 shrink-0 rounded-full bg-[#22c55e] shadow-[0_0_8px_rgba(34,197,94,0.6)]" aria-hidden /> : null}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[10px] text-foam">
                       {[cluster.region, cluster.country].filter(Boolean).join(", ") || "Open water"} · {genusLabel(cluster.primaryGenus)}

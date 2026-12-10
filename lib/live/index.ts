@@ -241,6 +241,7 @@ function weatherGroup(reading: Awaited<ReturnType<typeof readWeather>>): LiveGro
       tempC: reading.airTempC,
       airTempC: reading.airTempC,
       windKph: reading.windKph,
+      precipMm: reading.precipMm,
       observedAt: reading.observedAt,
     },
     note: reading.note,
@@ -308,7 +309,12 @@ export async function readLive(
   options: LiveOptions = {},
 ): Promise<LiveAnswer> {
   const timeoutMs = options.timeoutMs ?? LIVE_GROUP_TIMEOUT_MS;
-  const baseFetch = options.fetchImpl ?? globalThis.fetch;
+  // Predict installs its own counted fetch on globalThis for the length of a
+  // prediction. Live weather must not be charged to that budget, so unwrap it.
+  let baseFetch = options.fetchImpl ?? globalThis.fetch;
+  while ((baseFetch as unknown as { __phycoBaseFetch?: typeof fetch }).__phycoBaseFetch) {
+    baseFetch = (baseFetch as unknown as { __phycoBaseFetch: typeof fetch }).__phycoBaseFetch;
+  }
   const budget: Budget = { used: 0, limit: MAX_SUBREQUESTS, refused: false };
   // Our own readers count against the same budget, without the global wrapper.
   const deps = { fetchImpl: countedFetch(baseFetch, budget), timeoutMs };

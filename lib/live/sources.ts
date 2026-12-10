@@ -96,6 +96,8 @@ function isoUtc(time: unknown): string | null {
 export interface WeatherReading {
   airTempC: number | null;
   windKph: number | null;
+  /** Rain now, in mm for the current hour. Always read for this exact point. */
+  precipMm: number | null;
   observedAt: string | null;
   note: string;
 }
@@ -114,14 +116,14 @@ export async function readWeather(
   const legacy = mode === "legacy" && date != null;
   const url = legacy
     ? `${ARCHIVE}?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}&start_date=${date}&end_date=${date}` +
-      "&hourly=temperature_2m,wind_speed_10m&timezone=UTC"
+      "&hourly=temperature_2m,wind_speed_10m,precipitation&timezone=UTC"
     : `${FORECAST}?latitude=${lat.toFixed(4)}&longitude=${lon.toFixed(4)}` +
-      "&current=temperature_2m,wind_speed_10m&timezone=UTC";
+      "&current=temperature_2m,wind_speed_10m,precipitation&timezone=UTC";
 
   try {
     const got = await request("Weather", url, deps);
     if (!got.ok) {
-      return { airTempC: null, windKph: null, observedAt: null, note: `Weather did not answer (HTTP ${got.status}).` };
+      return { airTempC: null, windKph: null, precipMm: null, observedAt: null, note: `Weather did not answer (HTTP ${got.status}).` };
     }
     const body = JSON.parse(got.text) as any;
 
@@ -129,15 +131,21 @@ export async function readWeather(
       const times: unknown[] = Array.isArray(body?.hourly?.time) ? body.hourly.time : [];
       const temps: unknown[] = Array.isArray(body?.hourly?.temperature_2m) ? body.hourly.temperature_2m : [];
       const winds: unknown[] = Array.isArray(body?.hourly?.wind_speed_10m) ? body.hourly.wind_speed_10m : [];
+      const rain: unknown[] = Array.isArray(body?.hourly?.precipitation) ? body.hourly.precipitation : [];
       let index = times.findIndex((time) => typeof time === "string" && time.slice(11, 13) === "12");
       if (index < 0 && times.length) index = times.length - 1;
       const time = index >= 0 ? isoUtc(times[index]) : null;
       const airTempC = index >= 0 ? numberOrNull(temps[index]) : null;
       const windKph = index >= 0 ? numberOrNull(winds[index]) : null;
+      const precip = index >= 0 ? numberOrNull(rain[index]) : null;
       if (!time) {
-        return { airTempC: null, windKph: null, observedAt: null, note: "The archive answer had no readable hour." };
+        return { airTempC: null, windKph: null, precipMm: null, observedAt: null, note: "The archive answer had no readable hour." };
       }
-      const values = { airTempC: airTempC == null ? null : round(airTempC, 1), windKph: windKph == null ? null : Math.round(windKph) };
+      const values = {
+        airTempC: airTempC == null ? null : round(airTempC, 1),
+        windKph: windKph == null ? null : Math.round(windKph),
+        precipMm: precip == null ? null : round(precip, 1),
+      };
       return {
         ...values,
         observedAt: time,
@@ -152,17 +160,19 @@ export async function readWeather(
     const airTempC = numberOrNull(body?.current?.temperature_2m);
     const windKph = numberOrNull(body?.current?.wind_speed_10m);
     if (!time) {
-      return { airTempC: null, windKph: null, observedAt: null, note: "The forecast answer had no time, so no value is dated." };
+      return { airTempC: null, windKph: null, precipMm: null, observedAt: null, note: "The forecast answer had no time, so no value is dated." };
     }
+    const precip = numberOrNull(body?.current?.precipitation);
     return {
       airTempC: airTempC == null ? null : round(airTempC, 1),
       windKph: windKph == null ? null : Math.round(windKph),
+      precipMm: precip == null ? null : round(precip, 1),
       observedAt: time,
       note: "Modelled value at that hour, not a station measurement.",
     };
   } catch (error) {
-    if (isTimeout(error)) return { airTempC: null, windKph: null, observedAt: null, note: "Weather did not answer in time." };
-    return { airTempC: null, windKph: null, observedAt: null, note: `Weather failed: ${(error as Error).message}.` };
+    if (isTimeout(error)) return { airTempC: null, windKph: null, precipMm: null, observedAt: null, note: "Weather did not answer in time." };
+    return { airTempC: null, windKph: null, precipMm: null, observedAt: null, note: `Weather failed: ${(error as Error).message}.` };
   }
 }
 
