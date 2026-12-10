@@ -544,8 +544,10 @@ export default function MethodologyPage() {
           <p className="text-[12px] leading-relaxed text-mist/80">
             <strong className="text-foam">The layer</strong> is a 5° world grid built from NOAA World Ocean Atlas 2018 annual means: sea-surface salinity and
             sea-surface temperature, 1° decadally averaged over 1955–2017. Each 5° cell is the mean of the valid 1° surface values in its block, and a cell is kept
-            only when both fields have at least three valid values, so a coast cannot turn one pixel into a number. Each cell is drawn as a full 5° square, so a
-            coastal square can cover land beside its water, and the area share is weighted by latitude over cell area, not by water fraction. The third axis uses the
+            only when both fields have at least three valid values, so a coast cannot turn one pixel into a number. Each cell is drawn as a 5° square, but the share
+            counts it for its water part only: the grid stores the 25-cell water mask from the same two files, and each cell is weighted by cos(latitude) × its water
+            fraction. A mostly-land square therefore counts less than an open-ocean one. The map fades a square by the same water fraction; that fade is a faded grid,
+            not a coastline. The third axis uses the
             same season proxy as the index, with annual mean daylight. The fit is the <strong className="text-foam">lowest</strong> of the three axis scores, so one failed axis cannot be hidden by two good
             ones; a cell counts as suitable at 0.5 of 1 or more. The layer has no PAR and no nutrient proxy, because this build has no global field for either.
           </p>
@@ -561,12 +563,13 @@ export default function MethodologyPage() {
             prints both. A record is a place someone sampled. It is not an abundance estimate, and it is not proof that the species is absent anywhere else.
           </p>
           <p className="text-[12px] leading-relaxed text-mist/80">
-            The plain summary states three things and nothing more: the area-weighted share of assessed ocean cells that fit, the places with the most cleaned
-            records, and how many of those records fall in fitting cells. If records and layer disagree, the summary says so rather than picking a winner.
+            The plain summary states three things and nothing more: the water-weighted share of assessed ocean that fits, counting each cell for its water part only;
+            the places with the most cleaned records; and how many of those records fall in fitting cells. If records and layer disagree, the summary says so rather
+            than picking a winner.
           </p>
           <p className="text-[11px] leading-relaxed text-mist/60">
             Limits. The layer is an annual climate average, not today's water; a 5° cell is about 550 km across at the equator and can span a shelf, a front and
-            open ocean; a global mean cannot see upwelling, ice cover, turbidity or a local bloom. The layer does not use pH, nitrate or phosphate, because none of
+            open ocean; the water fade follows the 1° WOA18 mask, so its edge is coarse and is not a coastline; a global mean cannot see upwelling, ice cover, turbidity or a local bloom. The layer does not use pH, nitrate or phosphate, because none of
             those is connected, and it does not change the headline index or any weight. The spread of cleaned records is sampling effort, so a coast with four
             records and a remote basin with none are not a comparison of abundance. Species records are cleaned at taxon-cell-day level on a 0.5° cell, so a repeat on the
             same day contributes one dot and a survey on another day adds another.

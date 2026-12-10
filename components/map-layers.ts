@@ -90,6 +90,10 @@ export function installMapLayers(map: MapLibreMap): void {
         1,
         "rgba(134,239,172,0.38)",
       ],
+      // A square is painted for the water it holds, not for its whole box. A
+      // mostly-land cell fades toward transparent; the strongest cells keep the
+      // 0.38 alpha cap above. This is a faded grid, not a coastline.
+      "fill-opacity": ["interpolate", ["linear"], ["get", "waterFraction"], 0.12, 0.2, 0.5, 0.55, 0.8, 0.85, 1, 1],
       "fill-outline-color": "rgba(0,0,0,0)",
     },
   });

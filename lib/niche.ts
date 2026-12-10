@@ -11,6 +11,10 @@
  *   failed axis cannot be hidden behind two good ones. The weights of the
  *   headline index are not changed and are not used to make a new headline.
  *
+ *   The area share is water-weighted: a 5° cell counts for cos(latitude) ×
+ *   its water fraction, so a mostly-land square cannot be counted as full
+ *   ocean. The map fades the same squares by the same fraction.
+ *
  *   PAR strength and the nutrient proxy are not in the layer: neither has a
  *   global field this build can read, and inventing one is not allowed. pH,
  *   nitrate and phosphate remain unavailable everywhere.
@@ -56,6 +60,10 @@ export interface NicheGridCell {
   sstC: number;
   salinityPsu: number;
   oneDegreeValues: number;
+  /** 25 chars, south to north then west to east: "1" where the 1° cell has both values. */
+  waterMask: string;
+  waterCells: number;
+  waterFraction: number;
 }
 
 export interface NicheGridFile {
@@ -227,6 +235,8 @@ export interface NicheCellPoint {
   fit: number;
   band: "suitable" | "marginal" | "unsuitable";
   limiting: "salinity" | "thermal" | "season";
+  /** Share of the 5° square that holds water, 0–1. The map fades by this. */
+  waterFraction: number;
 }
 
 export function nicheLayer(species: NicheSpecies): NicheCellPoint[] {
@@ -241,6 +251,7 @@ export function nicheLayer(species: NicheSpecies): NicheCellPoint[] {
       fit: fit.fit,
       band: fit.fit >= NICHE_SUITABLE_CUT ? "suitable" : fit.fit >= 0.3 ? "marginal" : "unsuitable",
       limiting: fit.limiting,
+      waterFraction: cell.waterFraction,
     });
   }
   return out;
@@ -273,7 +284,9 @@ export function nicheSummary(species: NicheSpecies, cells: NicheCellPoint[], rec
   let area = 0;
   let suitableArea = 0;
   for (const cell of cells) {
-    const weight = Math.max(0.02, Math.cos((cell.lat * Math.PI) / 180));
+    // Each 5° square is counted for its water part only: latitude weight times
+    // the share of its 25 one-degree cells that hold water.
+    const weight = Math.cos((cell.lat * Math.PI) / 180) * cell.waterFraction;
     area += weight;
     if (cell.fit >= NICHE_SUITABLE_CUT) {
       suitable += 1;
@@ -305,7 +318,7 @@ export function nicheSummary(species: NicheSpecies, cells: NicheCellPoint[], rec
   const shareText =
     suitableAreaPct == null
       ? `No 5° ocean cell could be assessed for ${species.label}.`
-      : `${suitableAreaPct >= 99.5 ? "Almost all" : "About"} ${suitableAreaPct.toFixed(1)}% of the ocean area where WOA18 has values fits ${species.label} (${suitable} of ${assessed} five-degree cells).`;
+      : `${suitableAreaPct >= 99.5 ? "Almost all" : "About"} ${suitableAreaPct.toFixed(1)}% of the assessed ocean area, counting each five-degree cell for its water part only, fits ${species.label} (${suitable} of ${assessed} cells).`;
 
   const bestText = bestKnown.length
     ? `The best-known places are ${bestKnown.map((place) => `${place.label} (${place.records} cleaned record${place.records === 1 ? "" : "s"})`).join(", ")}.`
@@ -389,6 +402,7 @@ export function buildNichePayload(species: NicheSpecies): NichePayload {
     notes: [
       "The layer answers a different question from the records: where the climate fits, and where people have found the alga. They are drawn separately and never combined into one number.",
       `Fit is the lowest of three axis scores: salinity ${summary.niche.salinityPsu[0]}–${summary.niche.salinityPsu[1]} PSU, temperature ${summary.niche.tempC[0]}–${summary.niche.tempC[1]} °C, and the solar season at that latitude. A cell counts as suitable at ${NICHE_SUITABLE_CUT} of 1 or more. ${speciesNiche(species).basis}`,
+      "The area share is water-weighted: each 5° cell counts for cos(latitude) × its water fraction, taken from the same WOA18 files. A mostly-land square counts only for its water part, and the map fades it by the same fraction.",
       "PAR strength and the nutrient proxy are not in the layer: no global field is connected for either. pH, nitrate and phosphate remain unavailable.",
       `${
         species.niche

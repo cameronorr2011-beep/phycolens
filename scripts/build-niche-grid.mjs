@@ -11,8 +11,11 @@
  *      is kept only when both fields have at least MIN_VALID_ONE_DEG valid
  *      values, so partial blocks near a coast cannot become a number invented
  *      from one pixel.
- *   4. Writes data/niche-grid.json with the values, the cell count and the
- *      exact source URLs. No score is written here.
+ *   4. Stores the block's 25-cell water mask (south to north, west to east) and
+ *      its water fraction, so a reader can count a square for its water part
+ *      only instead of treating a mostly-land block as full ocean.
+ *   5. Writes data/niche-grid.json with the values, the mask, the cell count and
+ *      the exact source URLs. No score is written here.
  *
  *   node scripts/build-niche-grid.mjs [--force]
  *
@@ -54,6 +57,7 @@ const SOURCE = {
 
 const GRID_DEG = 1;
 const CELL_DEG = 5;
+const BLOCK_CELLS = CELL_DEG * CELL_DEG;
 const MISSING = -99.9999;
 const MIN_VALID_ONE_DEG = 3;
 const NLAT = 180;
@@ -107,6 +111,9 @@ function aggregate(salinity, temperature) {
       let salN = 0;
       let tempSum = 0;
       let tempN = 0;
+      let waterCells = 0;
+      // One character per 1° cell, south to north then west to east.
+      const waterMask = [];
       for (let dy = 0; dy < CELL_DEG; dy += 1) {
         const latIndex = latCell * CELL_DEG + dy;
         for (let dx = 0; dx < CELL_DEG; dx += 1) {
@@ -122,6 +129,11 @@ function aggregate(salinity, temperature) {
             tempSum += temp;
             tempN += 1;
           }
+          // A 1° cell is water only when both fields have a value there. Land
+          // and ice are missing in both files, so one test covers both.
+          const water = Number.isFinite(sal) && Number.isFinite(temp);
+          waterMask.push(water ? "1" : "0");
+          if (water) waterCells += 1;
         }
       }
       if (salN < MIN_VALID_ONE_DEG || tempN < MIN_VALID_ONE_DEG) continue;
@@ -137,6 +149,9 @@ function aggregate(salinity, temperature) {
         sstC: Math.round((tempSum / tempN) * 100) / 100,
         salinityPsu: Math.round((salSum / salN) * 100) / 100,
         oneDegreeValues: Math.min(salN, tempN),
+        waterMask: waterMask.join(""),
+        waterCells,
+        waterFraction: Math.round((waterCells / BLOCK_CELLS) * 1000) / 1000,
       });
     }
   }
@@ -161,7 +176,7 @@ async function main() {
     source: SOURCE,
     resolutionDeg: CELL_DEG,
     oneDegreeResolutionDeg: GRID_DEG,
-    aggregation: `Mean of the valid 1° surface values in each ${CELL_DEG}° × ${CELL_DEG}° block; a cell is kept only when both fields have at least ${MIN_VALID_ONE_DEG} valid 1° values. Land, ice and missing water are not filled.`,
+    aggregation: `Mean of the valid 1° surface values in each ${CELL_DEG}° × ${CELL_DEG}° block; a cell is kept only when both fields have at least ${MIN_VALID_ONE_DEG} valid 1° values. Each cell also stores its ${BLOCK_CELLS}-cell water mask and water fraction from the same files. Land, ice and missing water are not filled.`,
     cells,
     counts: { cells: cells.length, assessed, oneDegreeCellsWithBoth: assessed },
     limits: [
