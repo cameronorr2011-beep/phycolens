@@ -9,10 +9,11 @@
  */
 import { readFileSync } from "node:fs";
 import { effortAround, occurrenceEvidenceSubscore, cleanOccurrences } from "../../lib/occurrence-quality.ts";
-import { assess } from "../../lib/scoring.ts";
+import { LOCATION_WEIGHTS, STRAIN_WEIGHTS, LANE_WEIGHTS, assess } from "../../lib/scoring.ts";
+import { VALIDATION_REFERENCE_YEAR } from "../../lib/validation-summary.ts";
 
 /** The year the shipped harvest was built. Passing it keeps the run reproducible. */
-export const REFERENCE_YEAR = 2026;
+export const REFERENCE_YEAR = VALIDATION_REFERENCE_YEAR;
 
 /** Radius of one place, km. Matches the clustering rule and the 3 × 3 window. */
 export const PLACE_RADIUS_KM = 55;
@@ -234,7 +235,10 @@ export function fixedSnapshot(lat, lon) {
   };
 }
 
-export const PUBLISHED_LANES = { location: 55, strain: 45 };
+export const PUBLISHED_LANES = LANE_WEIGHTS;
+const PUBLISHED_LOCATION = LOCATION_WEIGHTS.map((part) => part.weight);
+const PUBLISHED_STRAIN = STRAIN_WEIGHTS.map((part) => part.weight);
+const LOCATION_TOTAL = PUBLISHED_LOCATION.reduce((a, b) => a + b, 0);
 
 export const WEIGHT_SCENARIOS = [
   { key: "published", label: "55 / 45, as published", location: 55, strain: 45, nutrientWeight: 8 },
@@ -269,17 +273,18 @@ export function headline(parts, weights) {
 
 export function scenarioWeights(location, strain, nutrientWeight) {
   const weights = [];
-  const nutrientIndex = 3; // LOCATION_WEIGHTS index of the nutrient term
-  const othersBefore = 55 - 8;
-  for (let i = 0; i < 6; i += 1) {
-    const published = [12, 12, 9, 8, 8, 6][i];
+  const nutrientIndex = LOCATION_WEIGHTS.findIndex((part) => part.key === "nutrients");
+  const publishedNutrient = PUBLISHED_LOCATION[nutrientIndex];
+  const othersBefore = LOCATION_TOTAL - publishedNutrient;
+  for (let i = 0; i < PUBLISHED_LOCATION.length; i += 1) {
+    const published = PUBLISHED_LOCATION[i];
     let value = published * (location / PUBLISHED_LANES.location);
-    if (nutrientWeight !== 8) {
+    if (nutrientWeight !== publishedNutrient) {
       value = i === nutrientIndex ? nutrientWeight * (location / PUBLISHED_LANES.location) : (published * (location - nutrientWeight)) / othersBefore;
     }
     weights.push(value);
   }
-  for (const published of [18, 10, 9, 8]) weights.push(published * (strain / PUBLISHED_LANES.strain));
+  for (const published of PUBLISHED_STRAIN) weights.push(published * (strain / PUBLISHED_LANES.strain));
   return weights;
 }
 
@@ -304,6 +309,41 @@ export function sensitivityTable() {
     rows.push({ ...point, published: scores.published, scores });
   }
   return rows;
+}
+
+/**
+ * The app's finder at the same no-record points: it reads the nearest recorded
+ * place up to 300 km away, so many of them are not zero in the app even though
+ * the place-window rule gives 0. Returns the counts the methodology prints.
+ */
+export function appFinderAtNulls(index, nulls) {
+  let nonzero = 0;
+  let max = 0;
+  const values = [];
+  for (const point of nulls) {
+    const assessment = assess({
+      lat: point.lat,
+      lon: point.lon,
+      env: fixedSnapshot(point.lat, point.lon),
+      elevationM: null,
+      par: null,
+      nowYear: REFERENCE_YEAR,
+    });
+    const occurrence = assessment.suitability.occurrence.index;
+    if (occurrence > 0) {
+      nonzero += 1;
+      values.push(occurrence);
+    }
+    if (occurrence > max) max = occurrence;
+  }
+  values.sort((a, b) => a - b);
+  const median = values.length ? values[Math.floor((values.length - 1) / 2)] : 0;
+  return {
+    places: nulls.length,
+    nonzero,
+    median: Math.round(median * 10) / 10,
+    max: Math.round(max * 10) / 10,
+  };
 }
 
 export function ranksFor(table, scenarioKey) {

@@ -18,14 +18,23 @@
 /** Year used for record recency, so the published run can be reproduced. */
 export const VALIDATION_REFERENCE_YEAR = 2026;
 
-/** Radius of one place and of one no-record neighbourhood, km. */
+/** Radius used to assign a record to a place, km. The 3 × 3 cell window is wider. */
 export const VALIDATION_RADIUS_KM = 55;
 
 /** Grid spacing of the no-record points, degrees. */
 export const VALIDATION_GRID_DEG = 2.5;
 
-/** No-record grid points inside 300 km of a recorded place; all score 0. */
+/** No-record grid points inside 300 km of a recorded place; all score 0 under the place-window rule. */
 export const NULL_PLACES = 1003;
+
+/**
+ * The same points scored by the app's finder, which reads the nearest place up
+ * to 300 km away instead of the point's own 3 × 3 cell window. This is why the
+ * AUC above is a test of the place-window rule, not of a finder click.
+ */
+export const APP_NULL_NONZERO = 841;
+export const APP_NULL_MEDIAN_OCCURRENCE = 0.7;
+export const APP_NULL_MAX_OCCURRENCE = 6.6;
 
 export interface HoldoutResult {
   /** What was held out, in plain words. */

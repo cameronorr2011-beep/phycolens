@@ -4,13 +4,15 @@ import { GENERA } from "@/lib/genera";
 import { LOCATION_WEIGHTS, STRAIN_WEIGHTS, LANE_WEIGHTS, METHODOLOGY_VERSION } from "@/lib/scoring";
 import { EVIDENCE_META, EVIDENCE_QUALITY } from "@/lib/evidence";
 import {
+  APP_NULL_MAX_OCCURRENCE,
+  APP_NULL_MEDIAN_OCCURRENCE,
+  APP_NULL_NONZERO,
   HOLDOUTS,
   NULL_PLACES,
   SENSITIVITY_MAX_MOVE,
   SENSITIVITY_ROWS,
   SENSITIVITY_SCENARIOS,
   VALIDATION_GRID_DEG,
-  VALIDATION_RADIUS_KM,
   VALIDATION_REFERENCE_YEAR,
 } from "@/lib/validation-summary";
 import { LIVE_CAMERAS } from "@/lib/live-cameras";
@@ -326,8 +328,8 @@ export default function MethodologyPage() {
           <p className="text-[12px] leading-relaxed text-mist/80">
             For each held-out place the run removed that place&apos;s own cleaned records and scored the place at its centre
             with the records of all the other places. The score was then compared with {NULL_PLACES.toLocaleString()} points
-            on a {VALIDATION_GRID_DEG}° grid that have no cleaned record in their own 3 × 3 cell window (about{" "}
-            {VALIDATION_RADIUS_KM} km across). Those points are coordinates, not survey sites: a place with no record is a gap in
+            on a {VALIDATION_GRID_DEG}° grid that have no cleaned record in their own 3 × 3 window of 0.5° cells (about 1.5°
+            across). Those points are coordinates, not survey sites: a place with no record is a gap in
             sampling, not proof that a genus is absent.
           </p>
           <Table
@@ -342,15 +344,22 @@ export default function MethodologyPage() {
             ])}
           />
           <p className="text-[12px] leading-relaxed text-mist/80">
-            Read the AUC with care. Every no-record place scores exactly 0, because occurrence evidence needs a cleaned record
-            in the place&apos;s 3 × 3 window. The AUC is therefore fixed by the hit rate, 0.5 + half of it, and is not a second,
+            Read the AUC with care. Every point in this comparison that has no cleaned record in its own 3 × 3 cell window
+            scores exactly 0 under that rule. The AUC is therefore fixed by the hit rate, 0.5 + half of it, and is not a second,
             independent measure. What the test shows is simple: when a place&apos;s own records are hidden, the occurrence term
-            still finds evidence for one place in three, and only because another recorded place lies in an adjacent half-degree
-            cell. On the coast, where every place was held out at once, it finds none.
+            still finds evidence for one place in three, and only because another recorded place lies in the same or an adjacent
+            half-degree cell. On the coast, where every place was held out at once, it finds none.
+          </p>
+          <p className="text-[12px] leading-relaxed text-mist/80">
+            One difference from the app. These hit rates and the AUC use the place&apos;s own 3 × 3 cell window, the rule behind a
+            recorded site&apos;s panel. A finder click with no site instead reads the nearest recorded place up to 300 km away. At the
+            same {NULL_PLACES.toLocaleString()} points that path returns a nonzero occurrence term at {APP_NULL_NONZERO} of them
+            (median {APP_NULL_MEDIAN_OCCURRENCE}/10, up to {APP_NULL_MAX_OCCURRENCE}/10), so the AUC above is not a test of the
+            finder&apos;s number.
           </p>
           <p className="text-[12px] leading-relaxed text-mist/80">
             A second look used the held-out records themselves: among the {HOLDOUTS[0].places} held-out places, a higher score
-            from the other places went with more held-out records only weakly (AUC{" "}
+            from the other places went with more held-out records only moderately (AUC{" "}
             {HOLDOUTS[0].withinSplit?.auc.toFixed(2)}; the {HOLDOUTS[0].withinSplit?.aboveMedian} places above the median of{" "}
             {HOLDOUTS[0].withinSplit?.medianRecords} records against the {HOLDOUTS[0].withinSplit?.atOrBelow} at or below it).
           </p>
@@ -365,9 +374,9 @@ export default function MethodologyPage() {
             <strong className="text-foam">Weight sensitivity.</strong> The same five known points were scored with the two lane
             weights moved and with the nutrient proxy cut from 8 to 3 points; in that last column the other environmental weights
             are scaled up so the environmental lane still totals 55. The run used a fixed offline snapshot — no live weather, no
-            PAR, no terrain, no river discharge, with salinity and temperature from the nearest recorded place. The published
-            column is therefore the app's own formula on that fixed snapshot, not the live score beside the map; it is the baseline
-            that the other columns are compared with.
+            PAR, no terrain, no river discharge. Water temperature is missing at all five points and salinity at Lake Erie, the
+            Salton Sea and Espírito Santo, so those subscores are the app's missing-value fallbacks. The published column is the
+            app's own formula on that same snapshot, not the live score beside the map; it is the baseline for the other columns.
           </p>
           <Table
             head={["Place", ...SENSITIVITY_SCENARIOS]}

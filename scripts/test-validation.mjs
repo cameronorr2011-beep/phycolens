@@ -18,6 +18,9 @@ import { readFileSync } from "node:fs";
 import { assess } from "../lib/scoring.ts";
 import { occurrenceEvidenceSubscore } from "../lib/occurrence-quality.ts";
 import {
+  APP_NULL_MAX_OCCURRENCE,
+  APP_NULL_MEDIAN_OCCURRENCE,
+  APP_NULL_NONZERO,
   HOLDOUTS,
   NULL_PLACES,
   SENSITIVITY_MAX_MOVE,
@@ -31,6 +34,7 @@ import {
   COASTLINE,
   SENSITIVITY_POINTS,
   WEIGHT_SCENARIOS,
+  appFinderAtNulls,
   auc,
   clusterSplits,
   fixedSnapshot,
@@ -113,6 +117,18 @@ check("the no-record set is the pinned size", nulls.length === NULL_PLACES, `${n
 check("every no-record place scores exactly 0", nulls.every((n) => n.score === 0), `${nulls.filter((n) => n.score !== 0).length} non-zero`);
 check("the no-record grid is 2.5°", VALIDATION_GRID_DEG === 2.5, `${VALIDATION_GRID_DEG}`);
 check("one place and one window are tracked at 55 km", VALIDATION_RADIUS_KM === 55, `${VALIDATION_RADIUS_KM}`);
+
+// The app's finder is not the place-window rule. It reads the nearest recorded
+// place up to 300 km away, so these points are mostly not zero in the app. The
+// page prints these counts; recompute them so the caveat cannot drift.
+const finder = appFinderAtNulls(index, nulls);
+check(
+  "the finder is nonzero at the pinned number of no-record points",
+  finder.nonzero === APP_NULL_NONZERO && finder.places === NULL_PLACES,
+  `${finder.nonzero} of ${finder.places}`,
+);
+check("the finder's median non-zero term there is pinned", finder.median === APP_NULL_MEDIAN_OCCURRENCE, `${finder.median}/10`);
+check("the finder's largest non-zero term there is pinned", finder.max === APP_NULL_MAX_OCCURRENCE, `${finder.max}/10`);
 
 /** The model gives 0 when its window is empty: that is why the comparison is a hit rate. */
 check(
@@ -265,6 +281,12 @@ check(
 check("methodology lists the scenarios", /SENSITIVITY_SCENARIOS/.test(method) && /SENSITIVITY_ROWS\.map/.test(method));
 check("methodology prints the largest move", /SENSITIVITY_MAX_MOVE\.toFixed\(1\)/.test(method));
 check("methodology states the AUC is fixed by the hit rate", /0\.5 \+ half of it/.test(method));
+check(
+  "methodology names the finder difference and its counts",
+  /A finder click with no site instead reads the nearest recorded place up to 300 km away/.test(method) &&
+    /APP_NULL_NONZERO/.test(method) &&
+    /APP_NULL_MAX_OCCURRENCE/.test(method),
+);
 check("methodology says what it does not prove", /What this does not prove/.test(method));
 check("methodology says a blank place is not a surveyed absence", /not a surveyed absence/.test(method));
 check("methodology says the coast is too small", /too few for a confident number/.test(method));
