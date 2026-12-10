@@ -146,6 +146,23 @@ check(
   ),
 );
 check("the grid states its limits", NICHE_GRID.limits.length >= 3 && NICHE_GRID.limits.some((line) => /PAR/.test(line)));
+check(
+  "every cell stores its 25-cell water mask, south to north then west to east",
+  NICHE_GRID.cells.every((entry) => typeof entry.waterMask === "string" && /^[01]{25}$/.test(entry.waterMask)),
+);
+check(
+  "the water mask, water count and water fraction agree in every cell",
+  NICHE_GRID.cells.every(
+    (entry) =>
+      entry.waterCells === [...entry.waterMask].filter((bit) => bit === "1").length &&
+      Math.abs(entry.waterFraction - entry.waterCells / 25) < 0.0006,
+  ),
+);
+check(
+  "the mask marks real coastal cells as mostly land",
+  NICHE_GRID.cells.some((entry) => entry.waterFraction < 0.5) && NICHE_GRID.cells.every((entry) => entry.waterFraction > 0 && entry.waterFraction <= 1),
+  `${NICHE_GRID.cells.filter((entry) => entry.waterFraction < 0.5).length} cells below half water`,
+);
 
 // ---------------------------------------------------------------------------
 // 4. Two separate things, and summary numbers
@@ -170,14 +187,23 @@ check(
   "an unnamed record place is not called open water",
   /place not named/.test(read("../lib/niche.ts")) && !/"open water"/.test(read("../lib/niche.ts")),
 );
-check("the summary pins the suitable share for T. lutea (996 of 1859 cells, 71.5%)",
-  lutea.summary.suitableCells === 996 && lutea.summary.cellsAssessed === 1859 && near(lutea.summary.suitableAreaPct, 71.5, 0.05),
+check(
+  "the summary pins the water-weighted share for T. lutea (996 of 1859 cells, 72.4%)",
+  lutea.summary.suitableCells === 996 && lutea.summary.cellsAssessed === 1859 && near(lutea.summary.suitableAreaPct, 72.4, 0.05),
   `${lutea.summary.suitableCells}/${lutea.summary.cellsAssessed}, ${lutea.summary.suitableAreaPct}%`,
 );
 check(
-  "the summary pins the suitable share for N. oculata (1402 of 1859 cells, 90.3%)",
-  nanno.summary.suitableCells === 1402 && near(nanno.summary.suitableAreaPct, 90.3, 0.05),
+  "the summary pins the water-weighted share for N. oculata (1402 of 1859 cells, 91.2%)",
+  nanno.summary.suitableCells === 1402 && near(nanno.summary.suitableAreaPct, 91.2, 0.05),
   `${nanno.summary.suitableCells}/${nanno.summary.cellsAssessed}, ${nanno.summary.suitableAreaPct}%`,
+);
+check(
+  "the map payload carries the water fraction, not the 25-char mask",
+  (lutea.cells[0]?.waterFraction ?? -1) > 0 && !("waterMask" in (lutea.cells[0] ?? {})),
+);
+check(
+  "the notes say the share is water-weighted",
+  /water-weighted/.test(lutea.notes.join(" ")) && /water part/.test(lutea.notes.join(" ")),
 );
 check(
   "the summary says how the records compare with the layer",
@@ -202,12 +228,28 @@ check(
 const synthetic = nicheSummary(
   nicheSpeciesById("tisochrysis-lutea"),
   [
-    { lat: 0, lon: 0, fit: 0.9, band: "suitable", limiting: "season" },
-    { lat: 50, lon: 0, fit: 0.2, band: "unsuitable", limiting: "thermal" },
+    { lat: 0, lon: 0, fit: 0.9, band: "suitable", limiting: "season", waterFraction: 1 },
+    { lat: 50, lon: 0, fit: 0.2, band: "unsuitable", limiting: "thermal", waterFraction: 1 },
   ],
   [{ lat: 0, lon: 0, year: 2020, name: "x", source: "GBIF", country: "A", region: null, fit: 0.9 }],
 );
 check("the suitable cut is applied consistently", NICHE_SUITABLE_CUT === 0.5 && synthetic.suitableCells === 1 && synthetic.cellsAssessed === 2);
+// The same two cells, but the suitable one is a mostly-land square (one fifth
+// water). Full-box weighting would call this 50%; water weighting calls it about
+// cos(50°) × 0.2 / (cos(50°) × 0.2 + 1) = 11.4%.
+const coastal = nicheSummary(
+  nicheSpeciesById("tisochrysis-lutea"),
+  [
+    { lat: 50, lon: 0, fit: 0.9, band: "suitable", limiting: "season", waterFraction: 0.2 },
+    { lat: 0, lon: 0, fit: 0.2, band: "unsuitable", limiting: "thermal", waterFraction: 1 },
+  ],
+  [],
+);
+check(
+  "a mostly-land suitable cell no longer counts as full ocean",
+  near(coastal.suitableAreaPct, 11.4, 0.05) && !near(coastal.suitableAreaPct, 50, 0.05),
+  `${coastal.suitableAreaPct}% (full box would be 50%)`,
+);
 check("agreement counts only checked records", synthetic.recordsChecked === 1 && synthetic.recordsSuitable === 1 && synthetic.agreementPct === 100);
 
 // ---------------------------------------------------------------------------
@@ -218,7 +260,17 @@ const app = read("../components/MapApp.tsx");
 const predict = read("../app/api/predict/route.ts");
 const route = read("../app/api/species/niche/route.ts");
 check("the panel says the layer starts off", /Off by default/.test(panel));
-check("the panel names the area share as latitude-weighted", /Area is weighted by latitude/.test(panel));
+check("the panel says the share is water-weighted", /water-weighted/.test(panel) && /water part only/.test(panel));
+check("the panel calls the fade a grid, not a coastline", /grid fading, not a coastline/.test(panel));
+check(
+  "the fill fades by the water fraction, and the map gets that fraction",
+  /"fill-opacity": \["interpolate", \["linear"\], \["get", "waterFraction"\]/.test(read("../components/map-layers.ts")) &&
+    /waterFraction: cell.waterFraction/.test(read("../components/MapCanvas.tsx")),
+);
+check(
+  "methodology 11 says the share counts a cell for its water part only",
+  /water part only/.test(read("../app/methodology/page.tsx")) && /faded grid/.test(read("../app/methodology/page.tsx")),
+);
 check("the panel says the layer is sea-surface only", /sea-surface only/.test(panel));
 check("the layer state starts false", /const \[nicheOn, setNicheOn\] = useState\(false\)/.test(app));
 check(

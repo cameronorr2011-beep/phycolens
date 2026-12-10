@@ -153,7 +153,7 @@ export default function SpeciesNichePanel({
               </div>
             </dl>
             <p className="mt-1.5 text-[9px] leading-snug text-mist/50">
-              Area is weighted by latitude. Each 5° square can cover coast and land beside its water.
+              The share is water-weighted: each 5° square counts for cos(latitude) × its water part only, so a mostly-land square counts less. A faint square is the grid fading, not a coastline.
             </p>
 
             <div className="mt-3 rounded-lg border border-line/70 bg-deep/40 p-2.5">
@@ -166,6 +166,10 @@ export default function SpeciesNichePanel({
                 <li className="flex items-center gap-1.5">
                   <span className="h-2.5 w-3.5 rounded-sm border border-[#22c55e]/40 bg-[#22c55e]/10" aria-hidden />
                   Marginal (0.3–0.5)
+                </li>
+                <li className="flex items-center gap-1.5">
+                  <span className="h-2.5 w-3.5 rounded-sm border border-[#22c55e]/20 bg-[#22c55e]/5" aria-hidden />
+                  Fainter square = less water (grid fade, not a coastline)
                 </li>
                 <li className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-[#c084fc]" aria-hidden />

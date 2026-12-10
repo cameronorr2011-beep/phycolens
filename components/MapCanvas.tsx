@@ -93,7 +93,7 @@ interface Props {
   surfaceTempOn?: boolean;
   /** One species' 5° environment layer and its cleaned records, drawn apart. */
   niche?: {
-    cells: { lat: number; lon: number; fit: number }[];
+    cells: { lat: number; lon: number; fit: number; waterFraction: number }[];
     records: { lat: number; lon: number }[];
     cellsVisible: boolean;
     recordsVisible: boolean;
@@ -689,7 +689,7 @@ export default function MapCanvas(props: Props) {
             ],
           ],
         },
-        properties: { fit: cell.fit },
+        properties: { fit: cell.fit, waterFraction: cell.waterFraction },
       })),
     } as any);
     const recordSource = map.getSource("niche-records") as maplibregl.GeoJSONSource | undefined;
