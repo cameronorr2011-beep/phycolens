@@ -10,7 +10,15 @@ export type WaterType =
   | "meltwater"
   | "unknown";
 
-export type EvidenceKind = "measured" | "inferred" | "proxy" | "missing";
+/**
+ * How a value reached the score.
+ * measured  — an instrument or an observation says so.
+ * modelled  — a published model produces it (PAR, sea-surface temperature).
+ * inferred  — derived from mapped context, not a measurement of this variable.
+ * proxy     — a stand-in for a variable nobody measured.
+ * missing   — there is no value, and nothing was invented to replace it.
+ */
+export type EvidenceKind = "measured" | "modelled" | "inferred" | "proxy" | "missing";
 
 export interface SourceRef {
   label: string;
@@ -123,6 +131,7 @@ export interface EnvironmentCurrent {
   precipMm: number | null;
   humidityPct: number | null;
   cloudPct: number | null;
+  /** Weather reading only. It is never used as the light input for algae. */
   uvIndex: number | null;
   shortwaveWm2: number | null;
   pressureHpa: number | null;
@@ -133,6 +142,8 @@ export interface EnvironmentSnapshot {
   lon: number;
   fetchedAt: string;
   observedAt: string | null;
+  /** Seconds east of UTC used by Open-Meteo for observedAt. */
+  utcOffsetSeconds: number | null;
   timezone: string | null;
   timezoneAbbr: string | null;
   current: EnvironmentCurrent;
@@ -140,6 +151,7 @@ export interface EnvironmentSnapshot {
     sunrise: string | null;
     sunset: string | null;
     daylightHours: number | null;
+    /** Weather reading only. It is never used as the light input for algae. */
     uvMax: number | null;
     tMaxC: number | null;
     tMinC: number | null;
@@ -177,6 +189,42 @@ export interface ScoreLane {
   parts: ScorePart[];
 }
 
+/** One row of the provenance table: what the number is, where it came from, and how much it counts. */
+export interface ProvenanceRow {
+  variable: string;
+  value: string;
+  unit: string;
+  source: string;
+  state: EvidenceKind;
+  /** ISO time of the observation, fetch or record date; null when the source gives none. */
+  timestamp: string | null;
+  /** Points this variable carries in the 0–100 weighted index. 0 = reported, not scored. */
+  weight: number;
+  note: string;
+}
+
+/**
+ * One of the three numbers shown beside each other. They are never multiplied
+ * into a single headline: a perfect habitat can have no records, and a
+ * well-sampled place can be poor right now.
+ */
+export interface SuitabilityIndex {
+  key: "environment" | "occurrence" | "confidence";
+  label: string;
+  /** 0–10 for environment and occurrence; 0–100 for confidence. */
+  index: number | null;
+  scale: 10 | 100;
+  /** Short statement of what the number means, including what it is not. */
+  note: string;
+  parts: { label: string; value: string; state: EvidenceKind }[];
+}
+
+export interface SuitabilitySplit {
+  environment: SuitabilityIndex;
+  occurrence: SuitabilityIndex;
+  confidence: SuitabilityIndex;
+}
+
 export interface StrainCandidate {
   genusId: string;
   label: string;
@@ -208,11 +256,20 @@ export interface AssessmentResponse {
 export interface Assessment {
   lat: number;
   lon: number;
+  /**
+   * The Exploratory Habitat Suitability Index: a weighted heuristic on a 0–10
+   * scale. It is not a probability and no percentage should be read from it.
+   */
   score: number;
+  indexLabel: string;
+  indexNote: string;
   verdict: string;
   summary: string;
   location: ScoreLane;
   strain: ScoreLane;
+  /** The three numbers that must be read beside the index. */
+  suitability: SuitabilitySplit;
+  provenance: ProvenanceRow[];
   candidates: StrainCandidate[];
   risks: RiskItem[];
   caveats: string[];
@@ -225,11 +282,23 @@ export interface Assessment {
     latestYear: number | null;
     label: string;
   } | null;
+  /** PAR used for the light term, or the missing reading that replaced it. */
+  par: {
+    valueWm2: number | null;
+    valueUmol: number | null;
+    peakWm2: number | null;
+    state: EvidenceKind;
+    method: string;
+    source: string;
+    observedAt: string | null;
+    note: string;
+  };
   inputs: {
     salinityPsu: number | null;
     salinitySource: string;
     temperatureC: number | null;
     temperatureSource: string;
+    /** Always null: no pH dataset is connected, so pH is not scored. */
     ph: number | null;
     phSource: string;
     elevationM: number | null;

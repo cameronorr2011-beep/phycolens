@@ -1,13 +1,22 @@
 "use client";
 
-import type { Assessment, EvidenceKind, ScorePart } from "@/lib/types";
+import type { Assessment, EvidenceKind, ProvenanceRow, ScorePart, SuitabilityIndex } from "@/lib/types";
 import { Callout } from "./ui";
 
 const EVIDENCE_TONE: Record<EvidenceKind, string> = {
   measured: "text-aqua border-aqua/40 bg-aqua/10",
+  modelled: "text-sky border-sky/40 bg-sky/10",
   inferred: "text-violet border-violet/40 bg-violet/10",
   proxy: "text-amber border-amber/40 bg-amber/10",
   missing: "text-rose border-rose/40 bg-rose/10",
+};
+
+const STATE_WORD: Record<EvidenceKind, string> = {
+  measured: "measured",
+  modelled: "modelled",
+  inferred: "inferred",
+  proxy: "proxy",
+  missing: "missing",
 };
 
 function PartRow({ part }: { part: ScorePart }) {
@@ -40,10 +49,79 @@ function SeverityBadge({ severity }: { severity: "low" | "moderate" | "high" }) 
   return <span className={`rounded border px-1.5 py-0.5 text-[9px] uppercase tracking-wider ${tone}`}>{severity}</span>;
 }
 
+/** One of the three numbers. They sit beside each other and are never multiplied. */
+function IndexCard({ index, tone }: { index: SuitabilityIndex; tone: string }) {
+  const digits = index.scale === 100 ? 0 : 1;
+  return (
+    <div className="rounded-lg border border-line/70 bg-deep/50 p-2.5">
+      <div className="text-[9px] uppercase tracking-[0.12em] text-mist/60">{index.label}</div>
+      <div className="mt-0.5 flex items-baseline gap-1">
+        <span className={`tabular text-xl font-semibold leading-none ${tone}`}>
+          {index.index == null ? "—" : index.index.toFixed(digits)}
+        </span>
+        <span className="text-[9px] uppercase tracking-wider text-mist/50">
+          {index.index == null ? "unavailable" : index.scale === 100 ? "of 100" : "of 10 index"}
+        </span>
+      </div>
+      <div className="mt-1.5 space-y-0.5">
+        {index.parts.slice(0, 3).map((part) => (
+          <div key={`${index.key}-${part.label}`} className="flex items-start justify-between gap-2 text-[9px] leading-snug">
+            <span className="min-w-0 text-mist/60">{part.label}</span>
+            <span className="tabular min-w-0 max-w-[60%] break-words text-right text-mist/80">{part.value}</span>
+          </div>
+        ))}
+      </div>
+      <p className="mt-1.5 text-[9px] leading-snug text-mist/45">{index.note}</p>
+    </div>
+  );
+}
+
+function ProvenanceTable({ rows }: { rows: ProvenanceRow[] }) {
+  const time = (value: string | null) => (value ? value.slice(0, 16).replace("T", " ") : "—");
+  return (
+    <div className="overflow-x-auto rounded-lg border border-line/70">
+      <table className="w-full min-w-[560px] border-collapse text-left text-[9px]">
+        <thead>
+          <tr className="bg-deep/80 text-[8px] uppercase tracking-wider text-mist/60">
+            <th className="px-2 py-1.5 font-medium">Variable</th>
+            <th className="px-2 py-1.5 font-medium">Value</th>
+            <th className="px-2 py-1.5 font-medium">Unit</th>
+            <th className="px-2 py-1.5 font-medium">Source</th>
+            <th className="px-2 py-1.5 font-medium">State</th>
+            <th className="px-2 py-1.5 font-medium">Timestamp</th>
+            <th className="px-2 py-1.5 text-right font-medium">Weight</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.variable} className="border-t border-line/40 align-top">
+              <td className="px-2 py-1.5 text-foam">{row.variable}</td>
+              <td className="tabular px-2 py-1.5 text-mist/85">{row.value}</td>
+              <td className="px-2 py-1.5 text-mist/60">{row.unit}</td>
+              <td className="px-2 py-1.5 text-mist/70">
+                {row.source}
+                <span className="block text-[8px] text-mist/40">{row.note}</span>
+              </td>
+              <td className="px-2 py-1.5">
+                <span className={`rounded border px-1 py-[1px] text-[8px] uppercase tracking-wide ${EVIDENCE_TONE[row.state]}`}>
+                  {STATE_WORD[row.state]}
+                </span>
+              </td>
+              <td className="tabular px-2 py-1.5 text-mist/55">{time(row.timestamp)}</td>
+              <td className="tabular px-2 py-1.5 text-right text-mist/70">{row.weight === 0 ? "not scored" : row.weight}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export default function AssessmentView({ assessment, showRisks = true }: { assessment: Assessment; showRisks?: boolean }) {
   const score = assessment.score;
   const circumference = 2 * Math.PI * 42;
   const dash = (score / 10) * circumference;
+  const suitability = assessment.suitability;
 
   return (
     <div className="space-y-3">
@@ -70,27 +148,38 @@ export default function AssessmentView({ assessment, showRisks = true }: { asses
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center">
             <span className="tabular text-2xl font-semibold leading-none text-foam">{score.toFixed(1)}</span>
-            <span className="text-[9px] uppercase tracking-widest text-mist/60">of 10</span>
+            <span className="text-[9px] uppercase tracking-widest text-mist/60">index of 10</span>
           </div>
         </div>
         <div className="min-w-0">
-          <div className="text-[10px] uppercase tracking-[0.16em] text-mist/60">Model-inferred rating</div>
+          <div className="text-[10px] uppercase tracking-[0.14em] text-aqua/80">{assessment.indexLabel}</div>
           <h2 className="text-sm font-semibold leading-tight text-foam">{assessment.verdict}</h2>
           <p className="mt-1 text-[11px] leading-relaxed text-mist/80">{assessment.summary}</p>
           <div className="mt-1.5 flex flex-wrap gap-1">
             <span className="rounded border border-line px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-mist">
               deterministic v{assessment.methodologyVersion}
             </span>
-            <span className="rounded border border-line px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-mist">
-              evidence {assessment.evidenceConfidence.model}/100
-            </span>
+            <span className="rounded border border-line px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-mist">not a probability</span>
           </div>
         </div>
       </div>
 
       <div className="px-4">
+        <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-mist">Three numbers, read together</h3>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <IndexCard index={suitability.environment} tone="text-aqua" />
+          <IndexCard index={suitability.occurrence} tone="text-amber" />
+          <IndexCard index={suitability.confidence} tone="text-sky" />
+        </div>
+        <p className="mt-1.5 text-[10px] leading-snug text-mist/55">
+          These three are never multiplied into one headline. A place can be perfect for algae and never have been sampled, and a
+          well-sampled place can be poor right now.
+        </p>
+      </div>
+
+      <div className="px-4">
         <div className="mb-1.5 flex items-baseline justify-between">
-          <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mist">Weights</h3>
+          <h3 className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mist">Index terms</h3>
           <span className="text-[10px] text-mist/60">location {assessment.location.weight}% · strain {assessment.strain.weight}%</span>
         </div>
 
@@ -117,42 +206,11 @@ export default function AssessmentView({ assessment, showRisks = true }: { asses
 
       <div className="px-4">
         <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-mist">Inputs and where they came from</h3>
-        <dl className="space-y-1 rounded-lg border border-line/70 bg-deep/50 p-2.5 text-[10px]">
-          <div className="flex gap-2">
-            <dt className="w-20 shrink-0 text-mist/70">Salinity</dt>
-            <dd className="text-foam">{assessment.inputs.salinityPsu != null ? `${assessment.inputs.salinityPsu} PSU` : "unknown"}</dd>
-          </div>
-          <dd className="pl-22 text-mist/55">{assessment.inputs.salinitySource}</dd>
-          <div className="flex gap-2 pt-1">
-            <dt className="w-20 shrink-0 text-mist/70">Temperature</dt>
-            <dd className="text-foam">{assessment.inputs.temperatureC != null ? `${assessment.inputs.temperatureC} °C` : "unknown"}</dd>
-          </div>
-          <dd className="pl-22 text-mist/55">{assessment.inputs.temperatureSource}</dd>
-          <div className="flex gap-2 pt-1">
-            <dt className="w-20 shrink-0 text-mist/70">pH</dt>
-            <dd className="text-foam">{assessment.inputs.ph != null ? assessment.inputs.ph : "unknown"}</dd>
-          </div>
-          <dd className="pl-22 text-mist/55">{assessment.inputs.phSource}</dd>
-          {assessment.inputs.elevationM != null ? (
-            <div className="flex gap-2 pt-1">
-              <dt className="w-20 shrink-0 text-mist/70">Elevation</dt>
-              <dd className="text-foam">{assessment.inputs.elevationM} m (terrain tile)</dd>
-            </div>
-          ) : null}
-          {assessment.evidence ? (
-            <div className="flex gap-2 pt-1">
-              <dt className="w-20 shrink-0 text-mist/70">Occurrences</dt>
-              <dd className="text-foam">
-                {assessment.evidence.records} records / {assessment.evidence.datasets} datasets, {assessment.evidence.distanceKm === 0 ? "at this site" : `${assessment.evidence.distanceKm} km away`}
-              </dd>
-            </div>
-          ) : (
-            <div className="flex gap-2 pt-1">
-              <dt className="w-20 shrink-0 text-mist/70">Occurrences</dt>
-              <dd className="text-rose/80">none within 300 km</dd>
-            </div>
-          )}
-        </dl>
+        <ProvenanceTable rows={assessment.provenance} />
+        <p className="mt-1 text-[9px] leading-snug text-mist/45">
+          One row per variable: the value, its unit, its named source, whether it is measured, modelled or proxy, its timestamp, and
+          the points it carries in the 0–100 weighted index. A weight of zero means the variable is reported but not scored.
+        </p>
       </div>
 
       <div className="px-4">
@@ -179,7 +237,7 @@ export default function AssessmentView({ assessment, showRisks = true }: { asses
                   ))}
                 </ul>
                 <div className="tabular mt-1 text-[9px] text-mist/45">
-                  niche: {c.niche.salinity[0]}–{c.niche.salinity[1]} PSU · {c.niche.temp[0]}–{c.niche.temp[1]} °C · pH {c.niche.ph[0]}–{c.niche.ph[1]}
+                  niche prior: {c.niche.salinity[0]}–{c.niche.salinity[1]} PSU · {c.niche.temp[0]}–{c.niche.temp[1]} °C · pH {c.niche.ph[0]}–{c.niche.ph[1]}
                 </div>
               </li>
             ))}
@@ -208,7 +266,7 @@ export default function AssessmentView({ assessment, showRisks = true }: { asses
       ) : null}
 
       <div className="px-4 pb-4">
-        <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-mist">Limits of this score</h3>
+        <h3 className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-mist">Limits of this index</h3>
         <ul className="space-y-1">
           {assessment.caveats.map((c) => (
             <li key={c} className="text-[10px] leading-snug text-mist/60">

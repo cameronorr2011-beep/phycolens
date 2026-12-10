@@ -2,11 +2,15 @@
  * Bloom density band and algal kind for a clicked point.
  *
  * The numbers come from the app's own model, never from Groq:
- *   - nutrients: the same proxy the /10 scorer uses (modelled river discharge,
- *     today's precipitation and nearby target-genus records),
+ *   - nutrients: a stated proxy (modelled river discharge, today's precipitation
+ *     and nearby target-genus records),
  *   - temperature: the temperature sub-score already computed by the engine,
- *   - light: peak UV index, or shortwave radiation, scaled to 0..1,
+ *   - light: photosynthetically active radiation (PAR), measured by no one here:
+ *     NASA POWER models it, and the panel says so,
  *   - water type: the salinity regime the water checks inferred.
+ *
+ * UV index is not used. It is weighted for human skin and eyes, not for
+ * photosynthesis.
  *
  * The output is a band (sparse / moderate / dense), not a cell count. This
  * build has no cells-per-mL measurement, so it does not print one. Every point
@@ -18,7 +22,10 @@
 
 export type DensityBand = "sparse" | "moderate" | "dense";
 export type DensityFactorKey = "nutrients" | "temperature" | "light" | "water";
-export type FactorState = "measured" | "proxy" | "inferred" | "missing";
+export type FactorState = "measured" | "modelled" | "proxy" | "inferred" | "missing";
+
+/** Daylight-mean PAR that earns full marks for light, W/m² (about 900 µmol m⁻² s⁻¹). */
+export const PAR_SATURATION_WM2 = 200;
 
 export interface DensityFactor {
   key: DensityFactorKey;
@@ -149,12 +156,18 @@ export interface DensityArgs {
   /** The temperature sub-score from the engine, already 0..1. */
   temperatureSub: number | null;
   temperatureState: FactorState;
-  uvMax: number | null;
-  shortwaveWm2: number | null;
+  /** Daylight-mean PAR in W/m², or null. */
+  parWm2: number | null;
+  /** The same value in µmol m⁻² s⁻¹, shown to the reader. */
+  parUmol: number | null;
+  /** Where the PAR came from, in words. */
+  parSource: string;
+  /** PAR is modelled by NASA POWER or from shortwave; never a measurement here. */
+  parState: FactorState;
   dischargeM3s: number | null;
   precipMm: number | null;
   nearbyRecords: number;
-  /** Final habitat score, used to keep the band from contradicting it. */
+  /** Final habitat index, used to keep the band from contradicting it. */
   habitatScore10: number | null;
   dry: boolean;
   ranked: { targetKey: string; name: string; score10: number }[];
@@ -186,7 +199,7 @@ export function densityReadout(args: DensityArgs): DensityReadout {
         .join(", ") || "no nutrient proxy input",
     score: nutrientScore,
     state: nutrientScore == null ? "missing" : "proxy",
-    source: "Nutrient proxy: Open-Meteo discharge and precipitation plus the cached GBIF prior. No N/P measurement.",
+    source: "Nutrient proxy: Open-Meteo discharge and precipitation plus the cached GBIF prior. No nitrate or phosphate measurement.",
   });
 
   // --- temperature ----------------------------------------------------------
@@ -199,17 +212,18 @@ export function densityReadout(args: DensityArgs): DensityReadout {
     source: "Open-Meteo water temperature, or its air-temperature proxy.",
   });
 
-  // --- light ----------------------------------------------------------------
-  const lightScore =
-    args.uvMax != null ? clamp01(args.uvMax / 10) : args.shortwaveWm2 != null ? clamp01(args.shortwaveWm2 / 900) : null;
+  // --- light: PAR, never UV -------------------------------------------------
+  const lightScore = args.parWm2 != null ? clamp01(args.parWm2 / PAR_SATURATION_WM2) : null;
   factors.push({
     key: "light",
-    label: "Light",
+    label: "Light (PAR)",
     value:
-      args.uvMax != null ? `peak UV ${round1(args.uvMax)}` : args.shortwaveWm2 != null ? `${Math.round(args.shortwaveWm2)} W/m² now` : "no irradiance data",
+      args.parWm2 != null
+        ? `${round1(args.parWm2)} W/m² PAR${args.parUmol != null ? ` (${Math.round(args.parUmol)} µmol m⁻² s⁻¹)` : ""}`
+        : "no PAR value",
     score: lightScore,
-    state: lightScore == null ? "missing" : "measured",
-    source: "Open-Meteo UV index or shortwave radiation.",
+    state: lightScore == null ? "missing" : "modelled",
+    source: args.parSource,
   });
 
   // --- water type -----------------------------------------------------------
@@ -254,7 +268,7 @@ export function densityReadout(args: DensityArgs): DensityReadout {
     };
   }
 
-  // The habitat score is the headline. Keep the density claim under it so the
+  // The habitat index is the headline. Keep the density claim under it so the
   // two panels cannot contradict each other.
   let band = result.band;
   let capped = false;
@@ -274,7 +288,7 @@ export function densityReadout(args: DensityArgs): DensityReadout {
   };
   const suffix =
     capped && args.habitatScore10 != null
-      ? ` Capped by the ${args.habitatScore10.toFixed(1)}/10 habitat score.`
+      ? ` Capped by the ${args.habitatScore10.toFixed(1)}/10 habitat index.`
       : result.availableWeight < 100
         ? ` ${result.availableWeight} of 100 weight has a value; the rest is missing.`
         : "";
@@ -286,6 +300,6 @@ export function densityReadout(args: DensityArgs): DensityReadout {
     availableWeight: result.availableWeight,
     factors,
     type: typeFromRankedTaxa(args.ranked),
-    note: "Modelled from the inputs above, not measured. It is a band, not a cell count, and no cells-per-mL figure is given.",
+    note: "Modelled from the inputs above, not measured. Light is modelled PAR from NASA POWER, never UV. It is a band, not a cell count, and no cells-per-mL figure is given.",
   };
 }

@@ -16,7 +16,7 @@
  * a slow source or a missing key is a note in place, never an error screen.
  */
 import { useEffect, useRef, useState } from "react";
-import type { Prediction, TaxaPrediction } from "@/lib/predict/types";
+import type { IndexSummary, Prediction, TaxaPrediction } from "@/lib/predict/types";
 import type { LayerKey, LayerToggles, Storm, WeatherLayers } from "@/lib/live/layers";
 import { compassWord } from "@/lib/live/layers";
 import { readRecentBloomReadings, type RecentNdciReading } from "@/lib/bloom-history";
@@ -1099,13 +1099,30 @@ function ConditionsNow({
   );
 }
 
+function HabitatIndexCard({ index, tone }: { index: IndexSummary; tone: string }) {
+  const digits = index.scale === 100 ? 0 : 1;
+  return (
+    <div className="min-w-0 rounded-md border border-line/60 bg-deep/40 p-1.5">
+      <div className="break-words text-[8px] uppercase leading-tight tracking-[0.08em] text-mist/55">{index.label}</div>
+      <div className="mt-0.5 flex flex-wrap items-baseline gap-x-1">
+        <span className={`tabular text-lg font-semibold leading-none ${tone}`}>
+          {index.index == null ? "—" : index.index.toFixed(digits)}
+        </span>
+        <span className="text-[8px] uppercase tracking-wide text-mist/45">
+          {index.index == null ? "unavailable" : index.scale === 100 ? "of 100" : "of 10"}
+        </span>
+      </div>
+    </div>
+  );
+}
+
 function PredictionBlock({ read }: { read: Read<Prediction> }) {
   if (read.status === "loading") {
     return (
-      <Section title="The /10 score" hint="computed in code">
+      <Section title="Habitat index" hint="computed in code">
         <p className="flex items-center gap-2 text-[10px] leading-snug text-mist/70">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#38bdf8]" />
-          Reading the habitat score for this point…
+          Reading the habitat index for this point…
         </p>
       </Section>
     );
@@ -1113,9 +1130,9 @@ function PredictionBlock({ read }: { read: Read<Prediction> }) {
 
   if (read.status === "unread") {
     return (
-      <Section title="The /10 score" hint="computed in code">
+      <Section title="Habitat index" hint="computed in code">
         <p className="break-words text-[10px] leading-snug text-mist/60">
-          The score is {read.reason}. No score is shown rather than a made-up one.
+          The index is {read.reason}. No number is shown rather than a made-up one.
         </p>
       </Section>
     );
@@ -1123,6 +1140,12 @@ function PredictionBlock({ read }: { read: Read<Prediction> }) {
 
   const body = read.body;
   const habitat = body.habitat;
+  const indices = habitat.indices ?? null;
+  const indexLabel = habitat.indexLabel || "Exploratory Habitat Suitability Index";
+  const indexNote =
+    habitat.indexNote ||
+    "A weighted heuristic index on a 0–10 scale. It is not a probability, so 8/10 does not mean an 80% chance of algae or of a successful sample.";
+  const par = body.par ?? null;
   const readout = body.readout ?? null;
   const top = body.taxa?.ranked?.[0] ?? null;
   const inputs = Array.isArray(body.inputs) ? body.inputs : [];
@@ -1130,22 +1153,64 @@ function PredictionBlock({ read }: { read: Read<Prediction> }) {
 
   return (
     <>
-      <Section title="The /10 score" hint="computed in code, never by Groq">
-        <div className="flex items-end gap-2">
-          <div className={`tabular text-4xl font-semibold leading-none ${scoreColour(habitat.band)}`}>
-            {habitat.score10 == null ? "—" : habitat.score10.toFixed(1)}
+      <Section title="Habitat index" hint="computed in code, never by Groq">
+        <div className="flex flex-wrap items-end gap-x-2 gap-y-1">
+          <div className="flex items-end gap-1">
+            <div className={`tabular text-4xl font-semibold leading-none ${scoreColour(habitat.band)}`}>
+              {habitat.score10 == null ? "—" : habitat.score10.toFixed(1)}
+            </div>
+            <div className="pb-1 text-sm text-mist/70">/10</div>
           </div>
-          <div className="pb-1 text-sm text-mist/70">/10</div>
-          <div className="ml-auto pb-1">
+          <div className="min-w-0 flex-1 pb-0.5">
+            <div className="break-words text-[9px] font-medium leading-tight text-aqua/80">{indexLabel}</div>
+            <div className="text-[9px] leading-tight text-mist/55">not a probability</div>
+          </div>
+          <div className="pb-1">
             <Badge tone="neutral">{habitat.band ?? "no band"}</Badge>
           </div>
         </div>
         <p className="mt-1.5 break-words text-[11px] font-medium leading-snug text-foam">{habitat.sentence}</p>
         <p className="mt-1 text-[10px] leading-snug text-mist/60">{habitat.confidenceNote}</p>
+        <p className="mt-0.5 break-words text-[9px] leading-snug text-mist/50">{indexNote}</p>
+
+        {indices ? (
+          <>
+            <div className="mt-2 grid grid-cols-3 gap-1">
+              <HabitatIndexCard index={indices.environment} tone="text-aqua" />
+              <HabitatIndexCard index={indices.occurrence} tone="text-amber" />
+              <HabitatIndexCard index={indices.confidence} tone="text-sky" />
+            </div>
+            <p className="mt-1 text-[8px] leading-snug text-mist/45">
+              Three separate numbers. They are never multiplied into one headline.
+            </p>
+          </>
+        ) : null}
+
+        <div className="mt-1.5 grid gap-1 sm:grid-cols-2">
+          <div className="min-w-0 rounded-md border border-line/50 bg-deep/30 px-1.5 py-1 text-[10px] leading-snug">
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="text-mist/65">PAR light</span>
+              <Badge tone={par?.state === "modelled" ? "aqua" : "amber"}>{par?.state === "modelled" ? "modelled" : "missing"}</Badge>
+            </div>
+            <div className="tabular break-words font-medium text-foam">
+              {par?.valueWm2 != null ? `${par.valueWm2.toFixed(1)} W/m²` : "no value"}
+              {par?.valueUmol != null ? ` · ${par.valueUmol} µmol/m²/s` : ""}
+            </div>
+            <div className="tabular break-words text-[8px] leading-snug text-mist/40">
+              {par?.observedAt ? stamp(par.observedAt) : "no timestamp"} · {par?.source ?? "no source"}
+            </div>
+          </div>
+          <div className="min-w-0 rounded-md border border-line/50 bg-deep/30 px-1.5 py-1 text-[10px] leading-snug">
+            <div className="text-mist/65">pH</div>
+            <div className="break-words font-medium text-amber-200/85">pH: data unavailable</div>
+            <div className="text-[8px] leading-snug text-mist/40">Not scored. No pH dataset is connected.</div>
+          </div>
+        </div>
+
         <div className="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-1 text-[10px]">
           <span className="min-w-0 truncate text-mist/65">Water and habitat lane</span>
           <span className="tabular text-right text-aqua">
-            {top ? `${top.score10.toFixed(1)}/10` : habitat.score10 == null ? "score unavailable" : `${habitat.score10.toFixed(1)}/10`}
+            {top ? `${top.score10.toFixed(1)}/10` : habitat.score10 == null ? "index unavailable" : `${habitat.score10.toFixed(1)}/10`}
           </span>
         </div>
         {missing.length ? (

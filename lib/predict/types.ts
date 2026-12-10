@@ -9,7 +9,7 @@
 
 import type { DensityReadout } from "./density";
 
-export type InputState = "measured" | "derived" | "proxy" | "inferred" | "missing";
+export type InputState = "measured" | "modelled" | "derived" | "proxy" | "inferred" | "missing";
 
 export type WaterStatus = "on-water" | "near-water" | "no-water" | "incomplete";
 
@@ -112,13 +112,32 @@ export interface HabitatScore {
   score10: number | null;
   score100: number | null;
   band: "exceptional" | "high" | "moderate" | "low" | "none";
-  /** "8.1/10 — very likely to support dense microalgae" */
+  /** "8.1/10 index — ...". The number is an index, never a probability. */
   sentence: string;
+  /** Name of the 0–10 number. It is a weighted heuristic, not a calibrated probability. */
+  indexLabel: string;
+  indexNote: string;
+  /** The three numbers that must be read beside the index. */
+  indices: {
+    environment: IndexSummary;
+    occurrence: IndexSummary;
+    confidence: IndexSummary;
+  };
   /** Sum of weights that had a real value. */
   availableWeight: number;
   totalWeight: number;
   confidence: "high" | "medium" | "low" | "none";
   confidenceNote: string;
+}
+
+/** One of the three separate numbers. 0–10 for environment and occurrence, 0–100 for confidence. */
+export interface IndexSummary {
+  key: "environment" | "occurrence" | "confidence";
+  label: string;
+  index: number | null;
+  scale: 10 | 100;
+  note: string;
+  parts: { label: string; value: string; state: InputState }[];
 }
 
 export interface TaxaSection {
@@ -234,6 +253,18 @@ export interface Prediction {
   ok: true;
   point: { lat: number; lon: number; checkedAt: string; label: string | null };
   water: WaterSection;
+  /** Photosynthetically active radiation used for the light term. Modelled, never UV. */
+  par: {
+    valueWm2: number | null;
+    valueUmol: number | null;
+    peakWm2: number | null;
+    state: "modelled" | "missing";
+    method: "nasa-power" | "shortwave-fraction" | "none";
+    source: string;
+    url: string | null;
+    observedAt: string | null;
+    note: string;
+  };
   habitat: HabitatScore;
   inputs: HabitatInput[];
   missing: MissingInput[];

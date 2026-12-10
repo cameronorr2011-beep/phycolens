@@ -68,8 +68,10 @@ const args = {
   temperatureC: 21,
   temperatureSub: 1,
   temperatureState: "measured",
-  uvMax: 8,
-  shortwaveWm2: null,
+  parWm2: 180,
+  parUmol: 823,
+  parSource: "NASA POWER ALLSKY_SFC_PAR_TOT (CERES SYN1deg, modelled)",
+  parState: "modelled",
   dischargeM3s: 240,
   precipMm: 12,
   nearbyRecords: 120,
@@ -82,6 +84,13 @@ const args = {
 };
 const readout = densityReadout(args);
 check("readout names the four inputs", readout.factors.map((f) => f.key).join(",") === "nutrients,temperature,light,water");
+const lightFactor = readout.factors.find((f) => f.key === "light");
+check("light is PAR in W/m²", /W\/m² PAR/.test(lightFactor?.value ?? ""), lightFactor?.value);
+check("light is labelled modelled", lightFactor?.state === "modelled", lightFactor?.state);
+check("no factor uses the UV index", readout.factors.every((f) => !/uv/i.test(`${f.value} ${f.source}`)));
+const noPar = densityReadout({ ...args, parWm2: null, parUmol: null, parState: "missing" });
+check("missing PAR drops the light weight", noPar.availableWeight === 75, `${noPar.availableWeight}/100 weight`);
+check("missing PAR is named, not filled", noPar.factors.find((f) => f.key === "light")?.state === "missing");
 check("readout has a band", readout.band === "dense", `${readout.band} ${readout.score100}/100`);
 check("readout says modelled, not measured", /modelled/i.test(readout.note) && /not measured/i.test(readout.note));
 check("readout gives no cells-per-mL number", !/cells?[-\s]?per|cell\/mL|cells\/mL/i.test(JSON.stringify(readout)) || /no cells-per-ml/i.test(readout.note));
