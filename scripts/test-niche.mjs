@@ -163,7 +163,14 @@ check("T. lutea keeps 3 cleaned records of 7 raw rows", lutea.recordsKept === 3 
 check("N. oculata keeps 4 cleaned records of 263 raw rows", nanno.recordsKept === 4 && nanno.recordsRaw === 263, `${nanno.recordsKept} of ${nanno.recordsRaw}`);
 check("cleaning only removes rows", lutea.recordsKept <= lutea.recordsRaw && nanno.recordsKept <= nanno.recordsRaw);
 check(
-  "the summary pins the suitable share for T. lutea (996 of 1859 cells, 71.5%)",
+  "the payload names the range it actually used, not the genus prior for a species entry",
+  /published species-level field range/.test(lutea.notes.join(" ")) && /genus prior for/.test(nanno.notes.join(" ")) && !/Species entries use the documented genus niche prior/.test(lutea.notes.join(" ")),
+);
+check(
+  "an unnamed record place is not called open water",
+  /place not named/.test(read("../lib/niche.ts")) && !/"open water"/.test(read("../lib/niche.ts")),
+);
+check("the summary pins the suitable share for T. lutea (996 of 1859 cells, 71.5%)",
   lutea.summary.suitableCells === 996 && lutea.summary.cellsAssessed === 1859 && near(lutea.summary.suitableAreaPct, 71.5, 0.05),
   `${lutea.summary.suitableCells}/${lutea.summary.cellsAssessed}, ${lutea.summary.suitableAreaPct}%`,
 );
@@ -211,8 +218,14 @@ const app = read("../components/MapApp.tsx");
 const predict = read("../app/api/predict/route.ts");
 const route = read("../app/api/species/niche/route.ts");
 check("the panel says the layer starts off", /Off by default/.test(panel));
+check("the panel names the area share as latitude-weighted", /Area is weighted by latitude/.test(panel));
+check("the panel says the layer is sea-surface only", /sea-surface only/.test(panel));
 check("the layer state starts false", /const \[nicheOn, setNicheOn\] = useState\(false\)/.test(app));
-check("the map receives the layer and the records separately", /niche=\{nicheOverlay\}/.test(app) && /visible: nicheOn/.test(app));
+check(
+  "the map receives the grid and the records with their own visibility",
+  /niche=\{nicheOverlay\}/.test(app) && /cellsVisible: nicheOn/.test(app) && /recordsVisible: nicheOn \|\| speciesOpen/.test(app),
+);
+check("the records can show while the grid switch is off", /recordsVisible: nicheOn \|\| speciesOpen/.test(app));
 check("no request is made while the panel and layer are off", /if \(!speciesOpen && !nicheOn\) return;/.test(app));
 check("the new route is a separate route", /api\/species\/niche/.test(app) && /nicheSpeciesByQuery/.test(route));
 check("the predict route does not import the niche view", !/niche/i.test(predict));

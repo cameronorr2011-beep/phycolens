@@ -797,9 +797,19 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
     setMode("explore");
   };
 
+  // The grid follows its own switch; the record dots follow the open panel, so
+  // the two are never one layer in practice even though they share a payload.
   const nicheOverlay = useMemo(
-    () => (nicheData ? { cells: nicheData.cells, records: nicheData.records, visible: nicheOn } : null),
-    [nicheData, nicheOn],
+    () =>
+      nicheData
+        ? {
+            cells: nicheData.cells,
+            records: nicheData.records,
+            cellsVisible: nicheOn,
+            recordsVisible: nicheOn || speciesOpen,
+          }
+        : null,
+    [nicheData, nicheOn, speciesOpen],
   );
 
   const liveNow = useMemo(() => Object.values(liveness).filter((entry) => entry.state === "live").length, [liveness]);

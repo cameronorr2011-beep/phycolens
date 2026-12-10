@@ -41,9 +41,6 @@ export type { NicheRange, NicheSpecies, NicheSpeciesKind } from "./niche-species
 
 export const NICHE_RESOLUTION_DEG = 5;
 
-/** The score's environmental weights, reused unchanged as a statement of order. */
-export const NICHE_AXIS_WEIGHTS = { salinity: 12, thermal: 12, season: 8 } as const;
-
 /** Above this fit a cell is called suitable. Half marks, stated in the panel. */
 export const NICHE_SUITABLE_CUT = 0.5;
 
@@ -109,12 +106,6 @@ export interface NicheFit {
  * trapezoid membership as the score (lib/genera.ts); season uses the same
  * astronomical day-length proxy. The smallest axis wins.
  */
-export function nicheFit(genusId: string, lat: number, sstC: number, salinityPsu: number): NicheFit | null {
-  const genus = GENUS_BY_ID[genusId];
-  if (!genus) return null;
-  return nicheFitRange({ salinityPsu: genus.salinity, tempC: genus.temp }, lat, sstC, salinityPsu);
-}
-
 export function nicheFitRange(
   range: Pick<NicheRange, "salinityPsu" | "tempC">,
   lat: number,
@@ -298,7 +289,7 @@ export function nicheSummary(species: NicheSpecies, cells: NicheCellPoint[], rec
 
   const groups = new Map<string, { records: number; lat: number; lon: number }>();
   for (const record of records) {
-    const label = [record.region, record.country].filter(Boolean).join(", ") || "open water";
+    const label = [record.region, record.country].filter(Boolean).join(", ") || "place not named";
     const entry = groups.get(label) ?? { records: 0, lat: record.lat, lon: record.lon };
     entry.records += 1;
     groups.set(label, entry);
@@ -399,7 +390,12 @@ export function buildNichePayload(species: NicheSpecies): NichePayload {
       "The layer answers a different question from the records: where the climate fits, and where people have found the alga. They are drawn separately and never combined into one number.",
       `Fit is the lowest of three axis scores: salinity ${summary.niche.salinityPsu[0]}–${summary.niche.salinityPsu[1]} PSU, temperature ${summary.niche.tempC[0]}–${summary.niche.tempC[1]} °C, and the solar season at that latitude. A cell counts as suitable at ${NICHE_SUITABLE_CUT} of 1 or more. ${speciesNiche(species).basis}`,
       "PAR strength and the nutrient proxy are not in the layer: no global field is connected for either. pH, nitrate and phosphate remain unavailable.",
-      "Species entries use the documented genus niche prior. No species-specific niche range is invented.",
+      `${
+        species.niche
+          ? "The range is the published species-level field range committed for this species."
+          : `The range is the documented genus prior for ${GENUS_BY_ID[species.genusId]?.label ?? species.label}.`
+      } No range is invented.`,
+      "The layer is sea-surface only: for a freshwater genus, its sea fit is not its habitat.",
       "Records are cleaned: duplicate taxon-cell-day rows, genus-only rows and records with coordinate problems are removed. A record shows sampling effort, not abundance.",
     ],
   };

@@ -43,7 +43,7 @@ export default function SpeciesNichePanel({
         <div className="min-w-0">
           <div className="text-[10px] uppercase tracking-[0.16em] text-violet">Species niche</div>
           <h2 className="mt-0.5 truncate text-sm font-semibold text-foam">{selected?.label ?? "Pick a species"}</h2>
-          <p className="text-[10px] text-mist/60">World range from climate, kept apart from records</p>
+          <p className="text-[10px] text-mist/60">Ocean climate fit, kept apart from records</p>
         </div>
         <button
           type="button"
@@ -133,7 +133,7 @@ export default function SpeciesNichePanel({
 
             <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
               <div className="rounded-lg border border-line/70 bg-deep/40 px-1.5 py-2">
-                <dt className="text-[9px] uppercase tracking-wider text-mist/60">Ocean suitable</dt>
+                <dt className="text-[9px] uppercase tracking-wider text-mist/60">Ocean area fit</dt>
                 <dd className="tabular text-sm text-foam">
                   {summary.suitableAreaPct == null ? "—" : `${Math.round(summary.suitableAreaPct)}%`}
                 </dd>
@@ -152,6 +152,9 @@ export default function SpeciesNichePanel({
                 </dd>
               </div>
             </dl>
+            <p className="mt-1.5 text-[9px] leading-snug text-mist/50">
+              Area is weighted by latitude. Each 5° square can cover coast and land beside its water.
+            </p>
 
             <div className="mt-3 rounded-lg border border-line/70 bg-deep/40 p-2.5">
               <div className="text-[9px] uppercase tracking-[0.14em] text-mist/60">Map key</div>
@@ -192,6 +195,9 @@ export default function SpeciesNichePanel({
                 {summary.niche.tempC[1]} °C · solar season at that latitude. Fit is the lowest of the three.
               </p>
               <p className="mt-1 text-[10px] leading-snug text-mist/55">{selected?.note}</p>
+              <p className="mt-1 text-[10px] leading-snug text-mist/55">
+                The layer is sea-surface only, so a freshwater genus cannot be judged by its sea fit.
+              </p>
             </section>
 
             <details className="mt-2.5 rounded-lg border border-line/60 bg-deep/30 px-2.5 py-2">

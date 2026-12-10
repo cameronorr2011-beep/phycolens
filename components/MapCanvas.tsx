@@ -95,7 +95,8 @@ interface Props {
   niche?: {
     cells: { lat: number; lon: number; fit: number }[];
     records: { lat: number; lon: number }[];
-    visible: boolean;
+    cellsVisible: boolean;
+    recordsVisible: boolean;
   } | null;
   bloom: { dataUrl: string; bbox: [number, number, number, number]; visible: boolean } | null;
   onSelectCamera: (id: string) => void;
@@ -663,8 +664,9 @@ export default function MapCanvas(props: Props) {
   }, [props.evidenceVisible, props.evidenceGenus, props.selectedClusterIndex, ready]);
 
   // --- species niche layer -------------------------------------------------
-  // The panel's own switch decides visibility. Off means the sources keep their
-  // data but no layer is drawn, so turning it back on is instant.
+  // The grid follows the panel's switch. The records follow the open panel, so
+  // the two stay separate: a reader can see where the alga was found without
+  // turning on the climate guess, and the sources keep their data either way.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !loadedRef.current) return;
@@ -699,9 +701,11 @@ export default function MapCanvas(props: Props) {
         properties: {},
       })),
     } as any);
-    const visibility = props.niche?.visible ? "visible" : "none";
-    for (const layer of ["niche-fill", "niche-record-halo", "niche-record-points"]) {
-      if (map.getLayer(layer)) map.setLayoutProperty(layer, "visibility", visibility);
+    const cellVisibility = props.niche?.cellsVisible ? "visible" : "none";
+    const recordVisibility = props.niche?.recordsVisible ? "visible" : "none";
+    if (map.getLayer("niche-fill")) map.setLayoutProperty("niche-fill", "visibility", cellVisibility);
+    for (const layer of ["niche-record-halo", "niche-record-points"]) {
+      if (map.getLayer(layer)) map.setLayoutProperty(layer, "visibility", recordVisibility);
     }
   }, [props.niche, ready]);
 

@@ -539,13 +539,14 @@ export default function MethodologyPage() {
           <p className="text-[12px] leading-relaxed text-mist/80">
             The species panel answers a different question from the index: where can one species live across the world? Pick{" "}
             <strong className="text-foam">Tisochrysis lutea</strong>, <strong className="text-foam">Nannochloropsis oculata</strong>, or any of the ten genera the
-            app already lists. The panel has its own switch for the layer and it starts off. The layer and the records are never merged into one number.
+            app already lists. The panel has its own switch for the layer and it starts off; the record dots follow the open panel, not the switch. The layer and the records are never merged into one number.
           </p>
           <p className="text-[12px] leading-relaxed text-mist/80">
             <strong className="text-foam">The layer</strong> is a 5° world grid built from NOAA World Ocean Atlas 2018 annual means: sea-surface salinity and
             sea-surface temperature, 1° decadally averaged over 1955–2017. Each 5° cell is the mean of the valid 1° surface values in its block, and a cell is kept
-            only when both fields have at least three valid values, so a coast cannot turn one pixel into a number. The third axis is the same astronomical season
-            term the index uses. The fit is the <strong className="text-foam">lowest</strong> of the three axis scores, so one failed axis cannot be hidden by two good
+            only when both fields have at least three valid values, so a coast cannot turn one pixel into a number. Each cell is drawn as a full 5° square, so a
+            coastal square can cover land beside its water, and the area share is weighted by latitude over cell area, not by water fraction. The third axis uses the
+            same season proxy as the index, with annual mean daylight. The fit is the <strong className="text-foam">lowest</strong> of the three axis scores, so one failed axis cannot be hidden by two good
             ones; a cell counts as suitable at 0.5 of 1 or more. The layer has no PAR and no nutrient proxy, because this build has no global field for either.
           </p>
           <p className="text-[12px] leading-relaxed text-mist/80">
@@ -567,8 +568,8 @@ export default function MethodologyPage() {
             Limits. The layer is an annual climate average, not today's water; a 5° cell is about 550 km across at the equator and can span a shelf, a front and
             open ocean; a global mean cannot see upwelling, ice cover, turbidity or a local bloom. The layer does not use pH, nitrate or phosphate, because none of
             those is connected, and it does not change the headline index or any weight. The spread of cleaned records is sampling effort, so a coast with four
-            records and a remote basin with none are not a comparison of abundance. Species records are cleaned at genus-cell-year level, so a repeated survey of one
-            place contributes one dot.
+            records and a remote basin with none are not a comparison of abundance. Species records are cleaned at taxon-cell-day level on a 0.5° cell, so a repeat on the
+            same day contributes one dot and a survey on another day adds another.
           </p>
         </section>
 
