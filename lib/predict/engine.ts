@@ -182,7 +182,7 @@ async function runPrediction(lat: number, lon: number, budget: SubrequestBudget,
   const terrain: TerrainResult = await terrainPromise;
   // PAR falls back to 0.45 × shortwave when NASA POWER has no answer. Both
   // paths are modelled, and the panel names which one was used.
-  const par = resolvePar(await parPromise, env?.current.shortwaveWm2 ?? null);
+  const par = resolvePar(await parPromise, env?.current.shortwaveWm2 ?? null, env?.observedAt ?? null);
 
   const waterTempC = env?.current.waterTempC ?? null;
   const airTempC = env?.current.airTempC ?? null;

@@ -196,9 +196,11 @@ export async function fetchPar(lat: number, lon: number): Promise<ParReading> {
  * Settle the PAR reading: keep a real POWER value, otherwise estimate from
  * shortwave with the published 0.45 factor, otherwise stay missing.
  */
-export function resolvePar(fetched: ParReading, shortwaveWm2: number | null): ParReading {
+export function resolvePar(fetched: ParReading, shortwaveWm2: number | null, shortwaveAt: string | null = null): ParReading {
   if (fetched.parWm2 != null) return fetched;
-  if (shortwaveWm2 != null && Number.isFinite(shortwaveWm2) && shortwaveWm2 > 0) {
+  // Zero shortwave is a real night value, not a missing value. Keep it so the
+  // panel can show modelled PAR with the observation time instead of a blank.
+  if (shortwaveWm2 != null && Number.isFinite(shortwaveWm2) && shortwaveWm2 >= 0) {
     const parWm2 = round(shortwaveWm2 * PAR_SHORTWAVE_FRACTION, 1);
     return {
       parWm2,
@@ -208,9 +210,11 @@ export function resolvePar(fetched: ParReading, shortwaveWm2: number | null): Pa
       method: "shortwave-fraction",
       source: "Modelled from Open-Meteo shortwave radiation × 0.45",
       url: "https://api.open-meteo.com/v1/forecast",
-      observedAt: null,
+      observedAt: shortwaveAt,
       note:
-        "NASA POWER did not answer, so surface PAR is estimated as 0.45 × the current shortwave radiation. About 45% of broadband solar energy falls in 400–700 nm. This is an instantaneous figure, not a daylight mean, and it is modelled, not measured.",
+        shortwaveWm2 === 0
+          ? "NASA POWER did not answer, so surface PAR is estimated as 0.45 × the current shortwave radiation. The shortwave is 0 W/m² at this hour (night or darkness), so modelled PAR is 0. This is an instantaneous figure, not a daylight mean, and it is modelled, not measured."
+          : "NASA POWER did not answer, so surface PAR is estimated as 0.45 × the current shortwave radiation. About 45% of broadband solar energy falls in 400–700 nm. This is an instantaneous figure, not a daylight mean, and it is modelled, not measured.",
     };
   }
   return fetched.parWm2 == null
