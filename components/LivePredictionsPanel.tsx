@@ -1112,14 +1112,6 @@ function HabitatIndexCard({ index, tone }: { index: IndexSummary; tone: string }
           {index.index == null ? "unavailable" : index.scale === 100 ? "of 100" : "of 10"}
         </span>
       </div>
-      <div className="mt-1 space-y-0.5">
-        {index.parts.slice(0, 2).map((part) => (
-          <div key={`${index.key}-${part.label}`} className="flex items-start justify-between gap-1 text-[8px] leading-tight">
-            <span className="min-w-0 break-words text-mist/55">{part.label}</span>
-            <span className="tabular min-w-0 max-w-[55%] break-words text-right text-mist/80">{part.value}</span>
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
@@ -1170,7 +1162,7 @@ function PredictionBlock({ read }: { read: Read<Prediction> }) {
             <div className="pb-1 text-sm text-mist/70">/10</div>
           </div>
           <div className="min-w-0 flex-1 pb-0.5">
-            <div className="break-words text-[9px] font-medium uppercase leading-tight tracking-[0.1em] text-aqua/80">{indexLabel}</div>
+            <div className="break-words text-[9px] font-medium leading-tight text-aqua/80">{indexLabel}</div>
             <div className="text-[9px] leading-tight text-mist/55">not a probability</div>
           </div>
           <div className="pb-1">
