@@ -293,7 +293,9 @@ const sites = evidence
       records: c.records,
       recordSources: c.sources,
       datasetCount: c.datasetCount,
-      quality: c.quality,
+      // The per-genus cleaned counts are read from the cluster index only, so a
+      // site copy would ship kilobytes nobody reads.
+      quality: { ...c.quality, genusCounts: undefined },
       firstYear: c.earliestYear,
       latestYear: c.latestYear,
       observedSalinityPsu: c.salinityPsu,

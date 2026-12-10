@@ -10,7 +10,10 @@
  *
  * THREE CLEANING RULES (in this order):
  *  1. Coordinate problems are dropped: a record flagged by the publisher, a GBIF
- *     coordinate issue code, a non-finite or out-of-range latitude/longitude.
+ *     issue code that means the position cannot be used, a non-finite or
+ *     out-of-range latitude/longitude. A record with no datum supplied
+ *     (GEODETIC_DATUM_ASSUMED_WGS84) or a rounded coordinate is kept: those
+ *     flags say nothing about whether the position is usable.
  *  2. Genus-or-higher records are dropped unless the caller sets `allowGenus`.
  *     A record with no rank field is treated as species-level only when its
  *     scientific name carries a real specific epithet ("Dunaliella salina").
@@ -72,19 +75,22 @@ export const DOMINANCE_FREE_SHARE = 0.34;
 /** Lowest possible effort factor; only a window with no records scores 0. */
 export const MIN_EFFORT_FACTOR = 0.25;
 
-/** GBIF issue codes that mean the coordinates cannot be used. */
+/**
+ * GBIF issue codes that mean the coordinates cannot be used. An assumed WGS84
+ * datum, a rounded coordinate and a reprojected coordinate are all usable and
+ * are deliberately absent: GBIF returns GEODETIC_DATUM_ASSUMED_WGS84 on almost
+ * every record that supplied no datum, so treating it as a fault would drop
+ * nearly every live record.
+ */
 export const COORDINATE_ISSUE_CODES = [
   "ZERO_COORDINATE",
   "COORDINATE_OUT_OF_RANGE",
   "COORDINATE_INVALID",
-  "COORDINATE_PRECISION_INVALID",
   "COUNTRY_COORDINATE_MISMATCH",
   "GEODETIC_DATUM_INVALID",
-  "GEODETIC_DATUM_ASSUMED_WGS84",
 ] as const;
 
 const COORDINATE_ISSUES = new Set<string>(COORDINATE_ISSUE_CODES.map((code) => code.toUpperCase()));
-const COORDINATE_CODE_PATTERN = /coordinate|zero_coordinate|geodetic|datum/i;
 
 const RANKS_AT_SPECIES_OR_FINER = new Set([
   "species",
@@ -265,8 +271,7 @@ export function taxonomicResolution(record: Pick<OccurrenceRecord, "taxonRank" |
 export function hasCoordinateProblem(record: Pick<OccurrenceRecord, "lat" | "lon" | "coordinateProblem" | "issues">): boolean {
   if (record.coordinateProblem === true) return true;
   for (const issue of record.issues ?? []) {
-    const code = String(issue).toUpperCase();
-    if (COORDINATE_ISSUES.has(code) || COORDINATE_CODE_PATTERN.test(code)) return true;
+    if (COORDINATE_ISSUES.has(String(issue).toUpperCase())) return true;
   }
   const lat = record.lat;
   const lon = record.lon;

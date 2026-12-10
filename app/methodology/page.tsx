@@ -122,7 +122,7 @@ export default function MethodologyPage() {
               records: {EVIDENCE_QUALITY.dropped.duplicate.toLocaleString()} duplicates in {EVIDENCE_QUALITY.duplicateGroups.toLocaleString()}{" "}
               taxon-cell-day groups, {EVIDENCE_QUALITY.dropped.coarseRank.toLocaleString()} records identified only to genus or a coarser rank, and{" "}
               {EVIDENCE_QUALITY.dropped.coordinate.toLocaleString()} records with coordinate problems are removed. Record counts printed on the map
-              remain the raw harvest counts; every score reads the cleaned numbers.
+              remain the raw harvest counts; occurrence evidence, evidence confidence and the nutrient proxy read the cleaned numbers.
             </p>
           ) : null}
           <Table
@@ -130,7 +130,7 @@ export default function MethodologyPage() {
             rows={[
               [
                 "1. Coordinates",
-                "Records flagged by the publisher, any GBIF coordinate issue code, and any non-finite or out-of-range latitude or longitude.",
+                "Records flagged by the publisher, GBIF issue codes that mean the position cannot be used, and any non-finite or out-of-range latitude or longitude. An assumed WGS84 datum or a rounded coordinate is kept: those flags say nothing about whether the position is usable.",
                 "A record with an unusable position cannot be evidence about this cell.",
               ],
               [
@@ -171,8 +171,8 @@ export default function MethodologyPage() {
             removes real repeat sampling within a day; a count of records is not a count of organisms either way. Good–Turing coverage was built for
             presence/absence of taxa, and the ten target genera have very different record volumes. Datasets are not fully independent, because one
             publisher can run many projects. The factor is a published discount, not a fitted correction: no detection probability is estimated and no
-            occupancy model is fitted. The per-genus priors elsewhere in the app read the cleaned cluster counts, while the record numbers printed on the map
-            stay raw on purpose.
+            occupancy model is fitted. The prediction panel's per-genus prior reads the cleaned cluster counts; the candidate-genus and other-country lists still read
+            the raw cluster counts and say so, as do the record numbers printed on the map.
           </p>
         </section>
 

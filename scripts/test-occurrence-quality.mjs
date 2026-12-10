@@ -19,6 +19,7 @@ import {
   countInWindow,
   effortAdjustedValue,
   effortAround,
+  hasCoordinateProblem,
   occurrenceEvidenceSubscore,
   QUALITY_CELL_DEG,
   taxonomicResolution,
@@ -107,6 +108,10 @@ check("5 repeated taxon-cell-day rows are removed", cleaned.report.dropped.dupli
 check("one taxon-cell-day group was duplicated", cleaned.report.duplicateGroups === 1, `${cleaned.report.duplicateGroups}`);
 check("the genus-only record is removed", cleaned.report.dropped.coarseRank === 1, `${cleaned.report.dropped.coarseRank}`);
 check("the coordinate-problem record is removed", cleaned.report.dropped.coordinate === 1, `${cleaned.report.dropped.coordinate}`);
+check("an assumed WGS84 datum does not drop a record", hasCoordinateProblem({ lat: 41.7, lon: -83.0, issues: ["GEODETIC_DATUM_ASSUMED_WGS84"] }) === false);
+check("a rounded coordinate does not drop a record", hasCoordinateProblem({ lat: 41.7, lon: -83.0, issues: ["COORDINATE_ROUNDED"] }) === false);
+check("a zero coordinate drops the record", hasCoordinateProblem({ lat: 0, lon: 0, issues: ["ZERO_COORDINATE"] }) === true);
+check("a country mismatch drops the record", hasCoordinateProblem({ lat: 41.7, lon: -83.0, issues: ["COUNTRY_COORDINATE_MISMATCH"] }) === true);
 check("4 usable records remain", cleaned.report.kept === 4, `${cleaned.report.kept}`);
 check("the kept record is the first of the duplicate group", cleaned.records[0].genus === "arthrospira" && cleaned.records[0].lat === 41.7);
 
@@ -231,6 +236,12 @@ const rawTotal = (cluster) => Object.values(cluster.genera).reduce((sum, value) 
 const cleanedTotal = (cluster) => Object.values(cluster.quality.genusCounts ?? {}).reduce((sum, value) => sum + value, 0);
 check("cleaned genus counts never exceed raw cluster counts", clusterFile.clusters.every((cluster) => cleanedTotal(cluster) <= rawTotal(cluster)), `${clusterFile.clusters.filter((cluster) => cleanedTotal(cluster) > 0).length} clusters with cleaned records`);
 check("the prediction prior reads cleaned counts", /cluster\.quality\?\.genusCounts/.test(priorSource));
+const sitesFile = JSON.parse(read("../data/sites.json"));
+check(
+  "site payloads omit the cluster-only genus counts",
+  sitesFile.sites.every((site) => !site.quality || site.quality.genusCounts === undefined),
+  `${sitesFile.sites.length} sites`,
+);
 
 const scoring = read("../lib/scoring.ts");
 const confidence = read("../lib/confidence.ts");

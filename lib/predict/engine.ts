@@ -471,11 +471,7 @@ async function runPrediction(lat: number, lon: number, budget: SubrequestBudget,
       parts: [
         { label: "Cleaned target-genus records within 250 km", value: `${prior.total}`, state: "measured" },
         { label: "Genera with records here", value: `${prior.section.taxa.length}`, state: "measured" },
-        {
-          label: "Share within 25 km",
-          value: `${Math.round((prior.section.fraction.within25Km ?? 0) * 100)}%`,
-          state: "measured",
-        },
+        { label: "Clusters within 25 km", value: `${prior.section.fraction.within25Km ?? 0}`, state: "measured" },
         { label: "Index generated", value: prior.section.generatedAt.slice(0, 10), state: "measured" },
       ],
     },
