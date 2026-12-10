@@ -48,7 +48,16 @@ export async function GET(request: Request) {
 
   const started = Date.now();
   try {
-    const prediction = await predictPoint(coords.lat, coords.lon);
+    // The panel passes the NDCI it already read for this click, so the clarity
+    // input is a real optical value rather than a permanent gap. A bad hint is
+    // ignored, never trusted.
+    const rawNdci = url.searchParams.get("ndci");
+    const parsedNdci = rawNdci == null || rawNdci.trim() === "" ? Number.NaN : Number(rawNdci);
+    const rawSceneDate = url.searchParams.get("sceneDate");
+    const sceneDate = rawSceneDate && /^\d{4}-\d{2}-\d{2}$/.test(rawSceneDate) ? rawSceneDate : null;
+    const hints =
+      Number.isFinite(parsedNdci) && Math.abs(parsedNdci) <= 1 ? { ndci: parsedNdci, sceneDate } : {};
+    const prediction = await predictPoint(coords.lat, coords.lon, hints);
     const taxon = url.searchParams.get("taxon");
     const resolved = taxon ? await resolveTaxonName(taxon) : null;
 

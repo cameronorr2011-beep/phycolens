@@ -5,107 +5,277 @@ import { GROQ_MODEL, GROQ_SYSTEM, groqKey, groqText } from "@/lib/groq";
 export const dynamic = "force-dynamic";
 
 /**
- * GET /api/bloom/brief?status=&ndci=&date=&cloud=
+ * POST /api/bloom/brief
  *
- * Two plain sentences about the bloom reading that /api/live already measured.
- * Groq writes them from those facts only; the numbers stay in the panel and are
- * never re-written. Without a key, or when Groq fails, the same facts are said
- * as a fixed sentence and the note says which case it is.
+ * One short plain-words summary for a clicked water point. The body carries the
+ * full context of that click: scene evidence, bloom probability and severity,
+ * water and air temperature, wind, currents, the season, the last five NDCI
+ * readings and the ranked species list.
  *
- * A small in-memory cache holds the words for six hours per fact set, so a
- * repeated click on the same water body costs no Groq call.
+ * Groq writes the words from those facts only. The numbers stay in the panel
+ * and are never re-written. Without a key, or when Groq fails, the same facts
+ * become a fixed sentence and the note says which case it is.
+ *
+ * The system prompt says plainly that grey means no data or cloud, not clean
+ * water, and that a value the scene did not give must not be claimed. That is
+ * the failure this route exists to prevent.
  */
-type Source = "groq" | "template";
-
 interface Brief {
   text: string;
-  source: Source;
+  source: "groq" | "template";
   note: string;
 }
 
-const cache = globalThis as unknown as { __phycoBloomBrief?: Map<string, { at: number; brief: Brief }> };
-const store: Map<string, { at: number; brief: Brief }> = cache.__phycoBloomBrief ?? new Map();
-cache.__phycoBloomBrief = store;
-const TTL_MS = 6 * 60 * 60 * 1000;
-
-function template(status: string, ndci: number | null, date: string | null, cloudy: boolean): string {
-  const band = ndci != null ? bandForNdci(ndci) : null;
-  if (ndci != null && date && (status === "high" || status === "moderate" || status === "low" || status === "none" || status === band)) {
-    if (status === "high") {
-      return `The newest clear scene on ${date} has a strong bloom signal (NDCI ${ndci.toFixed(3)}). Algae are likely present in the water that was read.`;
-    }
-    if (status === "moderate") {
-      return `The newest clear scene on ${date} has an elevated signal (NDCI ${ndci.toFixed(3)}). Some algae may be present in the water that was read.`;
-    }
-    return `The newest clear scene on ${date} reads NDCI ${ndci.toFixed(3)}, which is in the low band. No bloom signal in that scene. Low does not mean the water is safe.`;
-  }
-  if (status === "not-water") {
-    return "No water is recorded at this exact point, so there is no bloom reading here. Weather at the point still counts: rain on land can carry algae into water.";
-  }
-  if (status === "timeout") {
-    return "The bloom scene was not read in time. No value is shown rather than a guess.";
-  }
-  if (status === "incomplete" || status === "failed" || status === "error") {
-    return "The bloom scene could not be read here, so there is no bloom value. That is a failed lookup, not a finding about the water.";
-  }
-  if (cloudy) {
-    return "No clear Sentinel-2 scene with water pixels was found here. The grey state means no data or cloud, not clean water.";
-  }
-  return "No clear Sentinel-2 scene with water pixels was found here, so there is no bloom reading. That is a gap in the record, not proof of clean water.";
+interface Context {
+  lat: number | null;
+  lon: number | null;
+  waterBody: string | null;
+  status: string;
+  ndci: number | null;
+  sceneDate: string | null;
+  cloudPct: number | null;
+  probabilityPct: number | null;
+  severity: string | null;
+  confidence: string | null;
+  basis: string | null;
+  estimateReason: string | null;
+  temperatureC: number | null;
+  temperatureAt: string | null;
+  temperatureSource: string | null;
+  windKph: number | null;
+  windDirDeg: number | null;
+  windAt: string | null;
+  currentKph: number | null;
+  currentDirDeg: number | null;
+  currentAt: string | null;
+  waveHeightM: number | null;
+  month: number | null;
+  season: string | null;
+  hemisphere: string | null;
+  recentNdci: { date: string; ndci: number }[];
+  species: string[];
 }
 
-export async function GET(request: Request) {
-  const url = new URL(request.url);
-  const status = (url.searchParams.get("status") ?? "").trim().slice(0, 40) || "unread";
-  const rawNdci = Number(url.searchParams.get("ndci"));
-  const ndci = Number.isFinite(rawNdci) ? Math.max(-1, Math.min(1, rawNdci)) : null;
-  const rawDate = url.searchParams.get("date") ?? "";
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : null;
-  const cloud = Number(url.searchParams.get("cloud"));
-  const cloudy = Number.isFinite(cloud) && cloud > 50;
-  const key = `${status}|${ndci ?? "none"}|${date ?? "none"}|${cloudy ? "cloud" : "clear"}`;
+const store = globalThis as unknown as { __phycoBloomBrief?: Map<string, { at: number; brief: Brief }> };
+const cache: Map<string, { at: number; brief: Brief }> = store.__phycoBloomBrief ?? new Map();
+store.__phycoBloomBrief = cache;
+const TTL_MS = 6 * 60 * 60 * 1000;
+const MAX_ENTRIES = 300;
 
-  const hit = store.get(key);
+const num = (value: unknown, low: number, high: number): number | null => {
+  const parsed = typeof value === "number" ? value : Number(value);
+  return Number.isFinite(parsed) ? Math.min(high, Math.max(low, parsed)) : null;
+};
+
+const str = (value: unknown, max = 200): string | null =>
+  typeof value === "string" && value.trim() ? value.trim().slice(0, max) : null;
+
+function parseBody(body: any): Context {
+  const recent: { date: string; ndci: number }[] = [];
+  if (Array.isArray(body?.recentNdci)) {
+    for (const entry of body.recentNdci.slice(0, 5)) {
+      const date = str(entry?.date, 10);
+      const ndci = num(entry?.ndci, -1, 1);
+      if (date && /^\d{4}-\d{2}-\d{2}$/.test(date) && ndci != null) recent.push({ date, ndci });
+    }
+  }
+  const species: string[] = [];
+  if (Array.isArray(body?.species)) {
+    for (const entry of body.species.slice(0, 10)) {
+      const name = str(entry, 80);
+      if (name) species.push(name);
+    }
+  }
+  return {
+    lat: num(body?.lat, -90, 90),
+    lon: num(body?.lon, -180, 180),
+    waterBody: str(body?.waterBody, 120),
+    status: str(body?.status, 40) ?? "incomplete",
+    ndci: num(body?.ndci, -1, 1),
+    sceneDate: /^\d{4}-\d{2}-\d{2}$/.test(String(body?.sceneDate ?? "")) ? String(body.sceneDate) : null,
+    cloudPct: num(body?.cloudPct, 0, 100),
+    probabilityPct: num(body?.probabilityPct, 0, 100),
+    severity: str(body?.severity, 12),
+    confidence: str(body?.confidence, 12),
+    basis: str(body?.basis, 30),
+    estimateReason: str(body?.estimateReason, 400),
+    temperatureC: num(body?.temperatureC, -90, 60),
+    temperatureAt: str(body?.temperatureAt, 40),
+    temperatureSource: str(body?.temperatureSource, 120),
+    windKph: num(body?.windKph, 0, 500),
+    windDirDeg: num(body?.windDirDeg, 0, 360),
+    windAt: str(body?.windAt, 40),
+    currentKph: num(body?.currentKph, 0, 100),
+    currentDirDeg: num(body?.currentDirDeg, 0, 360),
+    currentAt: str(body?.currentAt, 40),
+    waveHeightM: num(body?.waveHeightM, 0, 30),
+    month: num(body?.month, 1, 12),
+    season: str(body?.season, 20),
+    hemisphere: str(body?.hemisphere, 12),
+    recentNdci: recent,
+    species,
+  };
+}
+
+function template(context: Context): string {
+  const parts: string[] = [];
+  const name = context.waterBody ?? "this water";
+  const probability = context.probabilityPct;
+  const severity = context.severity ?? "none";
+  const confidence = context.confidence ?? "low";
+  const band = context.ndci != null ? bandForNdci(context.ndci) : null;
+
+  if (probability != null) {
+    parts.push(`${name}: bloom probability estimate ${Math.round(probability)}% (${confidence} confidence, severity ${severity}).`);
+  } else {
+    parts.push(`${name}: no probability could be built for this click, so none is shown.`);
+  }
+
+  if (context.ndci != null && context.sceneDate) {
+    parts.push(
+      `The newest clear scene (${context.sceneDate}) reads NDCI ${context.ndci.toFixed(3)}${band ? `, in the ${band} band` : ""}.`,
+    );
+  } else if (context.estimateReason) {
+    parts.push(context.estimateReason);
+  }
+
+  const conditions: string[] = [];
+  if (context.temperatureC != null) conditions.push(`water or air temperature ${context.temperatureC.toFixed(1)} °C`);
+  if (context.windKph != null) conditions.push(`wind ${Math.round(context.windKph)} km/h`);
+  if (context.currentKph != null) conditions.push(`current ${context.currentKph.toFixed(1)} km/h`);
+  if (conditions.length) parts.push(`At the click: ${conditions.join(", ")}.`);
+
+  if (context.species.length) parts.push(`Likely genera here: ${context.species.slice(0, 4).join(", ")}.`);
+  parts.push("Grey means no data or cloud cover, not clean water. This is an estimate from an optical proxy, not a toxin test.");
+  return parts.join(" ").replace(/\s+/g, " ").trim().slice(0, 900);
+}
+
+function facts(context: Context): Record<string, unknown> {
+  return {
+    point: context.lat != null && context.lon != null ? `${context.lat.toFixed(4)}, ${context.lon.toFixed(4)}` : null,
+    waterBody: context.waterBody,
+    bloomStatus: context.status,
+    ndci: context.ndci,
+    sceneDate: context.sceneDate,
+    sceneCloudPct: context.cloudPct,
+    probabilityPct: context.probabilityPct,
+    probabilityIsAnEstimate: true,
+    severity: context.severity,
+    confidence: context.confidence,
+    evidenceBasis: context.basis,
+    confidenceReason: context.estimateReason,
+    temperatureC: context.temperatureC,
+    temperatureAt: context.temperatureAt,
+    temperatureSource: context.temperatureSource,
+    windKph: context.windKph,
+    windDirectionDeg: context.windDirDeg,
+    windAt: context.windAt,
+    oceanCurrentKph: context.currentKph,
+    oceanCurrentDirectionDeg: context.currentDirDeg,
+    oceanCurrentAt: context.currentAt,
+    waveHeightM: context.waveHeightM,
+    month: context.month,
+    season: context.season,
+    hemisphere: context.hemisphere,
+    lastFiveNdciReadings: context.recentNdci,
+    likelySpecies: context.species,
+  };
+}
+
+async function makeBrief(context: Context): Promise<Brief> {
+  const fallback = template(context);
+  if (!groqKey()) {
+    return {
+      text: fallback,
+      source: "template",
+      note: "AI words are off because GROQ_API_KEY is not set. This is the plain fixed sentence, not an error.",
+    };
+  }
+
+  const text = await groqText({
+    system:
+      `${GROQ_SYSTEM} You write two short sentences for a public map. ` +
+      "Grey means no data or cloud cover, not clean water. Never say the water is clean because a scene is grey. " +
+      "Never claim a value that is absent from the facts. The bloom probability is an estimate, so call it an estimate. " +
+      "Do not contradict any number in the facts. Do not add a species that is not in likelySpecies. " +
+      "Use the confidence word exactly as the facts give it. Do not call a high-confidence estimate uncertain. " +
+      "Do not add a place, a measurement or a date. Never say the water is safe.",
+    user:
+      `Facts:\n${JSON.stringify(facts(context))}\n\n` +
+      "Say what the bloom estimate is, what the strongest evidence is, and what the confidence label rests on. " +
+      "Copy the confidence level exactly (high, medium or low). Never say 'not high' when the facts say high. " +
+      "Mention temperature or wind only when the facts have it. Two sentences at most. Plain words for a non-scientist.",
+    maxTokens: 260,
+    temperature: 0.2,
+  });
+
+  if (!text) {
+    return { text: fallback, source: "template", note: "Plain fixed sentence: the AI words did not answer. The reading above is unchanged." };
+  }
+  const clean = text.replace(/\s+/g, " ").trim().slice(0, 700);
+  // The model sometimes editorialises "confidence is not high" over a high
+  // label. That is the contradiction this panel must not show, so the fixed
+  // sentence takes over instead.
+  const claimed = clean.match(/confidence (?:is|stays|remains) (not )?(high|medium|low)/i);
+  const expected = context.confidence?.toLowerCase() ?? null;
+  const contradicts = Boolean(claimed && expected && (claimed[2].toLowerCase() !== expected || Boolean(claimed[1])));
+  if (contradicts) {
+    return { text: fallback, source: "template", note: "Plain fixed sentence: the AI words disagreed with the confidence label. The reading above is unchanged." };
+  }
+  return {
+    text: clean,
+    source: "groq",
+    note: `Written by Groq (${GROQ_MODEL}) from the scene, conditions, history and species list above. Words only; the numbers are computed in code.`,
+  };
+}
+
+export async function POST(request: Request) {
+  let body: unknown = null;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ ok: false, error: "Send a JSON body." }, { status: 400 });
+  }
+  const context = parseBody(body);
+  if (context.lat == null || context.lon == null) {
+    return NextResponse.json({ ok: false, error: "The body needs numeric lat and lon." }, { status: 400 });
+  }
+
+  const key = JSON.stringify(facts(context));
+  const hit = cache.get(key);
   if (hit && Date.now() - hit.at < TTL_MS) {
     return NextResponse.json({ ok: true, ...hit.brief }, { headers: { "cache-control": "public, max-age=3600" } });
   }
 
-  const fallback = template(status, ndci, date, cloudy);
-  let brief: Brief = {
-    text: fallback,
-    source: "template",
-    note: groqKey()
-      ? "Plain fixed sentence: the AI words did not answer. The reading above is unchanged."
-      : "AI words are off because GROQ_API_KEY is not set. This is the plain fixed sentence, not an error.",
-  };
-
-  if (groqKey()) {
-    const facts = {
-      status,
-      ndci,
-      sceneDate: date,
-      cloudPct: Number.isFinite(cloud) ? cloud : null,
-    };
-    const text = await groqText({
-      system:
-        `${GROQ_SYSTEM} You write two short sentences for a public map. Use only the facts given. ` +
-        "Never say the water is safe. Never add a place, a species, a measurement or a date.",
-      user:
-        `Facts:\n${JSON.stringify(facts)}\n\n` +
-        "Say what the newest clear scene shows for algae, or say plainly that there is no reading and why. " +
-        "Two sentences at most. Plain words for a non-scientist.",
-      maxTokens: 220,
-      temperature: 0.25,
-    });
-    if (text) {
-      brief = {
-        text: text.replace(/\s+/g, " ").trim().slice(0, 700),
-        source: "groq",
-        note: `Written by Groq (${GROQ_MODEL}) from the reading above. Words only; the value and date come from the scene.`,
-      };
-    }
+  const brief = await makeBrief(context);
+  if (cache.size >= MAX_ENTRIES) {
+    const oldest = cache.keys().next().value;
+    if (oldest) cache.delete(oldest);
   }
+  cache.set(key, { at: Date.now(), brief });
+  return NextResponse.json({ ok: true, ...brief }, { headers: { "cache-control": "public, max-age=3600" } });
+}
 
-  store.set(key, { at: Date.now(), brief });
+/**
+ * GET stays for old links. It builds the same facts from query parameters, with
+ * no history and no species list, and is clearly the thinner path.
+ */
+export async function GET(request: Request) {
+  const url = new URL(request.url);
+  const context = parseBody({
+    status: url.searchParams.get("status"),
+    ndci: url.searchParams.get("ndci"),
+    sceneDate: url.searchParams.get("date"),
+    cloudPct: url.searchParams.get("cloud"),
+    lat: 0,
+    lon: 0,
+  });
+  const key = JSON.stringify(facts(context));
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.at < TTL_MS) {
+    return NextResponse.json({ ok: true, ...hit.brief }, { headers: { "cache-control": "public, max-age=3600" } });
+  }
+  const brief = await makeBrief(context);
+  cache.set(key, { at: Date.now(), brief });
   return NextResponse.json({ ok: true, ...brief }, { headers: { "cache-control": "public, max-age=3600" } });
 }

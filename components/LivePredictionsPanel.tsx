@@ -15,8 +15,11 @@
  * mode and /api/predict is always asked for its model readout. A missing route,
  * a slow source or a missing key is a note in place, never an error screen.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Prediction, TaxaPrediction } from "@/lib/predict/types";
+import type { LayerKey, LayerToggles, Storm, WeatherLayers } from "@/lib/live/layers";
+import { compassWord } from "@/lib/live/layers";
+import { readRecentBloomReadings, type RecentNdciReading } from "@/lib/bloom-history";
 import { Badge, Section } from "./ui";
 
 type Read<T> = { status: "loading" } | { status: "ready"; body: T } | { status: "unread"; reason: string };
@@ -108,9 +111,9 @@ function shortDate(value: string | null): string | null {
 
 function notReadRow(label: string, date: string | null, reason?: string): Row {
   return {
-    key: `${label}-not-read`,
+    key: `${label}-no-data`,
     label,
-    value: reason ? `not read — ${reason}` : "not read",
+    value: reason ? `no data — ${reason}` : "no data",
     date,
     source: null,
     notRead: true,
@@ -152,7 +155,7 @@ function flatten(entry: unknown, parentDate: string | null, labelKey: string, de
       .map(([key, value]) => ({
         key,
         label: pretty(key),
-        value: text(value) ?? "not read",
+        value: text(value) ?? "no data",
         date,
         source,
         notRead: text(value) == null,
@@ -170,7 +173,7 @@ function flatten(entry: unknown, parentDate: string | null, labelKey: string, de
     {
       key: labelKey,
       label: pretty(labelKey),
-      value: text(entry) ?? "not read",
+      value: text(entry) ?? "no data",
       date: parentDate,
       source: null,
       notRead: false,
@@ -237,20 +240,20 @@ async function readJson(
     if (!response.ok) {
       return {
         ok: false,
-        reason: response.status === 404 ? "not read (this route is not online yet)" : `not read (HTTP ${response.status})`,
+        reason: response.status === 404 ? "unavailable (this route is not online yet)" : `unavailable (HTTP ${response.status})`,
       };
     }
     const raw = await response.text();
     try {
       return { ok: true, body: JSON.parse(raw) };
     } catch {
-      return { ok: false, reason: "not read (the answer was not JSON)" };
+      return { ok: false, reason: "unavailable (the answer was not JSON)" };
     }
   } catch (error) {
     const name = (error as Error).name;
     return {
       ok: false,
-      reason: name === "TimeoutError" ? "not read (no answer in time)" : "not read (no answer from the route)",
+      reason: name === "TimeoutError" ? "unavailable (no answer in time)" : "unavailable (no answer from the route)",
     };
   }
 }
@@ -267,6 +270,11 @@ export default function LivePredictionsPanel({
   weatherOn,
   cell,
   onClose,
+  conditions,
+  conditionsState,
+  storms,
+  layers,
+  onToggleLayer,
 }: {
   lat: number;
   lon: number;
@@ -274,6 +282,13 @@ export default function LivePredictionsPanel({
   /** The cyan GBIF cell under the click, when there was one. */
   cell?: { n: number; t: string; c: string | null } | null;
   onClose: () => void;
+  /** Wind, currents, surface temperature and hourly rows for this point. */
+  conditions: WeatherLayers | null;
+  conditionsState: "loading" | "ready" | "unread";
+  /** Active tropical systems, worldwide layer status. */
+  storms: Storm[] | null;
+  layers: LayerToggles;
+  onToggleLayer: (key: LayerKey) => void;
 }) {
   const [live, setLive] = useState<Read<unknown> | null>(null);
   // The score waits for the live read. Both routes share one server process,
@@ -281,6 +296,9 @@ export default function LivePredictionsPanel({
   const [liveDone, setLiveDone] = useState(false);
   const [prediction, setPrediction] = useState<Read<Prediction>>({ status: "loading" });
   const [brief, setBrief] = useState<BloomBrief | null>(null);
+  const [recent, setRecent] = useState<RecentNdciReading[] | null>(null);
+  const [recentState, setRecentState] = useState<"loading" | "ready" | "unread">("loading");
+  const briefKey = useRef("");
   const [reload, setReload] = useState(0);
 
   useEffect(() => {
@@ -288,8 +306,11 @@ export default function LivePredictionsPanel({
     setLive({ status: "loading" });
     setLiveDone(false);
     setBrief(null);
+    briefKey.current = "";
+    setRecent(null);
+    setRecentState("loading");
     const url = `/api/live?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&mode=live`;
-    void readJson(url, 12000).then((result) => {
+    void readJson(url, 30000).then((result) => {
       if (cancelled) return;
       setLive(result.ok ? { status: "ready", body: result.body } : { status: "unread", reason: result.reason });
       setLiveDone(true);
@@ -303,8 +324,10 @@ export default function LivePredictionsPanel({
     if (!liveDone) return;
     let cancelled = false;
     setPrediction({ status: "loading" });
-    const url = `/api/predict?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}`;
-    void readJson(url, 24000).then((result) => {
+    const ndciParam = bloomNdci != null ? `&ndci=${encodeURIComponent(bloomNdci)}` : "";
+    const dateParam = bloomDate ? `&sceneDate=${encodeURIComponent(bloomDate)}` : "";
+    const url = `/api/predict?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}${ndciParam}${dateParam}`;
+    void readJson(url, 30000).then((result) => {
       if (cancelled) return;
       if (!result.ok) {
         setPrediction({ status: "unread", reason: result.reason });
@@ -312,7 +335,7 @@ export default function LivePredictionsPanel({
       }
       const body = result.body as Omit<Partial<Prediction>, "ok"> & { ok?: boolean };
       if (body?.ok === false || !body?.habitat) {
-        setPrediction({ status: "unread", reason: "not read (the route returned no prediction)" });
+        setPrediction({ status: "unread", reason: "unavailable for this click (the score route did not answer)" });
         return;
       }
       setPrediction({ status: "ready", body: body as Prediction });
@@ -333,33 +356,154 @@ export default function LivePredictionsPanel({
   const bloomStatus = bloomValue("status");
   const bloomNdci = bloomValue("ndci");
   const bloomDate = bloomValue("sceneDate");
+  const bloomProbability = bloomValue("probabilityPct");
+  const bloomSeverity = bloomValue("severity");
+  const bloomConfidence = bloomValue("confidence");
+  const bloomBasis = bloomValue("basis");
+  const bloomReason = bloomValue("estimateReason");
+  const bloomFallback = bloomValue("fallback");
+  const bloomCloud = bloomValue("cloudPct");
   const hasBloom = bloom != null;
   const landOnly = bloomStatus === "not-water";
+  const rankedTaxa: TaxaPrediction[] = prediction.status === "ready" ? prediction.body.taxa?.ranked ?? [] : [];
 
+  // The last five clear NDCI readings for this water body. Each month is its
+  // own server invocation, because one call cannot read five scenes inside the
+  // subrequest cap. The trend and the AI context both use this list.
   useEffect(() => {
-    if (!hasBloom) return;
+    if (!hasBloom || landOnly) {
+      setRecent([]);
+      setRecentState("ready");
+      return;
+    }
     let cancelled = false;
-    const params = new URLSearchParams({
-      status: bloomStatus ?? "unread",
-      lat: lat.toFixed(5),
-      lon: lon.toFixed(5),
-    });
-    if (bloomNdci) params.set("ndci", bloomNdci);
-    if (bloomDate) params.set("date", bloomDate);
-    void readJson(`/api/bloom/brief?${params.toString()}`, 20000).then((result) => {
-      if (cancelled || !result.ok || !isObject(result.body)) return;
-      const body = result.body;
-      if (typeof body.text !== "string") return;
-      setBrief({
-        text: body.text,
-        source: body.source === "groq" ? "groq" : "template",
-        note: typeof body.note === "string" ? body.note : "",
+    setRecent(null);
+    setRecentState("loading");
+    void readRecentBloomReadings(lat, lon, { count: 5 })
+      .then((result) => {
+        if (cancelled) return;
+        setRecent(result.readings);
+        setRecentState(result.readings.length ? "ready" : "unread");
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setRecent([]);
+        setRecentState("unread");
       });
-    });
     return () => {
       cancelled = true;
     };
-  }, [hasBloom, bloomStatus, bloomNdci, bloomDate, lat, lon]);
+  }, [hasBloom, landOnly, lat, lon, reload]);
+
+  const numericNdci = bloomNdci != null && Number.isFinite(Number(bloomNdci)) ? Number(bloomNdci) : null;
+  const series = (() => {
+    const rows = [
+      ...(numericNdci != null && bloomDate ? [{ date: bloomDate.slice(0, 10), ndci: numericNdci }] : []),
+      ...(recent ?? []),
+    ];
+    const seen = new Set<string>();
+    return rows
+      .filter((row) => {
+        if (seen.has(row.date)) return false;
+        seen.add(row.date);
+        return true;
+      })
+      .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  })();
+  const trend =
+    series.length >= 2
+      ? {
+          direction: (series[0].ndci - series[1].ndci >= 0.02
+            ? "rising"
+            : series[0].ndci - series[1].ndci <= -0.02
+              ? "falling"
+              : "flat") as "rising" | "falling" | "flat",
+          delta: Math.round((series[0].ndci - series[1].ndci) * 1000) / 1000,
+          previousDate: series[1].date,
+        }
+      : null;
+
+  // One summary with the full context of this click. It waits for every panel
+  // fact so the words can never contradict a number on screen.
+  useEffect(() => {
+    if (!hasBloom || landOnly || !liveDone) return;
+    if (prediction.status === "loading" || conditionsState === "loading" || recentState === "loading") return;
+    const temperatureC = conditions?.current.sstC ?? conditions?.current.airTempC ?? null;
+    const payload = {
+      lat,
+      lon,
+      status: bloomStatus,
+      ndci: numericNdci,
+      sceneDate: bloomDate,
+      cloudPct: bloomCloud != null && Number.isFinite(Number(bloomCloud)) ? Number(bloomCloud) : null,
+      probabilityPct: bloomProbability != null ? Number(bloomProbability) : null,
+      severity: bloomSeverity,
+      confidence: bloomConfidence,
+      basis: bloomBasis,
+      estimateReason: bloomReason,
+      temperatureC,
+      temperatureAt: conditions?.current.marineObservedAt ?? conditions?.current.observedAt ?? null,
+      temperatureSource: conditions?.current.sstC != null ? "Open-Meteo Marine API" : conditions?.current.airTempC != null ? "Open-Meteo forecast API (air temperature, water grid has no cell here)" : null,
+      windKph: conditions?.current.windKph ?? null,
+      windDirDeg: conditions?.current.windDirDeg ?? null,
+      windAt: conditions?.current.observedAt ?? null,
+      currentKph: conditions?.current.currentKph ?? null,
+      currentDirDeg: conditions?.current.currentDirDeg ?? null,
+      currentAt: conditions?.current.marineObservedAt ?? null,
+      waveHeightM: conditions?.current.waveHeightM ?? null,
+      month: new Date().getUTCMonth() + 1,
+      season: seasonWord(lat),
+      hemisphere: lat >= 0 ? "north" : "south",
+      recentNdci: recent ?? [],
+      species: rankedTaxa.slice(0, 5).map((taxon) => taxon.name),
+    };
+    const key = JSON.stringify(payload);
+    if (briefKey.current === key) return;
+    briefKey.current = key;
+    let cancelled = false;
+    void fetch("/api/bloom/brief", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: key,
+      signal: AbortSignal.timeout(25000),
+    })
+      .then(async (response) => (response.ok ? ((await response.json()) as Record<string, unknown>) : null))
+      .then((body) => {
+        if (cancelled || !body || typeof body.text !== "string") return;
+        setBrief({
+          text: body.text,
+          source: body.source === "groq" ? "groq" : "template",
+          note: typeof body.note === "string" ? body.note : "",
+        });
+      })
+      .catch(() => {
+        // The deterministic bloom block above still stands.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    hasBloom,
+    landOnly,
+    liveDone,
+    prediction.status,
+    conditionsState,
+    recentState,
+    lat,
+    lon,
+    bloomStatus,
+    numericNdci,
+    bloomDate,
+    bloomCloud,
+    bloomProbability,
+    bloomSeverity,
+    bloomConfidence,
+    bloomBasis,
+    bloomReason,
+    conditions,
+    recent,
+    rankedTaxa,
+  ]);
 
   const point = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
 
@@ -386,7 +530,23 @@ export default function LivePredictionsPanel({
 
       <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
         <div className="space-y-2.5 px-3 py-2.5">
-          <BloomNow bloom={bloom} status={bloomStatus} ndci={bloomNdci} date={bloomDate} brief={brief} loading={!live || live.status === "loading"} />
+          <BloomNow
+            bloom={bloom}
+            status={bloomStatus}
+            ndci={numericNdci}
+            date={bloomDate}
+            probability={bloomProbability}
+            severity={bloomSeverity}
+            confidence={bloomConfidence}
+            reason={bloomReason}
+            basis={bloomBasis}
+            fallback={bloomFallback}
+            brief={brief}
+            species={rankedTaxa.slice(0, 3).map((taxon) => taxon.name)}
+            trend={trend}
+            series={series.slice(0, 5)}
+            loading={!live || live.status === "loading"}
+          />
 
           {cell ? (
             <CellNote
@@ -400,8 +560,18 @@ export default function LivePredictionsPanel({
             <WeatherNow
               group={weather}
               landOnly={landOnly}
-              noBloomReading={bloomStatus == null || !["none", "low", "moderate", "high"].includes(bloomStatus)}
+              noBloomReading={bloomProbability == null}
               loading={!live || live.status === "loading"}
+            />
+          ) : null}
+
+          {weatherOn ? (
+            <ConditionsNow
+              conditions={conditions}
+              state={conditionsState}
+              storms={storms}
+              layers={layers}
+              onToggle={onToggleLayer}
             />
           ) : null}
 
@@ -438,25 +608,42 @@ export default function LivePredictionsPanel({
 
 function BloomNow({
   bloom,
-  status,
   ndci,
   date,
+  probability,
+  severity,
+  confidence,
+  reason,
+  basis,
+  fallback,
   brief,
+  species,
+  trend,
+  series,
   loading,
 }: {
   bloom: Group | null;
   status: string | null;
-  ndci: string | null;
+  ndci: number | null;
   date: string | null;
+  probability: string | null;
+  severity: string | null;
+  confidence: string | null;
+  reason: string | null;
+  basis: string | null;
+  fallback: string | null;
   brief: BloomBrief | null;
+  species: string[];
+  trend: { direction: "rising" | "falling" | "flat"; delta: number; previousDate: string } | null;
+  series: RecentNdciReading[];
   loading: boolean;
 }) {
   if (loading) {
     return (
-      <Section title="Bloom now" hint="read automatically">
+      <Section title="Bloom now" hint="estimate, read automatically">
         <p className="flex items-center gap-2 text-[10px] leading-snug text-mist/70">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-aqua" />
-          Reading the newest clear scene for this point…
+          Reading the scene, chlorophyll and temperature for this point…
         </p>
       </Section>
     );
@@ -464,74 +651,118 @@ function BloomNow({
 
   if (!bloom) {
     return (
-      <Section title="Bloom now" hint="read automatically">
+      <Section title="Bloom now" hint="estimate, read automatically">
         <p className="break-words text-[10px] leading-snug text-mist/60">
-          No bloom block came back for this point. No bloom value is shown rather than a guess.
+          The live route did not send a bloom block for this point, so no estimate is shown. Press check again to retry.
         </p>
       </Section>
     );
   }
 
-  const measured = status === "none" || status === "low" || status === "moderate" || status === "high";
-  const stateWord =
-    status === "high"
-      ? "Strong bloom signal"
-      : status === "moderate"
-        ? "Elevated signal"
-        : status === "low"
-          ? "Low signal"
-          : status === "none"
-            ? "No bloom signal"
-            : status === "not-water"
-              ? "No water here"
-              : status === "incomplete"
-                ? "Scene not read"
-                : "No reading";
+  const pct = probability != null && Number.isFinite(Number(probability)) ? Math.round(Number(probability)) : null;
+  const severityWord = severity === "strong" ? "Strong" : severity === "bloom" ? "Bloom" : severity === "watch" ? "Watch" : "None";
+  const severityColour =
+    severity === "strong" ? "#ef4444" : severity === "bloom" ? "#f97316" : severity === "watch" ? "#fbbf24" : "#94a3b8";
+  const confidenceWord = confidence === "high" ? "High confidence" : confidence === "medium" ? "Medium confidence" : "Low confidence";
+  const evidence =
+    ndci != null && date
+      ? `NDCI ${ndci.toFixed(3)} · ${shortDate(date)} · Sentinel-2 L2A`
+      : bloom.rows.find((row) => row.key === "chlorophyllMgM3")?.value && bloom.rows.find((row) => row.key === "chlorophyllMgM3")?.value !== "no data"
+        ? `Chlorophyll ${bloom.rows.find((row) => row.key === "chlorophyllMgM3")?.value} mg/m³ · NOAA CoastWatch`
+        : "Season and water temperature only";
+  const trendWord =
+    trend == null
+      ? "Trend: not enough clear readings yet"
+      : trend.direction === "flat"
+        ? `Trend: flat (${trend.delta >= 0 ? "+" : ""}${trend.delta.toFixed(3)} since ${shortDate(trend.previousDate)})`
+        : `Trend: ${trend.direction} (${trend.delta >= 0 ? "+" : ""}${trend.delta.toFixed(3)} since ${shortDate(trend.previousDate)})`;
 
   return (
-    <Section title="Bloom now" hint="read automatically, AI summary">
+    <Section title="Bloom now" hint="estimate from scene, chlorophyll and temperature">
       <div className="rounded-md border border-line/70 bg-deep/40 px-2.5 py-2">
-        <div className="flex flex-wrap items-baseline gap-1.5">
-          <span className={`h-2 w-2 shrink-0 rounded-full ${measured ? "bg-[#38bdf8]" : "bg-[#94a3b8]"}`} aria-hidden />
-          <span className="text-[13px] font-semibold text-foam">{stateWord}</span>
-          {measured && ndci ? <span className="tabular text-[10px] text-mist/70">NDCI {ndci}</span> : null}
-          {date ? <span className="tabular ml-auto text-[9px] text-mist/50">{shortDate(date)}</span> : null}
+        <div className="flex flex-wrap items-end gap-x-2 gap-y-1">
+          <span className="h-2 w-2 shrink-0 rounded-full bg-[#38bdf8]" aria-hidden />
+          <span className="text-[11px] font-medium text-mist/75">Bloom probability</span>
+          <span className="tabular text-2xl font-semibold leading-none text-foam">{pct != null ? `${pct}%` : "—"}</span>
+          <span className="rounded-full border border-aqua/60 px-1.5 py-0.5 text-[8px] uppercase tracking-[0.12em] text-aqua">
+            estimate
+          </span>
+          <span className="ml-auto rounded-full px-1.5 py-0.5 text-[9px] font-medium" style={{ color: severityColour, border: `1px solid ${severityColour}` }}>
+            Severity: {severityWord}
+          </span>
         </div>
 
-        <p className="mt-1.5 break-words text-[11px] leading-relaxed text-foam/90">
-          {brief ? brief.text : "Writing the short summary…"}
-        </p>
+        <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[9px] text-mist/60">
+          <span>{confidenceWord}</span>
+          <span>·</span>
+          <span>{basis === "ndci" ? "from the scene NDCI" : basis === "chlorophyll" ? "from the chlorophyll grid" : "from season and temperature"}</span>
+          {fallback ? (
+            <>
+              <span>·</span>
+              <span className="text-amber-200/80">fallback: {fallback}</span>
+            </>
+          ) : null}
+        </div>
 
+        <p className="mt-1 break-words text-[10px] leading-snug text-mist/75">{reason ?? bloom.note}</p>
+
+        <div className="mt-1 grid gap-0.5 text-[9px] leading-snug text-mist/50">
+          <span>Evidence: {evidence}</span>
+          <span>{trendWord}</span>
+          {species.length ? <span>Likely here: {species.join(", ")} (from water temperature and records)</span> : null}
+        </div>
+
+        {series.length ? (
+          <details className="mt-1">
+            <summary className="cursor-pointer text-[9px] text-mist/40">
+              last {series.length} clear {series.length === 1 ? "reading" : "readings"}
+            </summary>
+            <ul className="mt-0.5 flex flex-wrap gap-x-2 gap-y-0.5 text-[9px] text-mist/55">
+              {series.map((row) => (
+                <li key={row.date} className="tabular">
+                  {shortDate(row.date)}: {row.ndci.toFixed(3)}
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+
+        <p className="mt-1.5 break-words text-[11px] leading-relaxed text-foam/90">
+          {brief ? brief.text : "Writing the summary from the scene, conditions, history and species list…"}
+        </p>
         {brief ? (
           <p className="mt-1 flex flex-wrap items-center gap-1 text-[9px] leading-snug text-mist/45">
             <span className={`h-1 w-1 rounded-full ${brief.source === "groq" ? "bg-[#38bdf8]" : "bg-[#94a3b8]"}`} />
             {brief.note}
           </p>
         ) : null}
-
-        {measured ? (
-          <p className="mt-1 break-words text-[9px] leading-snug text-mist/40">{plainBloomNote(bloom.note, measured)}</p>
-        ) : null}
-        {!measured ? (
-          <p className="mt-1 break-words text-[9px] leading-snug text-mist/45">
-            Grey means no data or cloud cover. It does not mean the water is clean.
-          </p>
-        ) : (
-          <p className="mt-1 break-words text-[9px] leading-snug text-amber-200/70">
-            A low or absent signal does not mean the water is safe.
-          </p>
-        )}
+        <p className="mt-1 break-words text-[9px] leading-snug text-amber-200/70">
+          An estimate is not a toxin test. Grey means no data or cloud cover; it does not mean the water is clean.
+        </p>
       </div>
     </Section>
   );
 }
 
-function plainBloomNote(note: string | null, measured: boolean): string {
-  const clean = (note ?? "").replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim();
-  if (!measured && /(range request|failed|could not be read|timeout|incomplete|budget)/i.test(clean)) {
-    return "The newest clear scene could not be read here. No value is shown rather than a guess.";
-  }
-  return clean || "No note came with the bloom block.";
+function seasonWord(lat: number): string {
+  const month = new Date().getUTCMonth() + 1;
+  const north = lat >= 0;
+  if (month >= 3 && month <= 5) return north ? "spring" : "autumn";
+  if (month >= 6 && month <= 8) return north ? "summer" : "winter";
+  if (month >= 9 && month <= 11) return north ? "autumn" : "spring";
+  return north ? "winter" : "summer";
+}
+
+function stamp(value: string | null): string {
+  if (!value) return "no timestamp";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return `${date.toISOString().slice(0, 10)} ${date.toISOString().slice(11, 16)} UTC`;
+}
+
+function hourStamp(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : `${date.toISOString().slice(11, 16)}`;
 }
 
 function CellNote({
@@ -608,13 +839,13 @@ function WeatherNow({
     <Section title="Weather here" hint="Open-Meteo, live for this point">
       <div className="grid grid-cols-2 gap-x-2 gap-y-1 rounded-md border border-line/70 bg-deep/40 px-2.5 py-2 text-[10px]">
         <span className="text-mist/65">Air temperature</span>
-        <span className="tabular text-right text-foam">{temp != null ? `${temp} °C` : "not read"}</span>
+        <span className="tabular text-right text-foam">{temp != null ? `${temp} °C` : "no data"}</span>
         <span className="text-mist/65">Rain now</span>
-        <span className="tabular text-right text-foam">{rain != null ? `${rain} mm` : "not read"}</span>
+        <span className="tabular text-right text-foam">{rain != null ? `${rain} mm` : "no data"}</span>
         <span className="text-mist/65">Wind</span>
-        <span className="tabular text-right text-foam">{wind != null ? `${wind} km/h` : "not read"}</span>
+        <span className="tabular text-right text-foam">{wind != null ? `${wind} km/h` : "no data"}</span>
         <span className="text-mist/65">Observed</span>
-        <span className="tabular text-right text-foam">{observed ? shortDate(observed) : "not read"}</span>
+        <span className="tabular text-right text-foam">{observed ? shortDate(observed) : "no data"}</span>
       </div>
       <p className="mt-1 break-words text-[9px] leading-snug text-mist/45">{group.note}</p>
       {landOnly ? (
@@ -624,10 +855,230 @@ function WeatherNow({
         </p>
       ) : noBloomReading ? (
         <p className="mt-1 break-words text-[10px] leading-snug text-mist/70">
-          No bloom reading was found for this point. The weather is still live: rain on land can carry algae and nutrients into
-          streams, ponds and lakes, even when the nearest water is far away.
+          No bloom estimate is available for this point yet. The weather is still live: rain on land can carry algae and
+          nutrients into streams, ponds and lakes, even when the nearest water is far away.
         </p>
       ) : null}
+    </Section>
+  );
+}
+
+function LayerToggle({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={onClick}
+      className={`flex items-center gap-1 rounded-md border px-1.5 py-1 text-[9px] font-medium transition ${
+        on ? "border-aqua/50 bg-aqua/10 text-aqua" : "border-line/70 bg-deep/40 text-mist/60 hover:text-foam"
+      }`}
+    >
+      <span className={`h-1 w-1 rounded-full ${on ? "bg-aqua" : "bg-mist/40"}`} />
+      {label}
+    </button>
+  );
+}
+
+function ConditionRow({ label, value, time, source }: { label: string; value: string; time: string | null; source: string }) {
+  return (
+    <div className="min-w-0 rounded border border-line/50 bg-deep/30 px-1.5 py-1 text-[10px] leading-snug">
+      <div className="flex items-baseline gap-1.5">
+        <span className="text-mist/65">{label}</span>
+        <span className="tabular ml-auto text-right font-medium text-foam">{value}</span>
+      </div>
+      <div className="tabular text-[8px] leading-snug text-mist/40">
+        {time ? stamp(time) : "no timestamp"} · {source}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Wind, currents, surface temperature, tropical systems and the hourly view.
+ * Every row prints its own timestamp and source. All five sources are keyless.
+ */
+function ConditionsNow({
+  conditions,
+  state,
+  storms,
+  layers,
+  onToggle,
+}: {
+  conditions: WeatherLayers | null;
+  state: "loading" | "ready" | "unread";
+  storms: Storm[] | null;
+  layers: LayerToggles;
+  onToggle: (key: LayerKey) => void;
+}) {
+  const c = conditions?.current ?? null;
+  return (
+    <Section title="Conditions and layers" hint="keyless, worldwide">
+      <div className="flex flex-wrap gap-1">
+        <LayerToggle on={layers.wind} label="Wind" onClick={() => onToggle("wind")} />
+        <LayerToggle on={layers.currents} label="Currents" onClick={() => onToggle("currents")} />
+        <LayerToggle on={layers.storms} label="Storms" onClick={() => onToggle("storms")} />
+        <LayerToggle on={layers.surfaceTemp} label="Surface temp" onClick={() => onToggle("surfaceTemp")} />
+        <LayerToggle on={layers.hourly} label="Hourly" onClick={() => onToggle("hourly")} />
+      </div>
+
+      {state === "loading" ? (
+        <p className="mt-1 flex items-center gap-2 text-[10px] leading-snug text-mist/70">
+          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#38bdf8]" />
+          Reading wind, currents, storms and surface temperature for this point…
+        </p>
+      ) : null}
+      {state === "unread" ? (
+        <p className="mt-1 break-words text-[10px] leading-snug text-mist/60">
+          The conditions route did not answer. The layers below keep their last state; press check again to retry.
+        </p>
+      ) : null}
+
+      {c && layers.wind ? (
+        <div className="mt-1.5 grid gap-1">
+          <ConditionRow
+            label="Wind"
+            value={
+              c.windKph != null
+                ? `${Math.round(c.windKph)} km/h from ${compassWord(c.windDirDeg) ?? "?"}${c.windDirDeg != null ? ` (${Math.round(c.windDirDeg)}°)` : ""}`
+                : "no data"
+            }
+            time={c.observedAt}
+            source="Open-Meteo forecast API"
+          />
+          <ConditionRow
+            label="Gusts"
+            value={c.gustKph != null ? `${Math.round(c.gustKph)} km/h` : "no data"}
+            time={c.observedAt}
+            source="Open-Meteo forecast API"
+          />
+        </div>
+      ) : null}
+
+      {c && layers.currents ? (
+        <div className="mt-1.5 grid gap-1">
+          <ConditionRow
+            label="Current"
+            value={
+              c.currentKph != null
+                ? `${c.currentKph.toFixed(1)} km/h toward ${compassWord(c.currentDirDeg) ?? "?"}${c.currentDirDeg != null ? ` (${Math.round(c.currentDirDeg)}°)` : ""}`
+                : "no ocean cell here"
+            }
+            time={c.marineObservedAt}
+            source="Open-Meteo Marine API"
+          />
+          <ConditionRow
+            label="Waves"
+            value={c.waveHeightM != null ? `${c.waveHeightM.toFixed(1)} m` : "no ocean cell here"}
+            time={c.marineObservedAt}
+            source="Open-Meteo Marine API"
+          />
+        </div>
+      ) : null}
+
+      {c && layers.surfaceTemp ? (
+        <div className="mt-1.5 grid gap-1">
+          {c.sstC != null ? (
+            <ConditionRow
+              label="Sea-surface temperature"
+              value={`${c.sstC.toFixed(1)} °C`}
+              time={c.marineObservedAt}
+              source="Open-Meteo Marine API"
+            />
+          ) : (
+            <ConditionRow
+              label="Surface temperature"
+              value={c.airTempC != null ? `${c.airTempC.toFixed(1)} °C air (no water grid cell)` : "no data"}
+              time={c.observedAt}
+              source="Open-Meteo forecast API (air temperature)"
+            />
+          )}
+        </div>
+      ) : null}
+
+      {layers.storms ? (
+        <div className="mt-1.5 rounded border border-line/50 bg-deep/30 px-1.5 py-1 text-[10px] leading-snug">
+          <div className="flex items-baseline gap-1.5">
+            <span className="text-mist/65">Tropical systems</span>
+            <span className="ml-auto text-[8px] text-mist/40">NOAA NHC · keyless</span>
+          </div>
+          {storms == null ? (
+            <p className="mt-0.5 text-[9px] text-mist/55">Reading the NHC storm feed…</p>
+          ) : storms.length === 0 ? (
+            <p className="mt-0.5 text-[9px] text-mist/55">
+              No active tropical system in the NHC Atlantic, eastern Pacific or central Pacific basins right now. The feed does
+              not cover every ocean.
+            </p>
+          ) : (
+            <ul className="mt-0.5 space-y-0.5">
+              {storms.map((storm) => (
+                <li key={storm.id} className="text-[9px] text-foam/90">
+                  <span className="font-medium">{storm.name}</span> · {storm.classification}
+                  {storm.maxWindKph != null ? ` · ${storm.maxWindKph} km/h` : ""}
+                  {storm.pressureHpa != null ? ` · ${storm.pressureHpa} hPa` : ""}
+                  {storm.lat != null && storm.lon != null ? ` · ${storm.lat.toFixed(1)}, ${storm.lon.toFixed(1)}` : ""}
+                  <span className="block text-[8px] text-mist/40">
+                    {storm.updatedAt ? stamp(storm.updatedAt) : "time from NHC"} · NOAA NHC
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      ) : null}
+
+      {layers.hourly ? (
+        <div className="mt-1.5 rounded border border-line/50 bg-deep/30">
+          <div className="border-b border-line/40 px-1.5 py-1 text-[9px] text-mist/55">
+            Next 24 hours at this point · each row is its own forecast hour
+          </div>
+          {conditions && conditions.hourly.length ? (
+            <div className="max-h-56 overflow-y-auto">
+              <table className="w-full table-fixed text-[9px]">
+                <thead className="sticky top-0 bg-deep/95 text-mist/45">
+                  <tr>
+                    <th className="w-10 py-0.5 text-left font-normal">Time</th>
+                    <th className="py-0.5 text-right font-normal">Air / wind</th>
+                    <th className="py-0.5 text-right font-normal">Current / waves</th>
+                    <th className="py-0.5 text-right font-normal">Sea temp</th>
+                  </tr>
+                </thead>
+                <tbody className="tabular text-foam/85">
+                  {conditions.hourly.map((row) => (
+                    <tr key={row.time} className="border-t border-line/20">
+                      <td className="py-0.5 text-mist/55">{hourStamp(row.time)}</td>
+                      <td className="py-0.5 pr-1 text-right">
+                        {row.airTempC != null ? `${row.airTempC.toFixed(1)}°` : "—"}
+                        {row.windKph != null ? ` · ${Math.round(row.windKph)} km/h` : ""}
+                        {row.windDirDeg != null ? ` ${compassWord(row.windDirDeg)}` : ""}
+                        {row.gustKph != null ? <span className="block text-mist/45">gust {Math.round(row.gustKph)}</span> : null}
+                      </td>
+                      <td className="py-0.5 pr-1 text-right">
+                        {row.currentKph != null ? `${row.currentKph.toFixed(1)} km/h` : "—"}
+                        {row.currentDirDeg != null ? ` ${compassWord(row.currentDirDeg)}` : ""}
+                        {row.waveHeightM != null ? <span className="block text-mist/45">waves {row.waveHeightM.toFixed(1)} m</span> : null}
+                      </td>
+                      <td className="py-0.5 text-right">{row.sstC != null ? `${row.sstC.toFixed(1)}°` : "—"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="px-1.5 py-1 text-[9px] text-mist/55">No hourly rows came back for this point.</p>
+          )}
+          <p className="border-t border-line/40 px-1.5 py-1 text-[8px] leading-snug text-mist/40">
+            Air, wind and gusts: Open-Meteo forecast API. Current, waves and sea temperature: Open-Meteo Marine API. Both
+            keyless. Times are UTC.
+          </p>
+        </div>
+      ) : null}
+
+      {conditions?.notes.map((note) => (
+        <p key={note} className="mt-1 break-words text-[9px] leading-snug text-amber-200/70">
+          {note}
+        </p>
+      ))}
     </Section>
   );
 }
@@ -678,7 +1129,7 @@ function PredictionBlock({ read }: { read: Read<Prediction> }) {
         <div className="mt-1.5 grid grid-cols-2 gap-x-2 gap-y-1 text-[10px]">
           <span className="min-w-0 truncate text-mist/65">Water and habitat lane</span>
           <span className="tabular text-right text-aqua">
-            {top ? `${top.score10.toFixed(1)}/10` : habitat.score10 == null ? "not read" : `${habitat.score10.toFixed(1)}/10`}
+            {top ? `${top.score10.toFixed(1)}/10` : habitat.score10 == null ? "score unavailable" : `${habitat.score10.toFixed(1)}/10`}
           </span>
         </div>
         {missing.length ? (
@@ -697,7 +1148,7 @@ function PredictionBlock({ read }: { read: Read<Prediction> }) {
                   <Badge tone={input.state === "missing" ? "amber" : "aqua"}>{input.state}</Badge>
                 </div>
                 <p className="tabular break-words text-[9px] text-mist/45">
-                  {input.observedAt ? `dated ${shortDate(input.observedAt)}` : "date not read"} · {input.source}
+                  {input.observedAt ? `dated ${shortDate(input.observedAt)}` : "date not shown"} · {input.source}
                 </p>
               </li>
             ))}
@@ -739,7 +1190,7 @@ function SpeciesList({ read, liveSpecies }: { read: Read<Prediction>; liveSpecie
       <p className="break-words text-[10px] leading-snug text-mist/65">
         {recordLine != null
           ? `${recordLine} recent observations within 10 km${newest ? ` · newest ${shortDate(newest)}` : ""}.`
-          : liveSpecies?.note ?? "Recent observation count is not read."}
+          : liveSpecies?.note ?? "Recent observation count did not answer."}
       </p>
       {ranked.length ? (
         <ul className="mt-1.5 space-y-1.5">
@@ -779,7 +1230,7 @@ function SpeciesList({ read, liveSpecies }: { read: Read<Prediction>; liveSpecie
         </p>
       ) : (
         <p className="mt-1 text-[10px] leading-snug text-mist/55">
-          {read.status === "unread" ? "The species ranking was not read." : "No species lane for this point."}
+          {read.status === "unread" ? "The species ranking did not answer." : "No species lane for this point."}
         </p>
       )}
     </Section>
@@ -801,7 +1252,7 @@ function GroupBlock({ group }: { group: Group }) {
                     <span className={`tabular break-words ${row.notRead ? "text-mist/55" : "text-foam/90"}`}>{row.value}</span>
                   </span>
                   <span className="tabular block text-[9px] leading-snug text-mist/45">
-                    {row.date ? `dated ${shortDate(row.date)}` : "date not read"}
+                    {row.date ? `dated ${shortDate(row.date)}` : "no date"}
                     {row.source ? ` · ${row.source}` : ""}
                   </span>
                 </span>

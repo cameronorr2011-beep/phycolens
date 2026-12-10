@@ -7,6 +7,8 @@ import StreetPhoto from "./StreetPhoto";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { bearingToCompass, formatCoord, offsetPoint } from "@/lib/geo";
 import type { EnvironmentSnapshot, SiteListItem } from "@/lib/types";
+import type { Storm, WeatherLayers } from "@/lib/live/layers";
+import { compassWord } from "@/lib/live/layers";
 import { EVIDENCE, EVIDENCE_META } from "@/lib/evidence";
 import { liveStateLabel, type CameraLiveness, type LiveCamera } from "@/lib/live-cameras";
 import { useOccurrenceLayer } from "./useOccurrenceLayer";
@@ -73,6 +75,14 @@ interface Props {
   /** Today's algal hotspots. Orange dots, one per place, clickable. */
   hotspots: { name: string; lat: number; lon: number; why: string; date: string }[];
   hotspotsOn: boolean;
+  /** Active tropical systems from NOAA NHC, drawn as rings, never as data dots. */
+  storms?: Storm[];
+  stormsOn?: boolean;
+  /** Wind, current and surface temperature at the point the panel is reading. */
+  conditions?: WeatherLayers | null;
+  windOn?: boolean;
+  currentsOn?: boolean;
+  surfaceTempOn?: boolean;
   bloom: { dataUrl: string; bbox: [number, number, number, number]; visible: boolean } | null;
   onSelectCamera: (id: string) => void;
   onSelectCluster: (index: number) => void;
@@ -166,6 +176,7 @@ export default function MapCanvas(props: Props) {
   const mapRef = useRef<maplibregl.Map | null>(null);
   const markerRef = useRef<maplibregl.Marker | null>(null);
   const searchPinRef = useRef<maplibregl.Marker | null>(null);
+  const conditionMarkerRef = useRef<maplibregl.Marker | null>(null);
   const popupRef = useRef<maplibregl.Popup | null>(null);
   const loadedRef = useRef(false);
   const prevFirstPerson = useRef(false);
@@ -647,6 +658,83 @@ export default function MapCanvas(props: Props) {
     if (loadedRef.current) apply();
     else map.once("load", apply);
   }, [props.hotspots, props.hotspotsOn, ready]);
+
+  // --- tropical systems ----------------------------------------------------
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map) return;
+    const apply = () => {
+      const source = map.getSource("storms") as maplibregl.GeoJSONSource | undefined;
+      if (!source) return;
+      const storms = props.storms ?? [];
+      source.setData({
+        type: "FeatureCollection",
+        features: storms.map((storm) => ({
+          type: "Feature" as const,
+          geometry: { type: "Point" as const, coordinates: [storm.lon ?? 0, storm.lat ?? 0] },
+          properties: {
+            id: storm.id,
+            name: storm.name,
+            classification: storm.classification,
+            wind: storm.maxWindKph,
+            pressure: storm.pressureHpa,
+          },
+        })),
+      } as any);
+      const visibility = props.stormsOn && storms.length ? "visible" : "none";
+      for (const layer of ["storm-halo", "storm-ring", "storm-labels"]) {
+        if (map.getLayer(layer)) map.setLayoutProperty(layer, "visibility", visibility);
+      }
+    };
+    if (loadedRef.current) apply();
+    else map.once("load", apply);
+  }, [props.storms, props.stormsOn, ready]);
+
+  // --- wind, current and sea-temperature marker at the read point -----------
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
+    const c = props.conditions?.current;
+    const show = c != null && (props.windOn || props.currentsOn || props.surfaceTempOn);
+    if (!show || !c) {
+      conditionMarkerRef.current?.remove();
+      conditionMarkerRef.current = null;
+      return;
+    }
+    const windTo = c.windDirDeg != null ? (c.windDirDeg + 180) % 360 : null;
+    const rows: string[] = [];
+    if (props.windOn && c.windKph != null) {
+      rows.push(
+        `<div style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;transform:rotate(${windTo ?? 0}deg);color:#38bdf8;font-size:13px;line-height:1">↑</span><span>wind ${Math.round(c.windKph)} km/h ${compassWord(c.windDirDeg) ?? ""}</span></div>`,
+      );
+    }
+    if (props.currentsOn && c.currentKph != null) {
+      rows.push(
+        `<div style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;transform:rotate(${c.currentDirDeg ?? 0}deg);color:#7dffe7;font-size:13px;line-height:1">↑</span><span>current ${c.currentKph.toFixed(1)} km/h ${compassWord(c.currentDirDeg) ?? ""}</span></div>`,
+      );
+    }
+    if (props.surfaceTempOn) {
+      const temp = c.sstC != null ? `${c.sstC.toFixed(1)} °C sea` : c.airTempC != null ? `${c.airTempC.toFixed(1)} °C air` : null;
+      if (temp) rows.push(`<div style="color:#e8f5f7">surface ${temp}</div>`);
+    }
+    if (!rows.length) {
+      conditionMarkerRef.current?.remove();
+      conditionMarkerRef.current = null;
+      return;
+    }
+    const html = `<div class="glass rounded-md px-1.5 py-1 text-[9px] leading-tight text-mist shadow-lg">${rows.join("")}</div>`;
+    if (!conditionMarkerRef.current) {
+      const el = document.createElement("div");
+      el.className = "pointer-events-none";
+      el.innerHTML = html;
+      conditionMarkerRef.current = new maplibregl.Marker({ element: el, anchor: "bottom", offset: [0, -8] })
+        .setLngLat([props.conditions!.lon, props.conditions!.lat])
+        .addTo(map);
+    } else {
+      conditionMarkerRef.current.getElement().innerHTML = html;
+      conditionMarkerRef.current.setLngLat([props.conditions!.lon, props.conditions!.lat]);
+    }
+  }, [props.conditions, props.windOn, props.currentsOn, props.surfaceTempOn, ready]);
 
   // --- bloom overlay -------------------------------------------------------
   useEffect(() => {

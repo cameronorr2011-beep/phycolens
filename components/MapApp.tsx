@@ -19,6 +19,7 @@ import { waterBodyFromNominatim } from "@/lib/water-body";
 import { EVIDENCE } from "@/lib/evidence";
 import { haversineKm } from "@/lib/geo";
 import { Badge } from "./ui";
+import { DEFAULT_LAYERS, type LayerKey, type LayerToggles, type Storm, type WeatherLayers } from "@/lib/live/layers";
 import LivePredictionsPanel from "./LivePredictionsPanel";
 import type { Briefing } from "@/lib/briefing";
 
@@ -163,6 +164,12 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
   const [briefing, setBriefing] = useState<Briefing | null>(null);
   const [selectedHotspot, setSelectedHotspot] = useState<number | null>(null);
 
+  // Keyless wind, current, surface-temperature, storm and hourly layers.
+  const [layers, setLayers] = useState<LayerToggles>(DEFAULT_LAYERS);
+  const [conditions, setConditions] = useState<WeatherLayers | null>(null);
+  const [conditionsState, setConditionsState] = useState<"loading" | "ready" | "unread">("loading");
+  const [storms, setStorms] = useState<Storm[] | null>(null);
+
   // A place search and a map click fill the same panel with the same point.
   const [placePin, setPlacePin] = useState<{ lat: number; lon: number; label: string } | null>(null);
   const [liveOpen, setLiveOpen] = useState(false);
@@ -258,6 +265,68 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
   useEffect(() => {
     if (selectedHotspot != null && !briefing?.spots[selectedHotspot]) setSelectedHotspot(null);
   }, [briefing, selectedHotspot]);
+
+  // One conditions read per clicked point. The route is keyless and cached for
+  // five minutes at the edge; the panel prints each value's own timestamp.
+  useEffect(() => {
+    if (!livePoint) {
+      setConditions(null);
+      setConditionsState("loading");
+      return;
+    }
+    let cancelled = false;
+    setConditionsState("loading");
+    const load = async () => {
+      try {
+        const response = await fetch(
+          `/api/weather/layers?lat=${livePoint.lat.toFixed(5)}&lon=${livePoint.lon.toFixed(5)}`,
+          { cache: "no-store", headers: { accept: "application/json" } },
+        );
+        const body = (await response.json()) as WeatherLayers | { ok?: false; error?: string };
+        if (cancelled) return;
+        if ("ok" in body && body.ok) {
+          setConditions(body as WeatherLayers);
+          setConditionsState("ready");
+        } else {
+          setConditions(null);
+          setConditionsState("unread");
+        }
+      } catch {
+        if (!cancelled) {
+          setConditions(null);
+          setConditionsState("unread");
+        }
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [livePoint?.lat, livePoint?.lon]);
+
+  // The NHC storm list is worldwide-ish (three basins) and changes slowly.
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      try {
+        const response = await fetch("/api/storms", { headers: { accept: "application/json" } });
+        const body = (await response.json()) as { ok?: boolean; storms?: Storm[] };
+        if (!cancelled && body.ok && Array.isArray(body.storms)) setStorms(body.storms);
+      } catch {
+        // The last list stays; the panel says if it has none.
+      }
+    };
+    void load();
+    const timer = setInterval(load, 15 * 60 * 1000);
+    return () => {
+      cancelled = true;
+      clearInterval(timer);
+    };
+  }, []);
+
+  const toggleLayer = useCallback((key: LayerKey) => {
+    setLayers((previous) => ({ ...previous, [key]: !previous[key] }));
+  }, []);
 
   const runLiveness = useCallback(async () => {
     setLiveChecking(true);
@@ -743,6 +812,12 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         selectedClusterIndex={selectedCluster}
         hotspots={briefing?.spots ?? []}
         hotspotsOn={hotspotsOn}
+        storms={storms ?? []}
+        stormsOn={layers.storms}
+        conditions={conditions}
+        windOn={weatherOn && layers.wind}
+        currentsOn={weatherOn && layers.currents}
+        surfaceTempOn={weatherOn && layers.surfaceTemp}
         bloom={null}
         onSelectCamera={(id) => {
           setViewerId(id);
@@ -1044,9 +1119,9 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
             <p className="mt-1 break-words text-[12px] leading-relaxed text-foam/90">{hotspot.why}</p>
             <dl className="mt-2 grid grid-cols-2 gap-x-2 gap-y-1 text-[10px]">
               <dt className="text-mist/60">Air temperature</dt>
-              <dd className="tabular text-right text-foam">{hotspot.tempC != null ? `${hotspot.tempC.toFixed(1)} °C` : "not read"}</dd>
+              <dd className="tabular text-right text-foam">{hotspot.tempC != null ? `${hotspot.tempC.toFixed(1)} °C` : "—"}</dd>
               <dt className="text-mist/60">Rain now</dt>
-              <dd className="tabular text-right text-foam">{hotspot.precipMm != null ? `${hotspot.precipMm.toFixed(1)} mm` : "not read"}</dd>
+              <dd className="tabular text-right text-foam">{hotspot.precipMm != null ? `${hotspot.precipMm.toFixed(1)} mm` : "—"}</dd>
               <dt className="text-mist/60">Target-genus records</dt>
               <dd className="tabular text-right text-foam">{hotspot.records.toLocaleString("en-US")}</dd>
               <dt className="text-mist/60">Stands for date</dt>
@@ -1074,6 +1149,11 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
               lon={livePoint?.lon ?? camera.lon}
               weatherOn={weatherOn}
               cell={cellNote}
+              conditions={conditions}
+              conditionsState={conditionsState}
+              storms={storms}
+              layers={layers}
+              onToggleLayer={toggleLayer}
               onClose={() => setLiveOpen(false)}
             />
           </div>
