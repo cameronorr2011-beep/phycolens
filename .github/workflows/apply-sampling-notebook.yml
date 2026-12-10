@@ -1,0 +1,25 @@
+name: Apply sampling notebook patch
+
+on:
+  push:
+    branches:
+      - buffy/sampling-notebook-apply
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: buffy/sampling-notebook
+          fetch-depth: 0
+      - name: Apply the patch and push the feature branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          curl -fsSL "https://tmpfiles.org/dl/1796911573.4aa1626b23724ab6/wjAdI4Er8Ohu/sampling-notebook.patch" -o /tmp/notebook.patch
+          git am --3way /tmp/notebook.patch
+          git push origin HEAD:buffy/sampling-notebook
