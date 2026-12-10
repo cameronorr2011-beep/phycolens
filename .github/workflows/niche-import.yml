@@ -1,0 +1,32 @@
+name: Import species niche
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Download and verify the patch
+        run: |
+          set -euo pipefail
+          curl -sX POST -o /tmp/niche.patch https://temp.sh/wWcww/niche-combined.patch
+          test "$(wc -c < /tmp/niche.patch)" -eq 297744
+          echo "d8b1fee9f812108480a5d60b4ade67b207e55033cf07c5ea91c84300dfb02863  /tmp/niche.patch" | sha256sum -c -
+      - name: Apply the two commits and push the branch
+        run: |
+          set -euo pipefail
+          git config user.name "Cameron Orr"
+          git config user.email "cameronorr2011@gmail.com"
+          git am /tmp/niche.patch
+          git rm .github/workflows/niche-import.yml
+          git commit -m "ci: remove the niche import helper"
+          git log --oneline -4
+          git push origin HEAD:refs/heads/science/niche
