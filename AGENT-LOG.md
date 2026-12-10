@@ -208,3 +208,11 @@ Rules that hold for both of us:
 - Checked: typecheck 0, all 9 test suites 0 (including 45 score-split checks), build 0. Live `/api/version` says `5f0c693`. Exact Pacific 35.1362,-123.6160 and Erie 41.7,-83.0 at 390 and 1280 px: index name, "not a probability", three cards, PAR modelled with a UTC time, and `pH: data unavailable`. Methodology sections 1–9 are present at both widths.
 - Weak: at night the shortwave fallback gives modelled PAR 0, and NASA POWER returned fill for the recent window; no pH, nitrate or phosphate source exists; the methodology table scrolls sideways at 390; the panel score can differ from the bare `/api/predict` score (7.2 vs 7.6 here) and the panel also sends the clicked scene hint.
 - Next: this log is a docs-only commit after the production deploy, so production stays at `5f0c693`; no merge or deploy is pending. Need: nothing.
+
+## 2026-12-10 07:10 UTC — Buffy (street view)
+
+- Did: rebased PR #27 on `main` `d95485f` and checked the real Mapillary path with the VM token. Fixed the 360 shader so the sphere draws the street upright, and made the walk view stop above the 46dvh species panel on a phone so its controls and miss card stay visible.
+- Where: branch `buffy/street-view-3d`, six street commits plus this fix; PR #27; no merge or deploy yet at the time of this entry.
+- Checked: typecheck 0, all 9 test suites 0, build 0. Pacific 35.1362,-123.6160 and Erie 41.7,-83.0 have no Mapillary photo within 300 m, so both showed the plain miss card at 390 and 1280. Lillehammer 61.115,10.466 opened a real flat sequence at shot 101 of 598, stepped to 102 with `next 1 m · SSE`, and its compass moved 155° to 135° on drag. Oslo 59.9139,10.7522 opened a real 360 sequence at shot 101 of 500; the photo was upright, drag moved 65° to 30°, ArrowRight stepped 101 to 102 with `next 53 m · E`, and Back to map was at the top. A species dot opened the walk view with its evidence panel kept at 46dvh on a 390 px phone; the map panel opened again after closing.
+- Weak: Pacific, Erie and Lillehammer have no real 360 photo in Mapillary, so the sphere was checked at Oslo, not at all three named points. Lillehammer has a real flat sequence only. The map panel can take many seconds to fill after closing the walk view.
+- Next: merge PR #27 and deploy; production `/api/version` and the live 390/1280 checks follow.

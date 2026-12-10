@@ -265,7 +265,12 @@ export default function StreetView({ lat, lon, panelOpen = false, onMove, onClos
   const layered = layers.length > 0;
 
   return (
-    <div className="fixed inset-0 z-30 overflow-hidden bg-abyss" role="dialog" aria-modal="true" aria-label="Street-level view">
+    <div
+      className={`fixed inset-x-0 top-0 z-30 overflow-hidden bg-abyss ${panelOpen ? "bottom-[46dvh] lg:bottom-0" : "bottom-0"}`}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Street-level view"
+    >
       <div className="absolute inset-0">
         {layers.map((layer, i) => {
           const top = i === layers.length - 1;
@@ -590,7 +595,7 @@ function PanoSphere({ src, onReady, onError, onView }: ViewProps) {
              float cy = cos(u_yaw), sy = sin(u_yaw);
              dir = vec3(dir.x * cy - dir.z * sy, dir.y, dir.x * sy + dir.z * cy);
              float u = atan(dir.x, -dir.z) / (2.0 * PI) + 0.5;
-             float v = 0.5 - asin(clamp(dir.y, -1.0, 1.0)) / PI;
+             float v = 0.5 + asin(clamp(dir.y, -1.0, 1.0)) / PI;
              gl_FragColor = texture2D(u_tex, vec2(u, clamp(v, 0.0, 1.0)));
            }`,
         ),
