@@ -23,14 +23,14 @@ jobs:
           set -euo pipefail
           cat >> AGENT-LOG.md <<'ENTRY'
 
-## 2026-12-10 08:35 UTC — Buffy (occurrence-data quality: merge and deploy)
+          ## 2026-12-10 08:45 UTC — Buffy (occurrence-data quality: merge and deploy)
 
-- Did: merged the occurrence-quality patch and deployed it. GBIF/OBIS lists are cleaned before any score: coordinate problems and genus-only rows are dropped, one record per taxon per 0.5° cell per day is kept, and occurrence evidence, evidence confidence and the nutrient proxy are multiplied by a published 0.25–1 effort factor from the point's cell and its 8 neighbours. The prediction panel's prior now reads cleaned per-cluster genus counts; map dots and the candidate/other-country lists stay raw. The coordinate rule keeps usable records: an assumed WGS84 datum or a rounded coordinate is not a fault, so a live Espírito Santo box keeps 186 of 1,000 instead of 0.
-- Where: `main` `896a05e` (PR #28 merge `20ac5dd`, label fix PR #29 `896a05e`); branch `science/occurrence-quality`; production build `2026-12-10T08:25:52Z`; `/api/version` `896a05e` on `main`.
-- Checked: typecheck 0, all 11 suites 0 (63 occurrence checks), build 0. Live at 390 and 1280 px: Espírito Santo shows 73 cleaned records in the 3 × 3 window, 661 raw cluster records, effort 0.967 of 1 over 4 cells and occurrence 8.9/10; Pacific prior 1 Tisochrysis record within 240 km (cleaned from 5 raw) with occurrence 1.4/10; Erie occurrence 0.0/10 with no cluster within 250 km; no horizontal overflow. Live `/api/occurrences` for an Espírito Santo box kept 186 of 1,000 records with 0 coordinate drops.
-- Next: nothing waiting; this log entry is a docs-only commit after the production deploy, so production stays at `896a05e`.
-- Need: nothing from Cameron. Weak still: 0.5° cells are coarse, the effort factor is a published discount and not a fitted correction, the candidate-genus and other-country lists still read raw counts, and the live panel's 250 km prior can read lower than the site panel's 300 km window.
-ENTRY
+          - Did: merged the occurrence-quality patch and deployed it. GBIF/OBIS lists are cleaned before any score: coordinate problems and genus-only rows are dropped, one record per taxon per 0.5° cell per day is kept, and occurrence evidence, evidence confidence and the nutrient proxy are multiplied by a published 0.25–1 effort factor from the point's cell and its 8 neighbours. The prediction panel's prior now reads cleaned per-cluster genus counts; map dots and the candidate/other-country lists stay raw. The coordinate rule keeps usable records: an assumed WGS84 datum or a rounded coordinate is not a fault, so a live Espírito Santo box keeps 186 of 1,000 instead of 0.
+          - Where: `main` `896a05e` (PR #28 merge `20ac5dd`, label fix PR #29 `896a05e`); branch `science/occurrence-quality`; production build `2026-12-10T08:25:52Z`; `/api/version` `896a05e` on `main`.
+          - Checked: typecheck 0, all 11 suites 0 (63 occurrence checks), build 0. Live at 390 and 1280 px: Espírito Santo shows 73 cleaned records in the 3 × 3 window, 661 raw cluster records, effort 0.967 of 1 over 4 cells and occurrence 8.9/10; Pacific prior 1 Tisochrysis record within 240 km (cleaned from 5 raw) with occurrence 1.4/10; Erie occurrence 0.0/10 with no cluster within 250 km; no horizontal overflow. Live `/api/occurrences` for an Espírito Santo box kept 186 of 1,000 records with 0 coordinate drops.
+          - Next: nothing waiting; this log entry is a docs-only commit after the production deploy, so production stays at `896a05e`.
+          - Need: nothing from Cameron. Weak still: 0.5° cells are coarse, the effort factor is a published discount and not a fitted correction, the candidate-genus and other-country lists still read raw counts, and the live panel's 250 km prior can read lower than the site panel's 300 km window.
+          ENTRY
           git config user.name "Buffy"
           git config user.email "buffy@freebuff.local"
           git rm .github/workflows/append-occ-log.yml
