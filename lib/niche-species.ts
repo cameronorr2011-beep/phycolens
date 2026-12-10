@@ -69,6 +69,22 @@ export function nicheSpeciesById(id: string | null | undefined): NicheSpecies | 
   return NICHE_SPECIES.find((entry) => entry.id === id) ?? null;
 }
 
+/**
+ * Resolve a route query to an entry. The id is primary, but the panel's label
+ * ("Tisochrysis lutea") and the short name ("T. lutea") also answer, so a
+ * shared link with the readable name works the same as one with the id.
+ */
+export function nicheSpeciesByQuery(query: string | null | undefined): NicheSpecies | null {
+  if (!query) return null;
+  const byId = nicheSpeciesById(query);
+  if (byId) return byId;
+  const needle = query.trim().toLowerCase();
+  if (!needle) return null;
+  return (
+    NICHE_SPECIES.find((entry) => entry.label.toLowerCase() === needle || entry.short.toLowerCase() === needle) ?? null
+  );
+}
+
 export interface NicheRange {
   salinityPsu: [number, number];
   tempC: [number, number];

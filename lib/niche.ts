@@ -31,12 +31,12 @@ import { GENUS_BY_ID, nicheMatch } from "./genera";
 import { clamp, seasonDays } from "./geo";
 import { cleanOccurrences } from "./occurrence-quality";
 import type { CleanOccurrence } from "./occurrence-quality";
-import { NICHE_SPECIES, nicheSpeciesById, speciesNiche } from "./niche-species";
+import { NICHE_SPECIES, nicheSpeciesById, nicheSpeciesByQuery, speciesNiche } from "./niche-species";
 import type { NicheRange, NicheSpecies } from "./niche-species";
 
 // The species list lives in lib/niche-species.ts, which imports no data, so the
 // browser bundle can show the picker without the world grid or the harvest.
-export { NICHE_SPECIES, nicheSpeciesById, speciesNiche };
+export { NICHE_SPECIES, nicheSpeciesById, nicheSpeciesByQuery, speciesNiche };
 export type { NicheRange, NicheSpecies, NicheSpeciesKind } from "./niche-species";
 
 export const NICHE_RESOLUTION_DEG = 5;

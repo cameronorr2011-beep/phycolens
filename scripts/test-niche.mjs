@@ -20,6 +20,7 @@ import {
   nicheCellAt,
   nicheFitAt,
   nicheSpeciesById,
+  nicheSpeciesByQuery,
   nicheSummary,
   speciesNiche,
 } from "../lib/niche.ts";
@@ -111,6 +112,14 @@ check(
     near(nicheFitAt("tisochrysis-lutea", 57.5, 17.5)?.parts.salinity ?? -1, 0.05),
 );
 check("every species entry has a recorded rationale", NICHE_SPECIES.every((entry) => entry.note.length > 20));
+check(
+  "a shared link with the readable name resolves to the same entry as its id",
+  nicheSpeciesByQuery("Tisochrysis lutea")?.id === "tisochrysis-lutea" &&
+    nicheSpeciesByQuery("nannochloropsis oculata")?.id === "nannochloropsis-oculata" &&
+    nicheSpeciesByQuery("N. oculata")?.id === "nannochloropsis-oculata",
+);
+check("an id still resolves", nicheSpeciesByQuery("genus-arthrospira")?.id === "genus-arthrospira" && nicheSpeciesByQuery("tisochrysis-lutea")?.id === "tisochrysis-lutea");
+check("an unknown name stays unknown", nicheSpeciesByQuery("Not a species") === null && nicheSpeciesByQuery("") === null);
 
 // ---------------------------------------------------------------------------
 // 3. The shipped grid is the real product
@@ -205,7 +214,7 @@ check("the panel says the layer starts off", /Off by default/.test(panel));
 check("the layer state starts false", /const \[nicheOn, setNicheOn\] = useState\(false\)/.test(app));
 check("the map receives the layer and the records separately", /niche=\{nicheOverlay\}/.test(app) && /visible: nicheOn/.test(app));
 check("no request is made while the panel and layer are off", /if \(!speciesOpen && !nicheOn\) return;/.test(app));
-check("the new route is a separate route", /api\/species\/niche/.test(app) && /nicheSpeciesById/.test(route));
+check("the new route is a separate route", /api\/species\/niche/.test(app) && /nicheSpeciesByQuery/.test(route));
 check("the predict route does not import the niche view", !/niche/i.test(predict));
 check("the predict route keeps its envelope", /resolved, readout, elapsedMs/.test(predict));
 check("the layer is drawn with its own paint, not the site dots", /niche-fill/.test(read("../components/map-layers.ts")));

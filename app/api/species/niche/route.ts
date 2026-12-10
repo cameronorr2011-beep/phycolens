@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { NICHE_SPECIES, buildNichePayload, nicheSpeciesById } from "@/lib/niche";
+import { NICHE_SPECIES, buildNichePayload, nicheSpeciesByQuery } from "@/lib/niche";
 
 export const dynamic = "force-dynamic";
 
@@ -16,14 +16,14 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const url = new URL(request.url);
   const id = url.searchParams.get("species") ?? "";
-  const species = nicheSpeciesById(id);
+  const species = nicheSpeciesByQuery(id);
   if (!species) {
     return NextResponse.json(
       {
         ok: false,
         error: id
-          ? `Unknown species "${id}". Use one of the listed ids.`
-          : "Provide ?species=<id>, for example tisochrysis-lutea.",
+          ? `Unknown species "${id}". Use one of the listed ids or names, for example tisochrysis-lutea or Tisochrysis lutea.`
+          : "Provide ?species=<id or name>, for example tisochrysis-lutea or Tisochrysis lutea.",
         species: NICHE_SPECIES.map((entry) => ({ id: entry.id, label: entry.label, kind: entry.kind })),
       },
       { status: id ? 404 : 400, headers: { "cache-control": "no-store" } },
