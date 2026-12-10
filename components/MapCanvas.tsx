@@ -91,6 +91,12 @@ interface Props {
   windOn?: boolean;
   currentsOn?: boolean;
   surfaceTempOn?: boolean;
+  /** One species' 5° environment layer and its cleaned records, drawn apart. */
+  niche?: {
+    cells: { lat: number; lon: number; fit: number }[];
+    records: { lat: number; lon: number }[];
+    visible: boolean;
+  } | null;
   bloom: { dataUrl: string; bbox: [number, number, number, number]; visible: boolean } | null;
   onSelectCamera: (id: string) => void;
   onSelectCluster: (index: number) => void;
@@ -655,6 +661,49 @@ export default function MapCanvas(props: Props) {
       ]);
     }
   }, [props.evidenceVisible, props.evidenceGenus, props.selectedClusterIndex, ready]);
+
+  // --- species niche layer -------------------------------------------------
+  // The panel's own switch decides visibility. Off means the sources keep their
+  // data but no layer is drawn, so turning it back on is instant.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loadedRef.current) return;
+    const cells = props.niche?.cells ?? [];
+    const records = props.niche?.records ?? [];
+    const cellSource = map.getSource("niche-cells") as maplibregl.GeoJSONSource | undefined;
+    cellSource?.setData({
+      type: "FeatureCollection",
+      features: cells.map((cell) => ({
+        type: "Feature" as const,
+        geometry: {
+          type: "Polygon" as const,
+          coordinates: [
+            [
+              [cell.lon - 2.5, cell.lat - 2.5],
+              [cell.lon + 2.5, cell.lat - 2.5],
+              [cell.lon + 2.5, cell.lat + 2.5],
+              [cell.lon - 2.5, cell.lat + 2.5],
+              [cell.lon - 2.5, cell.lat - 2.5],
+            ],
+          ],
+        },
+        properties: { fit: cell.fit },
+      })),
+    } as any);
+    const recordSource = map.getSource("niche-records") as maplibregl.GeoJSONSource | undefined;
+    recordSource?.setData({
+      type: "FeatureCollection",
+      features: records.map((record) => ({
+        type: "Feature" as const,
+        geometry: { type: "Point" as const, coordinates: [record.lon, record.lat] },
+        properties: {},
+      })),
+    } as any);
+    const visibility = props.niche?.visible ? "visible" : "none";
+    for (const layer of ["niche-fill", "niche-record-halo", "niche-record-points"]) {
+      if (map.getLayer(layer)) map.setLayoutProperty(layer, "visibility", visibility);
+    }
+  }, [props.niche, ready]);
 
   // --- searched-area evidence ---------------------------------------------
   useEffect(() => {

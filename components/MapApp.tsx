@@ -21,6 +21,9 @@ import { haversineKm } from "@/lib/geo";
 import { Badge } from "./ui";
 import { DEFAULT_LAYERS, type LayerKey, type LayerToggles, type Storm, type WeatherLayers } from "@/lib/live/layers";
 import LivePredictionsPanel from "./LivePredictionsPanel";
+import SpeciesNichePanel from "./SpeciesNichePanel";
+import { NICHE_SPECIES } from "@/lib/niche-species";
+import type { NichePayload } from "@/lib/niche";
 import type { Briefing } from "@/lib/briefing";
 import StreetView from "./StreetView";
 
@@ -169,6 +172,15 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
   const [briefing, setBriefing] = useState<Briefing | null>(null);
   const [selectedHotspot, setSelectedHotspot] = useState<number | null>(null);
 
+  // Species niche: one species at a time. The layer has its own switch and is
+  // off until the user turns it on. Records are always drawn separately.
+  const [speciesOpen, setSpeciesOpen] = useState(false);
+  const [nicheOn, setNicheOn] = useState(false);
+  const [nicheSpeciesId, setNicheSpeciesId] = useState(NICHE_SPECIES[0]?.id ?? "");
+  const [nicheData, setNicheData] = useState<NichePayload | null>(null);
+  const [nicheLoading, setNicheLoading] = useState(false);
+  const [nicheError, setNicheError] = useState<string | null>(null);
+
   // Keyless wind, current, surface-temperature, storm and hourly layers.
   const [layers, setLayers] = useState<LayerToggles>(DEFAULT_LAYERS);
   const [conditions, setConditions] = useState<WeatherLayers | null>(null);
@@ -269,6 +281,38 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
   useEffect(() => {
     if (selectedHotspot != null && !briefing?.spots[selectedHotspot]) setSelectedHotspot(null);
   }, [briefing, selectedHotspot]);
+
+  // One niche request per species, made only when the panel is open or the
+  // layer is on. With both off, no request is made at all.
+  useEffect(() => {
+    if (!speciesOpen && !nicheOn) return;
+    let cancelled = false;
+    setNicheLoading(true);
+    setNicheError(null);
+    const load = async () => {
+      try {
+        const response = await fetch(`/api/species/niche?species=${encodeURIComponent(nicheSpeciesId)}`, {
+          headers: { accept: "application/json" },
+        });
+        const body = (await response.json()) as NichePayload | { ok?: false; error?: string };
+        if (cancelled) return;
+        if (!response.ok || !("ok" in body) || !body.ok) {
+          throw new Error((body as { error?: string }).error || `Niche lookup returned HTTP ${response.status}`);
+        }
+        setNicheData(body as NichePayload);
+      } catch (error) {
+        if (cancelled) return;
+        setNicheData(null);
+        setNicheError((error as Error).message);
+      } finally {
+        if (!cancelled) setNicheLoading(false);
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [speciesOpen, nicheOn, nicheSpeciesId]);
 
   // One conditions read per clicked point. The route is keyless and cached for
   // five minutes at the edge; the panel prints each value's own timestamp.
@@ -687,6 +731,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
     setCellNote(cell);
     setLivePoint({ lat, lon });
     setLiveOpen(true);
+    setSpeciesOpen(false);
     setPanel(null);
     setMode("explore");
     setFirstPerson(false);
@@ -752,6 +797,11 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
     setMode("explore");
   };
 
+  const nicheOverlay = useMemo(
+    () => (nicheData ? { cells: nicheData.cells, records: nicheData.records, visible: nicheOn } : null),
+    [nicheData, nicheOn],
+  );
+
   const liveNow = useMemo(() => Object.values(liveness).filter((entry) => entry.state === "live").length, [liveness]);
   const checkedCount = useMemo(() => LIVE_CAMERAS.filter((item) => liveness[item.id]?.checked).length, [liveness]);
   const viewerCamera = viewerId ? CAMERA_BY_ID[viewerId] ?? null : null;
@@ -809,6 +859,7 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
         windOn={weatherOn && layers.wind}
         currentsOn={weatherOn && layers.currents}
         surfaceTempOn={weatherOn && layers.surfaceTemp}
+        niche={nicheOverlay}
         bloom={null}
         onSelectCamera={(id) => {
           setViewerId(id);
@@ -894,6 +945,20 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
               <span className={`h-1.5 w-1.5 rounded-full ${hotspotsOn ? "bg-[#f97316]" : "bg-mist/40"}`} />
               <span>Hotspots</span>
               {briefing?.spots?.length ? <span className="tabular text-[9px] opacity-70">{briefing.spots.length}</span> : null}
+            </button>
+            <button
+              type="button"
+              aria-pressed={speciesOpen}
+              onClick={() => {
+                setLiveOpen(false);
+                setPanel(null);
+                setSpeciesOpen((value) => !value);
+              }}
+              className={toolBtn(speciesOpen || nicheOn)}
+              title="Open the species niche view. Its suitability layer starts off."
+            >
+              <span className={`h-1.5 w-1.5 rounded-full ${nicheOn ? "bg-[#c084fc]" : "bg-mist/40"}`} />
+              <span>Species</span>
             </button>
 
             <details className="pointer-events-auto relative">
@@ -1163,6 +1228,25 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
               Read this point with bloom and weather →
             </button>
           </div>
+        </div>
+      ) : null}
+
+      {speciesOpen ? (
+        <div className={PANEL}>
+          <SpeciesNichePanel
+            options={NICHE_SPECIES}
+            selectedId={nicheSpeciesId}
+            onSelect={(id) => {
+              setNicheSpeciesId(id);
+              setNicheData(null);
+            }}
+            layerOn={nicheOn}
+            onToggleLayer={() => setNicheOn((value) => !value)}
+            data={nicheData}
+            loading={nicheLoading}
+            error={nicheError}
+            onClose={() => setSpeciesOpen(false)}
+          />
         </div>
       ) : null}
 
