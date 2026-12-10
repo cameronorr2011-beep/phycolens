@@ -365,8 +365,9 @@ export default function MethodologyPage() {
             <strong className="text-foam">Weight sensitivity.</strong> The same five known points were scored with the two lane
             weights moved and with the nutrient proxy cut from 8 to 3 points; in that last column the other environmental weights
             are scaled up so the environmental lane still totals 55. The run used a fixed offline snapshot — no live weather, no
-            PAR, no terrain, no river discharge, with salinity and temperature from the nearest recorded place — so the published
-            column can be compared with the score beside the map and the other columns isolate the weights.
+            PAR, no terrain, no river discharge, with salinity and temperature from the nearest recorded place. The published
+            column is therefore the app's own formula on that fixed snapshot, not the live score beside the map; it is the baseline
+            that the other columns are compared with.
           </p>
           <Table
             head={["Place", ...SENSITIVITY_SCENARIOS]}
