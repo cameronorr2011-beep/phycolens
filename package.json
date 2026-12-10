@@ -15,7 +15,7 @@
     "refresh:precomputed": "node scripts/refresh-precomputed.mjs",
     "pretypecheck": "node scripts/build-prediction-traits.mjs && node scripts/stamp-build.mjs",
     "typecheck": "tsc --noEmit",
-    "test": "npm run test:edit-review && npm run test:map-readout && npm run test:score-split && npm run test:occurrence-quality && npm run test:validation && npm run test:street-photos && npm run test:street-view && npm run test:bloom-history && npm run test:bloom-chart && npm run test:sampling-notebook && npm run test:live-route && npm run test:weather-field && npm run test:heatmap && npm run test:predict-russia && npm run test:place-search && npm run test:niche && npm run test:exports",
+    "test": "npm run test:edit-review && npm run test:map-readout && npm run test:score-split && npm run test:occurrence-quality && npm run test:validation && npm run test:street-photos && npm run test:street-view && npm run test:occurrence-panel && npm run test:bloom-history && npm run test:bloom-chart && npm run test:sampling-notebook && npm run test:live-route && npm run test:weather-field && npm run test:heatmap && npm run test:predict-russia && npm run test:place-search && npm run test:niche && npm run test:exports",
     "build:niche-grid": "node scripts/build-niche-grid.mjs",
     "test:niche": "node --import ./scripts/lib/ts-load.mjs scripts/test-niche.mjs",
     "test:exports": "node --import ./scripts/lib/ts-load.mjs scripts/test-exports.mjs",
@@ -33,7 +33,8 @@
     "test:occurrence-quality": "node scripts/test-occurrence-quality.mjs",
     "test:validation": "node --import ./scripts/lib/ts-load.mjs scripts/test-validation.mjs",
     "test:street-photos": "node scripts/test-street-photos.mjs",
-  "test:street-view": "node scripts/test-street-view.mjs"
+  "test:street-view": "node scripts/test-street-view.mjs",
+    "test:occurrence-panel": "node --import ./scripts/lib/ts-load.mjs scripts/test-occurrence-panel.mjs"
   },
   "dependencies": {
     "@mapbox/vector-tile": "^2.0.5",

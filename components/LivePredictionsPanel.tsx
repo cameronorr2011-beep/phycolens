@@ -21,7 +21,11 @@ import type { LayerKey, LayerToggles, Storm, WeatherLayers } from "@/lib/live/la
 import { compassWord } from "@/lib/live/layers";
 import { readRecentBloomReadings, type BloomWindowState, type RecentNdciReading } from "@/lib/bloom-history";
 import BloomHistoryChart from "./BloomHistoryChart";
+import OccurrenceDotSummary from "./OccurrenceDotSummary";
 import SamplingNotebook from "./SamplingNotebook";
+import StreetPhoto from "./StreetPhoto";
+import { buildDotPanel, type StreetOutcome } from "@/lib/occurrence-panel";
+import { streetProviderName, useStreetPhoto } from "@/lib/use-street-photo";
 import { Badge, DownloadLinks, Section } from "./ui";
 
 type Read<T> = { status: "loading" } | { status: "ready"; body: T } | { status: "unread"; reason: string };
@@ -389,6 +393,16 @@ export default function LivePredictionsPanel({
   const landOnly = bloomStatus === "not-water";
   const rankedTaxa: TaxaPrediction[] = prediction.status === "ready" ? prediction.body.taxa?.ranked ?? [] : [];
 
+  // The street photo is an optional extra for a clicked dot. It is read on its
+  // own, so a slow or failed photo can never block or hide the algae facts.
+  const street = useStreetPhoto(lat, lon, cell != null);
+  const streetOutcome: StreetOutcome =
+    street.status === "ready"
+      ? { status: "ready", providerLabel: streetProviderName(street.info), distanceM: street.info.distanceM }
+      : street.status === "none" || street.status === "error"
+        ? { status: street.status }
+        : { status: "loading" };
+
   // The last eight clear NDCI readings for this water body. Each month is its
   // own server invocation, because one call cannot read eight scenes inside the
   // subrequest cap. The chart, the short list and the AI context use this list.
@@ -545,6 +559,24 @@ export default function LivePredictionsPanel({
     rankedTaxa,
   ]);
 
+  const newestObservation = species?.rows.find((row) => row.key === "newest")?.value ?? null;
+  const dotContent = cell
+    ? buildDotPanel({
+        cell,
+        lat,
+        lon,
+        collectedDate: newestObservation,
+        dateLoading: !live || live.status === "loading",
+        probabilityPct:
+          bloomProbability != null && Number.isFinite(Number(bloomProbability)) ? Number(bloomProbability) : null,
+        probabilityLoading: !live || live.status === "loading",
+        suitability10: prediction.status === "ready" ? prediction.body.habitat.score10 : null,
+        suitabilityLoading: prediction.status === "loading",
+        species: rankedTaxa.slice(0, 3).map((taxon) => taxon.name),
+        street: streetOutcome,
+      })
+    : null;
+
   const point = `${lat.toFixed(4)}, ${lon.toFixed(4)}`;
 
   return (
@@ -570,6 +602,8 @@ export default function LivePredictionsPanel({
 
       <div className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden">
         <div className="space-y-2.5 px-3 py-2.5">
+          {dotContent ? <OccurrenceDotSummary lines={dotContent.lines} /> : null}
+
           <BloomNow
             bloom={bloom}
             status={bloomStatus}
@@ -612,14 +646,6 @@ export default function LivePredictionsPanel({
             }
           />
 
-          {cell ? (
-            <CellNote
-              cell={cell}
-              newest={species?.rows.find((row) => row.key === "newest")?.value ?? null}
-              loading={!live || live.status === "loading"}
-            />
-          ) : null}
-
           {weatherOn ? (
             <WeatherNow
               group={weather}
@@ -661,6 +687,15 @@ export default function LivePredictionsPanel({
                 Check again
               </button>
             </p>
+          ) : null}
+
+          {/* Optional extra, always the last line of the dot panel. */}
+          {dotContent ? (
+            street.status === "ready" ? (
+              <StreetPhoto lat={lat} lon={lon} state={street} inline />
+            ) : dotContent.streetText ? (
+              <p className="text-[9px] leading-snug text-mist/40">{dotContent.streetText}</p>
+            ) : null
           ) : null}
         </div>
 
@@ -829,38 +864,6 @@ function stamp(value: string | null): string {
 function hourStamp(value: string): string {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? value : `${date.toISOString().slice(11, 16)}`;
-}
-
-function CellNote({
-  cell,
-  newest,
-  loading,
-}: {
-  cell: { n: number; t: string; c: string | null };
-  newest: string | null;
-  loading: boolean;
-}) {
-  return (
-    <Section title="Occurrence cell" hint="0.5° GBIF box">
-      <div className="rounded-md border border-line/70 bg-deep/40 px-2.5 py-2 text-[10px] leading-snug">
-        <p className="text-[11px] font-medium text-foam">Records in this box: {cell.n.toLocaleString("en-US")}</p>
-        <p className="mt-1 break-words text-mist/70">
-          Main taxon: {cell.t || "not named"}
-          {cell.c ? ` · ${cell.c}` : ""}
-        </p>
-        <p className="mt-1 break-words text-mist/60">
-          {newest
-            ? `Newest observation near this point: ${shortDate(newest)}`
-            : loading
-              ? "Reading the newest observation…"
-              : "No newest observation date near this point."}
-        </p>
-        <p className="mt-1 text-[9px] leading-snug text-mist/40">
-          One dot is a 0.5° box with at least one target-genus record, not one record.
-        </p>
-      </div>
-    </Section>
-  );
 }
 
 function WeatherNow({
