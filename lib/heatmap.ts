@@ -2,10 +2,13 @@
  * Colour ramps and cell geometry for the environmental heatmaps.
  *
  * The ramps are sequential and perceptually ordered: magma for sea-surface
- * temperature, viridis for chlorophyll and cividis for the suitability field.
- * None is a rainbow, and each stays readable for the common forms of colour
- * blindness. The map and the legend read the same stops, so a colour on the
- * map means the same number in the legend.
+ * temperature and cividis for the suitability field. Chlorophyll-a uses a fixed
+ * set of classes in mg/m³, so the same green means the same concentration in
+ * every view and on every day. None of them is a rainbow, and each stays
+ * readable for the common forms of colour blindness.
+ *
+ * The map and the legend read the same table, so a colour on the map means the
+ * same number in the legend.
  *
  * A missing value is never given a colour. The server omits the point, and
  * `heatmapFeatures` also drops a non-finite value, so a blank cell stays blank
@@ -23,6 +26,8 @@ export interface HeatmapRamp {
   unit: string;
   domain: [number, number];
   stops: RampStop[];
+  /** Values printed under the smooth ramp in the key. */
+  ticks?: number[];
   source: string;
   caveat: string;
 }
@@ -32,6 +37,8 @@ export const HEATMAP_RAMPS: Record<HeatmapFieldLayer, HeatmapRamp> = {
     label: "Sea-surface temperature",
     unit: "°C",
     domain: [-2, 34],
+    // Five stops, so the key prints a readable row of numbers on a phone.
+    ticks: [-2, 6, 14, 22, 34],
     stops: [
       { value: -2, color: "#000004" },
       { value: 2, color: "#1b0c41" },
@@ -50,16 +57,19 @@ export const HEATMAP_RAMPS: Record<HeatmapFieldLayer, HeatmapRamp> = {
   chlorophyll: {
     label: "Chlorophyll-a",
     unit: "mg/m³",
-    domain: [0.01, 30],
+    // The map paints this layer with the fixed CHLOROPHYLL_BANDS below, not
+    // with this smooth ramp. The stops mirror those classes so any caller that
+    // still asks for a gradient gets the same colours in the same order.
+    domain: [0, 50],
     stops: [
-      { value: 0.01, color: "#440154" },
-      { value: 0.03, color: "#46327e" },
-      { value: 0.1, color: "#365c8d" },
-      { value: 0.3, color: "#277f8e" },
-      { value: 1, color: "#1fa187" },
-      { value: 3, color: "#4ac16d" },
-      { value: 10, color: "#a0da39" },
-      { value: 30, color: "#fde725" },
+      { value: 0, color: "#440154" },
+      { value: 0.5, color: "#46327e" },
+      { value: 1, color: "#365c8d" },
+      { value: 2, color: "#277f8e" },
+      { value: 5, color: "#1fa187" },
+      { value: 10, color: "#4ac16d" },
+      { value: 20, color: "#a0da39" },
+      { value: 50, color: "#fde725" },
     ],
     source: "NOAA CoastWatch ERDDAP, VIIRS daily chlorophyll-a (NRT, 4 km)",
     caveat: "A satellite field from the newest pass, not a measurement at your exact point. Cloud, land and ice stay blank.",
@@ -68,6 +78,7 @@ export const HEATMAP_RAMPS: Record<HeatmapFieldLayer, HeatmapRamp> = {
     label: "Environmental suitability",
     unit: "0–10",
     domain: [0, 10],
+    ticks: [0, 5, 10],
     stops: [
       { value: 0, color: "#00224e" },
       { value: 1.4, color: "#123570" },
@@ -83,6 +94,63 @@ export const HEATMAP_RAMPS: Record<HeatmapFieldLayer, HeatmapRamp> = {
   },
 };
 
+/**
+ * The fixed chlorophyll-a classes, in mg/m³. The lowest class starts at zero,
+ * so every valid cell has exactly one colour. The colours are the viridis
+ * stops in order; brightness rises with concentration.
+ */
+export interface HeatmapBand {
+  /** The class starts at this value, in the layer's unit. */
+  min: number;
+  /** What the key prints beside the swatch. */
+  label: string;
+  color: string;
+}
+
+export const CHLOROPHYLL_BANDS: HeatmapBand[] = [
+  { min: 0, label: "under 0.5", color: "#440154" },
+  { min: 0.5, label: "0.5–1", color: "#46327e" },
+  { min: 1, label: "1–2", color: "#365c8d" },
+  { min: 2, label: "2–5", color: "#277f8e" },
+  { min: 5, label: "5–10", color: "#1fa187" },
+  { min: 10, label: "10–20", color: "#4ac16d" },
+  { min: 20, label: "20–50", color: "#a0da39" },
+  { min: 50, label: "50 and over", color: "#fde725" },
+];
+
+/** The colour of one chlorophyll-a value, in mg/m³. */
+export function chlorophyllBandColor(value: number): string {
+  if (!Number.isFinite(value)) return CHLOROPHYLL_BANDS[0].color;
+  let color = CHLOROPHYLL_BANDS[0].color;
+  for (const band of CHLOROPHYLL_BANDS) {
+    if (value >= band.min) color = band.color;
+  }
+  return color;
+}
+
+/**
+ * The swatches for a key. Chlorophyll has fixed classes; the other layers keep
+ * their smooth ramp and print tick numbers under the gradient instead.
+ */
+export function heatmapLegendBands(layer: HeatmapFieldLayer): HeatmapBand[] | null {
+  return layer === "chlorophyll" ? CHLOROPHYLL_BANDS : null;
+}
+
+/**
+ * The MapLibre paint expression for a heatmap. Chlorophyll is a `step`, so a
+ * cell is coloured by its own mg/m³ value and never by its rank in the view.
+ * SST and suitability stay smooth and interpolate between their stops.
+ */
+export function heatmapPaintExpression(layer: HeatmapFieldLayer): any[] {
+  if (layer === "chlorophyll") {
+    const expression: any[] = ["step", ["get", "value"], CHLOROPHYLL_BANDS[0].color];
+    for (const band of CHLOROPHYLL_BANDS.slice(1)) expression.push(band.min, band.color);
+    return expression;
+  }
+  const stops = HEATMAP_RAMPS[layer].stops.flatMap((stop) => [stop.value, stop.color]);
+  return ["interpolate", ["linear"], ["get", "value"], ...stops];
+}
+
 function clamp(value: number, low: number, high: number): number {
   return Math.min(high, Math.max(low, value));
 }
@@ -96,10 +164,11 @@ function toHex(rgb: [number, number, number]): string {
   return `#${rgb.map((value) => Math.round(clamp(value, 0, 255)).toString(16).padStart(2, "0")).join("")}`;
 }
 
-/** Interpolate a ramp at a value. Values outside the domain clamp to its ends. */
+/** The colour of a value. Chlorophyll uses its fixed classes; the rest interpolate. */
 export function rampColor(layer: HeatmapFieldLayer, value: number): string {
   const ramp = HEATMAP_RAMPS[layer];
   if (!Number.isFinite(value)) return ramp.stops[0].color;
+  if (layer === "chlorophyll") return chlorophyllBandColor(value);
   const v = clamp(value, ramp.domain[0], ramp.domain[1]);
   const stops = ramp.stops;
   for (let index = 1; index < stops.length; index += 1) {

@@ -24,7 +24,8 @@ registerHooks({
 
 const { fieldGrid } = await import("../lib/live/field.ts");
 const { clearFieldCache, readField } = await import("../lib/live/field-server.ts");
-const { HEATMAP_RAMPS, rampColor, relativeLuminance, heatmapFeatures } = await import("../lib/heatmap.ts");
+const { HEATMAP_RAMPS, rampColor, relativeLuminance, heatmapFeatures, CHLOROPHYLL_BANDS, heatmapLegendBands, heatmapPaintExpression } =
+  await import("../lib/heatmap.ts");
 const { temperatureSuitability } = await import("../lib/predict/temperature.ts");
 const { WEIGHTS } = await import("../lib/predict/engine.ts");
 const { DENSITY_WEIGHTS } = await import("../lib/predict/density.ts");
@@ -73,6 +74,60 @@ for (const layer of Object.keys(HEATMAP_RAMPS)) {
   check(`${layer} ramp is monotonic in luminance`, monotonic);
   check(`${layer} ramp has a unit and a source`, Boolean(ramp.unit) && Boolean(ramp.source));
 }
+
+// --- chlorophyll: real mg/m³, fixed steps ----------------------------------
+const chlSteps = CHLOROPHYLL_BANDS.slice(1).map((band) => band.min).join(",");
+check("chlorophyll steps are 0.5, 1, 2, 5, 10, 20, 50 mg/m³", chlSteps === "0.5,1,2,5,10,20,50", chlSteps);
+check("chlorophyll starts at zero", CHLOROPHYLL_BANDS[0].min === 0, String(CHLOROPHYLL_BANDS[0].min));
+check(
+  "chlorophyll steps rise in order",
+  CHLOROPHYLL_BANDS.every((band, index) => index === 0 || band.min > CHLOROPHYLL_BANDS[index - 1].min),
+  CHLOROPHYLL_BANDS.map((band) => band.min).join(","),
+);
+check(
+  "every chlorophyll step has its own colour",
+  new Set(CHLOROPHYLL_BANDS.map((band) => band.color)).size === CHLOROPHYLL_BANDS.length,
+  CHLOROPHYLL_BANDS.map((band) => band.color).join(","),
+);
+check(
+  "a value keeps one colour inside its step",
+  rampColor("chlorophyll", 0.1) === rampColor("chlorophyll", 0.49) &&
+    rampColor("chlorophyll", 0.5) === rampColor("chlorophyll", 0.99) &&
+    rampColor("chlorophyll", 5) === rampColor("chlorophyll", 9.99) &&
+    rampColor("chlorophyll", 20) === rampColor("chlorophyll", 49.9),
+);
+check(
+  "a value takes the colour of its own mg/m³ step",
+  [0.2, 0.7, 1.5, 3, 7, 15, 30, 120].every((value, index) => rampColor("chlorophyll", value) === CHLOROPHYLL_BANDS[index].color),
+);
+check("50 and over share the top colour", rampColor("chlorophyll", 60) === rampColor("chlorophyll", 900), rampColor("chlorophyll", 900));
+check("the 20–50 step and the 50+ step differ", rampColor("chlorophyll", 49.5) !== rampColor("chlorophyll", 50));
+
+const chlLegend = heatmapLegendBands("chlorophyll");
+check("chlorophyll has a key", Array.isArray(chlLegend) && chlLegend.length === CHLOROPHYLL_BANDS.length, String(chlLegend?.length));
+check(
+  "the key lists the steps in order",
+  chlLegend.map((band) => band.label).join("|") === "under 0.5|0.5–1|1–2|2–5|5–10|10–20|20–50|50 and over",
+  chlLegend.map((band) => band.label).join("|"),
+);
+check("the key gives mg/m³", HEATMAP_RAMPS.chlorophyll.unit === "mg/m³", HEATMAP_RAMPS.chlorophyll.unit);
+check("SST has no fixed steps", heatmapLegendBands("sst") === null);
+check(
+  "the key prints numbers under the SST ramp",
+  Array.isArray(HEATMAP_RAMPS.sst.ticks) && HEATMAP_RAMPS.sst.ticks.length >= 3,
+  JSON.stringify(HEATMAP_RAMPS.sst.ticks),
+);
+
+const chlPaint = heatmapPaintExpression("chlorophyll");
+check("chlorophyll is painted as a step, not a rank", chlPaint[0] === "step" && chlPaint[1][0] === "get", JSON.stringify(chlPaint.slice(0, 2)));
+const chlPaintColors = [chlPaint[2], ...chlPaint.filter((part, index) => index > 2 && index % 2 === 0)];
+check("the map step colours are the key colours", chlPaintColors.join(",") === chlLegend.map((band) => band.color).join(","), chlPaintColors.join(","));
+check(
+  "the map step boundaries are the key boundaries",
+  chlPaint.filter((part, index) => index > 2 && index % 2 === 1).join(",") === chlLegend.slice(1).map((band) => band.min).join(","),
+  chlPaint.filter((part, index) => index > 2 && index % 2 === 1).join(","),
+);
+check("SST keeps its smooth ramp", heatmapPaintExpression("sst")[0] === "interpolate", String(heatmapPaintExpression("sst")[0]));
 
 // --- phone vs desktop ------------------------------------------------------
 const phone = fieldGrid(bbox, 8, 390);

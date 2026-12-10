@@ -1,6 +1,6 @@
 import type { Map as MapLibreMap } from "maplibre-gl";
 import { EVIDENCE } from "@/lib/evidence";
-import { HEATMAP_RAMPS } from "@/lib/heatmap";
+import { HEATMAP_RAMPS, heatmapPaintExpression } from "@/lib/heatmap";
 import { HEATMAP_FIELD_LAYERS, type HeatmapFieldLayer } from "@/lib/live/field";
 
 // 1 × 1 transparent PNG. The bloom ImageSource is replaced with the computed
@@ -538,7 +538,6 @@ export function installMapLayers(map: MapLibreMap): void {
   // the source, so it stays blank instead of being painted as zero.
   for (const layer of HEATMAP_FIELD_LAYERS) {
     const ramp = HEATMAP_RAMPS[layer];
-    const stops = ramp.stops.flatMap((stop) => [stop.value, stop.color]);
     map.addSource(`${layer}-heat`, {
       type: "geojson",
       attribution: ramp.source,
@@ -550,7 +549,9 @@ export function installMapLayers(map: MapLibreMap): void {
       source: `${layer}-heat`,
       layout: { visibility: "none" },
       paint: {
-        "fill-color": ["interpolate", ["linear"], ["get", "value"], ...stops] as any,
+        // Chlorophyll is a step on the real mg/m³ value (fixed classes in
+        // lib/heatmap.ts), so one colour means one concentration everywhere.
+        "fill-color": heatmapPaintExpression(layer) as any,
         "fill-opacity": 0.62,
         "fill-outline-color": "rgba(0,0,0,0)",
       } as any,
