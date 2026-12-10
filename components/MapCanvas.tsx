@@ -11,7 +11,7 @@ import { EVIDENCE, EVIDENCE_META } from "@/lib/evidence";
 import { liveStateLabel, type CameraLiveness, type LiveCamera } from "@/lib/live-cameras";
 import { FIELD_LAYERS, HEATMAP_FIELD_LAYERS, isHeatmapLayer, type FieldAnswer, type FieldBbox, type FieldLayer } from "@/lib/live/field";
 import { fetchField } from "@/lib/live/field-client";
-import { HEATMAP_RAMPS, heatmapCellLabel, heatmapFeatures, heatmapGradient } from "@/lib/heatmap";
+import { HEATMAP_RAMPS, heatmapCellLabel, heatmapFeatures, heatmapGradient, heatmapLegendBands } from "@/lib/heatmap";
 import { useOccurrenceLayer } from "./useOccurrenceLayer";
 import { installMapLayers } from "./map-layers";
 
@@ -192,6 +192,16 @@ function fieldTime(value: string | null): string {
   return `${date.toISOString().slice(11, 16)} UTC`;
 }
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** "9 Dec 2026" — the day a satellite pass or a forecast value stands for. */
+function fieldDate(value: string | null): string {
+  if (!value) return "date not given";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return value;
+  return `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+}
+
 function elevAt(map: maplibregl.Map, lat: number, lon: number): number | null {
   try {
     const e = map.queryTerrainElevation([lon, lat]);
@@ -274,6 +284,17 @@ export default function MapCanvas(props: Props) {
     map.addControl(new maplibregl.NavigationControl({ visualizePitch: true, showCompass: true }), "top-right");
 
     map.on("style.load", () => setStyleReady(true));
+
+    // A lost WebGL context is recovered in place: MapLibre restores the same
+    // style, camera and layers, and we put the reader's projection back. The
+    // map never swaps to a second style or a flat basemap on a failure.
+    map.on("webglcontextrestored", () => {
+      try {
+        (map as any).setProjection?.({ type: cb.current.projection });
+      } catch {
+        /* keep whatever projection the map restored */
+      }
+    });
 
     map.on("load", () => {
       loadedRef.current = true;
@@ -1008,21 +1029,26 @@ export default function MapCanvas(props: Props) {
   }, [props.bloom, ready]);
 
   // --- projection and terrain ----------------------------------------------
-  // MapLibre's globe renderer and raster terrain do not compose reliably, so
-  // they are mutually exclusive: globe by default, 3D relief in flat mode.
+  // The projection is the one the reader picked, in the toolbar or at first
+  // load, and nothing else may change it. The old street-view entry forced a
+  // flat map, which made the globe become flat without a tap; that forced
+  // switch is gone, so opening street view keeps the globe the reader chose.
+  // Terrain is only switched on in flat mode, because the globe draws its own
+  // relief. A terrain failure is ignored: it must never change the projection
+  // or reload the style to recover.
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !loadedRef.current) return;
     try {
       (map as any).setProjection?.({ type: props.projection });
     } catch {
-      /* older maplibre: ignore */
+      /* older maplibre: keep the current projection */
     }
     try {
       if (props.projection === "globe") map.setTerrain(null);
       else map.setTerrain({ source: "terrain-dem", exaggeration: 1.35 });
     } catch {
-      /* terrain is best-effort */
+      /* terrain is best-effort; the projection stays as it is */
     }
   }, [props.projection, ready]);
 
@@ -1265,10 +1291,12 @@ export default function MapCanvas(props: Props) {
         </div>
       ) : null}
 
+      {/* One small key in the corner: the search bar is at the top, the map
+          controls are top-right, and this box stays clear of both on a phone. */}
       {showLegend ? (
-        <div className={`pointer-events-none absolute bottom-16 right-2 z-20 ${heatLegend.length ? "w-[168px] sm:w-[220px]" : "w-[150px] sm:w-[188px]"}`}>
+        <div className={`pointer-events-none absolute bottom-16 right-2 z-20 ${heatLegend.length ? "w-[172px] sm:w-[220px]" : "w-[150px] sm:w-[188px]"}`}>
           <div className="glass rounded-lg px-2 py-1.5 text-[8px] leading-snug text-mist shadow-lg">
-            <div className="mb-1 text-[8px] uppercase tracking-[0.14em] text-mist/55">{heatLegend.length ? "Map fields" : "Weather on map"}</div>
+            <div className="mb-1 text-[8px] uppercase tracking-[0.14em] text-mist/55">{heatLegend.length ? "Map key" : "Weather on map"}</div>
             {fieldLegend.map((entry) => {
               const state = fields[entry.layer];
               const detail =
@@ -1290,23 +1318,62 @@ export default function MapCanvas(props: Props) {
             })}
             {heatLegend.map(({ layer, ramp, state }) => {
               const data = state.data;
+              const bands = heatmapLegendBands(layer);
+              const missing = state.status === "empty" || state.status === "error";
               const detail =
                 state.status === "loading"
                   ? "reading…"
                   : state.status === "ready" && data
-                    ? `${data.points.length} cells · ${fieldTime(data.updatedAt)}`
-                    : data?.note ?? (state.status === "error" ? "No answer for this view." : "No data for this view.");
+                    ? `${data.points.length} cells · ${fieldDate(data.updatedAt)}`
+                    : layer === "chlorophyll"
+                      ? "No chlorophyll data for this date."
+                      : layer === "sst"
+                        ? "No sea-surface temperature data for this date."
+                        : "No suitability data for this date.";
+              const span = ramp.domain[1] - ramp.domain[0];
+              const ticks = ramp.ticks ?? [];
               return (
                 <div key={layer} className="mt-1.5 border-t border-line/30 pt-1 first:mt-0 first:border-0 first:pt-0">
                   <div className="flex items-baseline gap-1 font-medium text-foam/90">
-                    {ramp.label} <span className="font-normal text-mist/50">{ramp.unit}</span>
+                    {ramp.label} <span className="font-normal text-mist/50">({ramp.unit})</span>
                   </div>
-                  <div className="mt-0.5 h-1.5 w-full rounded-sm" style={{ background: heatmapGradient(layer) }} />
-                  <div className="flex justify-between text-[7px] text-mist/45">
-                    <span>{ramp.domain[0]}</span>
-                    <span>{ramp.domain[1]}</span>
+                  <div className={`mt-0.5 ${missing ? "opacity-40" : ""}`}>
+                    {bands ? (
+                      // Chlorophyll: one swatch per fixed class, in order, with
+                      // the mg/m³ number of each step. Same colour, same value.
+                      <div>
+                        {bands.map((band) => (
+                          <div key={band.label} className="flex items-center gap-1">
+                            <span
+                              className="h-2 w-2 shrink-0 rounded-[1px] border border-black/20"
+                              style={{ backgroundColor: band.color }}
+                              aria-hidden
+                            />
+                            <span className="text-mist/70">{band.label}</span>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <>
+                        <div className="h-1.5 w-full rounded-sm" style={{ background: heatmapGradient(layer) }} />
+                        <div className="relative mt-0.5 h-2.5">
+                          {ticks.map((tick, index) => (
+                            <span
+                              key={tick}
+                              className="absolute top-0 text-[7px] text-mist/45"
+                              style={{
+                                left: `${span <= 0 ? 0 : ((tick - ramp.domain[0]) / span) * 100}%`,
+                                transform: index === 0 ? "none" : index === ticks.length - 1 ? "translateX(-100%)" : "translateX(-50%)",
+                              }}
+                            >
+                              {tick}
+                            </span>
+                          ))}
+                        </div>
+                      </>
+                    )}
                   </div>
-                  <div className={state.status === "empty" || state.status === "error" ? "text-amber-200/75" : "text-mist/55"}>{detail}</div>
+                  <div className={missing ? "text-amber-200/75" : "text-mist/55"}>{detail}</div>
                   {data ? (
                     <div className="text-[7px] leading-snug text-mist/40">
                       {heatmapCellLabel(data.cellDeg)} · {data.source}

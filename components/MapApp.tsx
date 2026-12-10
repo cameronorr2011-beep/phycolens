@@ -573,11 +573,14 @@ export default function MapApp({ initialSiteCount, dataGeneratedAt }: { initialS
   /**
    * Open the street-level view at a point. One entry for the person chip, the
    * Stand here button and a species dot, so all three behave the same.
+   *
+   * This deliberately does not touch `projection`. It used to force a flat
+   * map here, which made the globe turn flat after a dot click; the view the
+   * reader picked must stay put until the reader changes it.
    */
   const openStreet = useCallback((lat: number, lon: number) => {
     setPerson({ lat, lon });
     setFirstPerson(true);
-    setProjection("mercator");
     setMode("explore");
     setToast(null);
   }, []);
