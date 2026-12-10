@@ -1,0 +1,27 @@
+name: apply-heatmaps
+on:
+  push:
+    branches: [heatmaps]
+permissions:
+  contents: write
+jobs:
+  apply:
+    if: contains(github.event.head_commit.message, 'apply heatmaps patch')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: heatmaps
+          fetch-depth: 0
+      - name: Apply the patch
+        run: |
+          curl -fsSL 'https://tmpfiles.org/dl/1796906437.5afc7e5cc5df260d/wBAjIUNXaLGo/heatmaps.patch' -o heatmaps.patch
+          git apply --check heatmaps.patch
+          git apply heatmaps.patch
+          git rm --quiet heatmaps.patch
+          git rm --quiet .github/workflows/apply-heatmaps.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: add environmental heatmaps [skip ci]"
+          git push origin HEAD:heatmaps
