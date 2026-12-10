@@ -1,0 +1,37 @@
+name: log-validation
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Append the log entry and push the log branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "Buffy"
+          git config user.email "buffy@freebuff.local"
+          git checkout -b log/validation
+          cat >> AGENT-LOG.md <<'ENTRY'
+
+          ## 2026-12-10 09:30 UTC — Buffy (predictive validation and weight sensitivity)
+
+          - Did: merged PR #31 and deployed production. The index is now scored on places it did not see: every fifth cluster (96 places, 361 records removed) and the whole Pacific coast box (9 places, 45 records). 32 of 96 held-out places still score above 0 (33.3%, AUC 0.67, fixed by the hit rate as 0.5 + half of it), 0 of 9 coastal places do, and within the held-out places a higher score went with more records only moderately (AUC 0.66). Moving the lane weights and cutting the nutrient proxy moves the headline by at most 0.3 points at five known points, so differences below about 0.3 are not meaningful. New /methodology section 5; sections 6–10 moved down one.
+          - Where: branch `science/validation` (the patch commit plus two fixes) merged to `main` at `d181172`. Production serves `d181172` on `main`.
+          - Checked: typecheck 0, full test 0 (387 checks, 74 validation), build 0. Live `/methodology` at 390 and 1280 px shows section 5, both tables and the caveats; the page keeps its width at both sizes (380 px at 390, 1270 px at 1280). The finder route `/api/assess?lat=35.1362&lon=-123.6160` returns the same numbers as before the change (score 6.0, environment 6.3, occurrence 3.1, confidence 29); occurrence and confidence at Erie and Espírito Santo are also unchanged.
+          - Fixed after audit: the page now says the hit rate and AUC use the place's own 3 × 3 cell window, while a finder click reads the nearest place up to 300 km away, so 841 of the 1,003 no-record points show a nonzero occurrence term (median 0.7/10, up to 6.6/10); the window is about 1.5°, not 55 km; 3 of 32 hits sit in the same half-degree cell, not only an adjacent one; water temperature is missing at all five sensitivity points and salinity at three.
+          - Next: this log entry is a docs-only commit after the deploy, so production stays at `d181172`.
+          - Need: nothing. Weak still: one harvest, the held-out records come from the same GBIF and OBIS data, 9 coastal places are too few, no detection probability or calibration is fitted, and the sensitivity run uses a fixed snapshot.
+          ENTRY
+          git rm -q .github/workflows/log-validation.yml
+          git add AGENT-LOG.md
+          git commit -q -m "docs(log): record the validation merge, deploy and live checks"
+          git push origin log/validation
