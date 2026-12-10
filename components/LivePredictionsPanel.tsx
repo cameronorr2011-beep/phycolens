@@ -19,7 +19,8 @@ import { useEffect, useRef, useState } from "react";
 import type { IndexSummary, Prediction, TaxaPrediction } from "@/lib/predict/types";
 import type { LayerKey, LayerToggles, Storm, WeatherLayers } from "@/lib/live/layers";
 import { compassWord } from "@/lib/live/layers";
-import { readRecentBloomReadings, type RecentNdciReading } from "@/lib/bloom-history";
+import { readRecentBloomReadings, type BloomWindowState, type RecentNdciReading } from "@/lib/bloom-history";
+import BloomHistoryChart from "./BloomHistoryChart";
 import { Badge, DownloadLinks, Section } from "./ui";
 
 type Read<T> = { status: "loading" } | { status: "ready"; body: T } | { status: "unread"; reason: string };
@@ -313,6 +314,8 @@ export default function LivePredictionsPanel({
   const [prediction, setPrediction] = useState<Read<Prediction>>({ status: "loading" });
   const [brief, setBrief] = useState<BloomBrief | null>(null);
   const [recent, setRecent] = useState<RecentNdciReading[] | null>(null);
+  const [recentMonths, setRecentMonths] = useState<string[]>([]);
+  const [recentStates, setRecentStates] = useState<BloomWindowState[]>([]);
   const [recentState, setRecentState] = useState<"loading" | "ready" | "unread">("loading");
   const briefKey = useRef("");
   const [reload, setReload] = useState(0);
@@ -324,6 +327,8 @@ export default function LivePredictionsPanel({
     setBrief(null);
     briefKey.current = "";
     setRecent(null);
+    setRecentMonths([]);
+    setRecentStates([]);
     setRecentState("loading");
     const url = `/api/live?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&mode=live`;
     void readJson(url, 30000).then((result) => {
@@ -383,27 +388,37 @@ export default function LivePredictionsPanel({
   const landOnly = bloomStatus === "not-water";
   const rankedTaxa: TaxaPrediction[] = prediction.status === "ready" ? prediction.body.taxa?.ranked ?? [] : [];
 
-  // The last five clear NDCI readings for this water body. Each month is its
-  // own server invocation, because one call cannot read five scenes inside the
-  // subrequest cap. The trend and the AI context both use this list.
+  // The last eight clear NDCI readings for this water body. Each month is its
+  // own server invocation, because one call cannot read eight scenes inside the
+  // subrequest cap. The chart, the short list and the AI context use this list.
   useEffect(() => {
     if (!hasBloom || landOnly) {
       setRecent([]);
+      setRecentMonths([]);
+      setRecentStates([]);
       setRecentState("ready");
       return;
     }
     let cancelled = false;
     setRecent(null);
+    setRecentMonths([]);
+    setRecentStates([]);
     setRecentState("loading");
-    void readRecentBloomReadings(lat, lon, { count: 5 })
+    // Eight whole months is one plot. The route reads one scene per month, and
+    // a month with no clear scene is absent so the chart can draw a gap.
+    void readRecentBloomReadings(lat, lon, { count: 8, maxMonths: 8 })
       .then((result) => {
         if (cancelled) return;
         setRecent(result.readings);
-        setRecentState(result.readings.length ? "ready" : "unread");
+        setRecentMonths(result.months);
+        setRecentStates(result.states);
+        setRecentState(result.error ? "unread" : "ready");
       })
       .catch(() => {
         if (cancelled) return;
         setRecent([]);
+        setRecentMonths([]);
+        setRecentStates([]);
         setRecentState("unread");
       });
     return () => {
@@ -412,6 +427,27 @@ export default function LivePredictionsPanel({
   }, [hasBloom, landOnly, lat, lon, reload]);
 
   const numericNdci = bloomNdci != null && Number.isFinite(Number(bloomNdci)) ? Number(bloomNdci) : null;
+  const bloomSceneId = bloomValue("sceneId");
+  const bloomSceneCollection = bloomValue("sceneCollection");
+  const bloomScenePassTime = bloomValue("scenePassTime");
+  const bloomSceneWindowKm = bloomValue("sceneWindowKm");
+  const latestHistoryDate = (recent ?? []).reduce((latest, reading) => (reading.date > latest ? reading.date : latest), "");
+  const currentReading: RecentNdciReading | null =
+    numericNdci != null && bloomDate && (!latestHistoryDate || bloomDate.slice(0, 10) > latestHistoryDate)
+      ? {
+          date: bloomDate.slice(0, 10),
+          ndci: numericNdci,
+          month: bloomDate.slice(0, 7),
+          sceneId: bloomSceneId,
+          collection: bloomSceneCollection,
+          passTime: bloomScenePassTime,
+          windowKm:
+            bloomSceneWindowKm != null && Number.isFinite(Number(bloomSceneWindowKm))
+              ? Number(bloomSceneWindowKm)
+              : null,
+        }
+      : null;
+  const chartReadings = recentState === "ready" ? [...(currentReading ? [currentReading] : []), ...(recent ?? [])] : [];
   const series = (() => {
     const rows = [
       ...(numericNdci != null && bloomDate ? [{ date: bloomDate.slice(0, 10), ndci: numericNdci }] : []),
@@ -426,19 +462,6 @@ export default function LivePredictionsPanel({
       })
       .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   })();
-  const trend =
-    series.length >= 2
-      ? {
-          direction: (series[0].ndci - series[1].ndci >= 0.02
-            ? "rising"
-            : series[0].ndci - series[1].ndci <= -0.02
-              ? "falling"
-              : "flat") as "rising" | "falling" | "flat",
-          delta: Math.round((series[0].ndci - series[1].ndci) * 1000) / 1000,
-          previousDate: series[1].date,
-        }
-      : null;
-
   // One summary with the full context of this click. It waits for every panel
   // fact so the words can never contradict a number on screen.
   useEffect(() => {
@@ -559,11 +582,20 @@ export default function LivePredictionsPanel({
             fallback={bloomFallback}
             brief={brief}
             species={rankedTaxa.slice(0, 3).map((taxon) => taxon.name)}
-            trend={trend}
-            series={series.slice(0, 5)}
+            series={series.slice(0, 8)}
             loading={!live || live.status === "loading"}
             downloadHref={hasBloom && !landOnly ? `/api/export/history?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&format=csv` : null}
           />
+
+          {hasBloom && !landOnly ? (
+            <BloomHistoryChart
+              readings={chartReadings}
+              state={recentState}
+              monthsAsked={recentMonths.length || 8}
+              windowMonths={recentMonths}
+              states={recentStates}
+            />
+          ) : null}
 
           {cell ? (
             <CellNote
@@ -638,7 +670,6 @@ function BloomNow({
   fallback,
   brief,
   species,
-  trend,
   series,
   loading,
   downloadHref,
@@ -655,7 +686,6 @@ function BloomNow({
   fallback: string | null;
   brief: BloomBrief | null;
   species: string[];
-  trend: { direction: "rising" | "falling" | "flat"; delta: number; previousDate: string } | null;
   series: RecentNdciReading[];
   loading: boolean;
   downloadHref: string | null;
@@ -692,13 +722,6 @@ function BloomNow({
       : bloom.rows.find((row) => row.key === "chlorophyllMgM3")?.value && bloom.rows.find((row) => row.key === "chlorophyllMgM3")?.value !== "no data"
         ? `Chlorophyll ${bloom.rows.find((row) => row.key === "chlorophyllMgM3")?.value} mg/m³ · NOAA CoastWatch`
         : "Season and water temperature only";
-  const trendWord =
-    trend == null
-      ? "Trend: not enough clear readings yet"
-      : trend.direction === "flat"
-        ? `Trend: flat (${trend.delta >= 0 ? "+" : ""}${trend.delta.toFixed(3)} since ${shortDate(trend.previousDate)})`
-        : `Trend: ${trend.direction} (${trend.delta >= 0 ? "+" : ""}${trend.delta.toFixed(3)} since ${shortDate(trend.previousDate)})`;
-
   return (
     <Section title="Bloom now" hint="estimate from scene, chlorophyll and temperature">
       <div className="rounded-md border border-line/70 bg-deep/40 px-2.5 py-2">
@@ -730,7 +753,6 @@ function BloomNow({
 
         <div className="mt-1 grid gap-0.5 text-[9px] leading-snug text-mist/50">
           <span>Evidence: {evidence}</span>
-          <span>{trendWord}</span>
           {species.length ? <span>Likely here: {species.join(", ")} (from water temperature and records)</span> : null}
         </div>
 

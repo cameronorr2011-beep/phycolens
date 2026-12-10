@@ -166,6 +166,10 @@ export interface BloomNowSection {
     cloudPct: number | null;
     tileId: string | null;
     stacItemUrl: string;
+    /** Full pass timestamp, when the reader has it. */
+    datetime?: string | null;
+    /** STAC collection, when the reader has it. */
+    collection?: string | null;
   } | null;
   trend: {
     direction: "rising" | "falling" | "flat" | "unknown";
