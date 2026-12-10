@@ -44,6 +44,57 @@ export interface BloomHistoryOptions {
   onProgress?: (detail: string) => void;
 }
 
+export interface RecentNdciReading {
+  date: string;
+  ndci: number;
+}
+
+/**
+ * The newest clear NDCI readings for one point, for the trend line and the AI
+ * summary. Each month is its own /api/bloom/history call, because one Worker
+ * invocation cannot read five scenes inside the subrequest cap. Two months run
+ * at a time; the newest month is asked for first. Never throws.
+ */
+export async function readRecentBloomReadings(
+  lat: number,
+  lon: number,
+  options: { count?: number; maxMonths?: number; baseUrl?: string; now?: Date } = {},
+): Promise<{ readings: RecentNdciReading[]; monthsAsked: number; error: string | null }> {
+  const want = Math.max(1, Math.min(8, options.count ?? 5));
+  const months = historyMonths(options.now ?? new Date()).slice(0, Math.max(want, options.maxMonths ?? 8));
+  const queue = [...months];
+  const readings: RecentNdciReading[] = [];
+  let error: string | null = null;
+
+  const worker = async () => {
+    while (queue.length) {
+      const month = queue.shift();
+      if (!month) return;
+      try {
+        const body = (await getJson(
+          `${options.baseUrl ?? ""}/api/bloom/history?lat=${lat.toFixed(5)}&lon=${lon.toFixed(5)}&month=${month}`,
+          { headers: { accept: "application/json" }, cache: "no-store" },
+          20_000,
+        )) as { status?: string; date?: string | null; ndci?: number | null; error?: string | null } | null;
+        if (body?.status === "measured" && typeof body.ndci === "number" && Number.isFinite(body.ndci)) {
+          const date = typeof body.date === "string" ? body.date.slice(0, 10) : null;
+          if (date) readings.push({ date, ndci: body.ndci });
+        }
+      } catch (caught) {
+        error = (caught as Error).message;
+      }
+    }
+  };
+
+  await Promise.all([worker(), worker()]);
+  readings.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+  return {
+    readings: readings.slice(0, want),
+    monthsAsked: months.length,
+    error: readings.length ? null : error,
+  };
+}
+
 export function historyCacheKey(lat: number, lon: number): string {
   return `${CACHE_PREFIX}:${lat.toFixed(2)},${lon.toFixed(2)}`;
 }

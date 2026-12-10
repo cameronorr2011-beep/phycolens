@@ -410,6 +410,58 @@ export function installMapLayers(map: MapLibreMap): void {
     },
   });
 
+  // Active tropical systems. An open ring, not a filled data dot, so the four
+  // dot colours keep their one meaning. The NHC feed covers three basins.
+  map.addSource("storms", {
+    type: "geojson",
+    attribution: "Tropical systems: NOAA National Hurricane Center",
+    data: { type: "FeatureCollection", features: [] },
+  });
+  map.addLayer({
+    id: "storm-halo",
+    type: "circle",
+    source: "storms",
+    layout: { visibility: "none" },
+    paint: {
+      "circle-radius": 18,
+      "circle-color": "#ef4444",
+      "circle-opacity": 0.12,
+      "circle-blur": 1,
+    },
+  });
+  map.addLayer({
+    id: "storm-ring",
+    type: "circle",
+    source: "storms",
+    layout: { visibility: "none" },
+    paint: {
+      "circle-radius": 8,
+      "circle-color": "rgba(0,0,0,0)",
+      "circle-stroke-color": "#f87171",
+      "circle-stroke-width": 2,
+    },
+  });
+  map.addLayer({
+    id: "storm-labels",
+    type: "symbol",
+    source: "storms",
+    minzoom: 1.8,
+    layout: {
+      "text-field": ["get", "name"],
+      "text-size": 10,
+      "text-offset": [0, 1.5],
+      "text-anchor": "top",
+      "text-font": ["Noto Sans Regular"],
+      "text-allow-overlap": false,
+      visibility: "none",
+    },
+    paint: {
+      "text-color": "#ffd7d7",
+      "text-halo-color": "#04070c",
+      "text-halo-width": 1.5,
+    },
+  });
+
   // Keep the live cameras on top of every habitat layer. The live ring is
   // the at-a-glance signal; snapshots and failures are deliberately small.
   for (const id of [

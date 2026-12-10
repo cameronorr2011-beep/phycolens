@@ -203,7 +203,7 @@ console.log("PhycoLens /api/live test (stubbed network)\n");
   check("water sea temperature date is the analysis date", byTitle.Water.values.sstAt === "2026-12-08", String(byTitle.Water.values.sstAt));
 
   check("no value is the word now", !JSON.stringify(answer).includes('"now"'));
-  check(`a click is capped at ${MAX_SUBREQUESTS} subrequests`, MAX_SUBREQUESTS === 14, String(MAX_SUBREQUESTS));
+  check(`a click is capped at ${MAX_SUBREQUESTS} subrequests`, MAX_SUBREQUESTS === 16, String(MAX_SUBREQUESTS));
   check("this click stayed under the cap", calls.length <= MAX_SUBREQUESTS, `${calls.length} fetches`);
 }
 
@@ -232,7 +232,7 @@ console.log("PhycoLens /api/live test (stubbed network)\n");
   const bloom = answer.groups.find((group) => group.title === "Bloom");
   check("the bloom search really ran", calls.some((url) => url.includes("earth-search")), `${calls.length} fetches`);
   check("the three band headers were asked for", calls.filter((url) => url.includes("sentinel-cogs")).length === 3, String(calls.length));
-  check("the cold click is 14 or fewer", calls.length <= 14, `${calls.length} fetches`);
+  check("the cold click is 16 or fewer", calls.length <= 16, `${calls.length} fetches`);
   check("a failed band read is a null bloom with a note", bloom.values.ndci === null && bloom.note.length > 0, bloom.note);
   check("the other groups still answered", answer.groups.find((g) => g.title === "Species").values.records === 3);
 }

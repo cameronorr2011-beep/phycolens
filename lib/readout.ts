@@ -116,6 +116,8 @@ export async function pointReadout(
       "(1) what algae are likely here and why, (2) what the water and conditions say, (3) what is missing. " +
       "Use only the taxa and facts listed above; do not add an ecological claim that is not in them. " +
       "Only the items in the Missing inputs list are missing. An input marked proxy is a stand-in measurement, not a gap. " +
+      "Grey water in a satellite scene means no data or cloud cover, never clean water; do not mention a scene value that is not in the facts. " +
+      "Cold water can still grow algae, so never call cold water sterile. " +
       "Do not write digits except the habitat score, exactly as given. Do not add any other number, species, source or measurement. " +
       "If the score is none, say there is no score and why.",
     maxTokens: 420,

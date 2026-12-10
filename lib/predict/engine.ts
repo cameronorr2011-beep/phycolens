@@ -53,18 +53,65 @@ function salinityFit(trait: TaxonTrait, waterType: WaterClass | "unknown"): { va
   };
 }
 
-function temperatureFit(trait: TaxonTrait, tempC: number | null): { value: number | null; reason: string | null } {
+/**
+ * Temperature is a preference, never a gate.
+ *
+ * Cold water is not sterile: Chlamydomonas (including red-snow algae),
+ * Chlorella, Scenedesmus and polar diatoms grow below 5 °C and in meltwater.
+ * The old curve fell to 0.05 far outside a cited range, which removed taxa
+ * from the list. This curve keeps a floor of 0.35 and says that the cited range
+ * is a prior, not a hard limit.
+ */
+function temperatureFit(trait: TaxonTrait, tempC: number | null, tempIsProxy: boolean): { value: number | null; reason: string | null } {
   if (tempC == null) return { value: null, reason: "no water temperature at this point" };
   if (!trait.tempRange) return { value: null, reason: "its profile states no temperature range" };
   const { min, max } = trait.tempRange;
-  if (tempC >= min && tempC <= max) return { value: 1, reason: `${tempC.toFixed(1)} °C is inside its cited ${min}–${max} °C range` };
+  const where = tempIsProxy ? " (air-temperature proxy)" : "";
+  if (tempC >= min && tempC <= max) return { value: 1, reason: `${tempC.toFixed(1)} °C${where} is inside its cited ${min}–${max} °C range` };
   const margin = Math.max(4, (max - min) * 0.5);
   const distance = tempC < min ? min - tempC : tempC - max;
-  if (distance >= margin) return { value: 0.05, reason: `${tempC.toFixed(1)} °C is ${distance.toFixed(0)} °C outside its cited ${min}–${max} °C range` };
+  if (distance >= margin) {
+    return {
+      value: tempC < min ? 0.4 : 0.3,
+      reason: `${tempC.toFixed(1)} °C${where} is ${distance.toFixed(0)} °C outside its cited ${min}–${max} °C range; the range is a prior, not a gate, so the genus stays listed${tempC < min ? " and cold-adapted strains are not excluded" : ""}`,
+    };
+  }
   return {
-    value: clamp(1 - 0.8 * (distance / margin), 0.1, 1),
-    reason: `${tempC.toFixed(1)} °C is ${distance.toFixed(1)} °C outside its cited ${min}–${max} °C range but inside the tolerance band`,
+    value: clamp(1 - 0.6 * (distance / margin), 0.45, 1),
+    reason: `${tempC.toFixed(1)} °C${where} is ${distance.toFixed(1)} °C outside its cited ${min}–${max} °C range but inside the tolerance band`,
   };
+}
+
+/** A smooth temperature preference with no hard cold cut-off. */
+function temperatureSuitability(tempC: number): number {
+  if (tempC >= 12 && tempC <= 26) return 1;
+  if (tempC > 26) return clamp(1 - (tempC - 26) / 14, 0.35, 1);
+  if (tempC >= 6) return 0.85 + (tempC - 6) * 0.025;
+  if (tempC >= 0) return 0.7 + tempC * 0.025;
+  if (tempC >= -5) return 0.6 + (tempC + 5) * 0.02;
+  return clamp(0.5 + (tempC + 5) * 0.005, 0.35, 0.6);
+}
+
+/**
+ * Genus-level cold-water notes. These are literature priors, not local
+ * measurements; they appear only when the water is below 8 °C.
+ */
+const COLD_WATER_TAXA: Record<string, string> = {
+  chlamydomonas: "Chlamydomonas includes the red-snow algae and grows in snow and ice",
+  chlorella: "many Chlorella strains grow below 10 °C",
+  scenedesmus: "Scenedesmus is common in cold lakes",
+  botryococcus: "Botryococcus is common in cold lakes",
+  phaeocystis: "Phaeocystis is a polar and cold-sea genus",
+  thalassiosira: "Thalassiosira is common in polar and cold coastal water",
+  skeletonema: "Skeletonema is common in cold coastal water",
+  chaetoceros: "Chaetoceros is common in cold coastal water",
+};
+
+export interface PredictionHints {
+  /** NDCI from the bloom read for this click, when one exists. */
+  ndci?: number | null;
+  /** The scene date that NDCI came from. */
+  sceneDate?: string | null;
 }
 
 function priorFit(records: number): number {
@@ -97,12 +144,12 @@ const NEAR_SCAN_TILES = 8;
  * refusal in its own words. Terrain is dispatched first because it is one
  * request and it used to be the check that lost when a dry click ran out.
  */
-export async function predictPoint(lat: number, lon: number): Promise<Prediction> {
+export async function predictPoint(lat: number, lon: number, hints: PredictionHints = {}): Promise<Prediction> {
   const budget = createBudget();
-  return withBudget(budget, () => runPrediction(lat, lon, budget));
+  return withBudget(budget, () => runPrediction(lat, lon, budget, hints));
 }
 
-async function runPrediction(lat: number, lon: number, budget: SubrequestBudget): Promise<Prediction> {
+async function runPrediction(lat: number, lon: number, budget: SubrequestBudget, hints: PredictionHints): Promise<Prediction> {
   const checkedAt = new Date().toISOString();
   // Terrain first, always, even on a dry click: one request, and it must not be
   // the one that starves behind the 10 km JRC scan.
@@ -200,22 +247,55 @@ async function runPrediction(lat: number, lon: number, budget: SubrequestBudget)
       : airTempC != null
         ? "Air temperature stands in for water temperature because the point has no sea-surface grid cell. Water is usually within a few degrees of this, and that is the whole claim."
         : "No temperature at this point from either Open-Meteo endpoint.",
-    sub: tempC == null ? null : tempC >= 15 && tempC <= 28 ? 1 : clamp(1 - Math.abs(tempC - 21.5) / 30, 0.1, 0.95),
+    sub: tempC == null ? null : temperatureSuitability(tempC),
   });
 
+  // Water clarity: use the NDCI from the bloom read for this click when the
+  // panel passes it. When it does not, use a named proxy from wind, waves and
+  // rain. A permanently missing input made every click say "water clarity",
+  // which is not an answer about the water.
+  const ndciHint = typeof hints.ndci === "number" && Number.isFinite(hints.ndci) ? clamp(hints.ndci, -1, 1) : null;
+  const clarityDry = water.section.status === "no-water" || water.section.status === "incomplete";
+  const windHere = env?.current.windKph ?? null;
+  const waveHere = env?.current.waveHeightM ?? null;
+  const rainHere = env?.today?.precipSumMm ?? env?.current.precipMm ?? null;
+  const claritySub = clarityDry
+    ? null
+    : ndciHint != null
+      ? clamp((ndciHint + 0.05) / 0.4, 0.15, 1)
+      : clamp(
+          0.62 +
+            (water.waterType.value === "freshwater" ? 0.08 : water.waterType.value === "marine" ? 0.02 : 0) -
+            (windHere != null && windHere > 35 ? 0.22 : windHere != null && windHere > 22 ? 0.12 : 0) -
+            (waveHere != null && waveHere > 2 ? 0.12 : 0) -
+            (rainHere != null && rainHere > 12 ? 0.1 : 0),
+          0.2,
+          0.9,
+        );
   addInput({
     key: "clarity",
     label: "Water clarity",
-    display: "not sampled",
-    value: null,
+    display: clarityDry
+      ? "no water here, so clarity is not scored"
+      : ndciHint != null
+        ? `NDCI ${ndciHint.toFixed(3)} → optical clarity estimate`
+        : `wind ${windHere != null ? `${Math.round(windHere)} km/h` : "unread"}, rain ${rainHere != null ? `${rainHere.toFixed(1)} mm` : "unread"} → proxy`,
+    value: claritySub,
     unit: null,
     weight: 12,
-    state: "missing",
-    source: "Sentinel-2 L2A via Element84 Earth Search",
-    url: null,
-    observedAt: null,
-    note: "Turbidity/chlorophyll is not read at build time. The app's Sentinel-2 loader runs in the browser, so this engine does not have a pixel value for the click and does not invent one. Its 12 weight is missing, and the score is lower because of that.",
-    sub: null,
+    state: clarityDry ? "missing" : ndciHint != null ? "derived" : "proxy",
+    source:
+      ndciHint != null
+        ? "Sentinel-2 L2A NDCI from the bloom read for this click"
+        : "Open-Meteo wind, wave and rain with the inferred water type (proxy)",
+    url: ndciHint != null ? "https://earth-search.aws.element84.com/v1/search" : "https://api.open-meteo.com/v1/forecast",
+    observedAt: ndciHint != null ? hints.sceneDate ?? null : env?.observedAt ?? null,
+    note: clarityDry
+      ? "This point has no water to score, so clarity stays empty and is named."
+      : ndciHint != null
+        ? "NDCI is an optical index from one clear scene, not a turbidity measurement. A high value means more red-edge reflectance, which algae can cause. It is labelled derived, not measured."
+        : "No clear-scene NDCI reached this click, so clarity is a proxy from wind (resuspension), waves and rain (runoff). It is labelled proxy and is not a turbidity measurement.",
+    sub: claritySub,
   });
 
   const elevSub = terrain.ok
@@ -301,7 +381,14 @@ async function runPrediction(lat: number, lon: number, budget: SubrequestBudget)
             : `${availableWeight} of ${TOTAL_WEIGHT} weight has a real value; ${missing.map((m) => m.label).join(", ")} ${missing.length === 1 ? "is" : "are"} missing and the score is lower for it.`,
       };
 
-  const ranked = dry ? [] : rankTaxa({ waterType: water.waterType.value, waterTempC, prior });
+  const ranked = dry
+    ? []
+    : rankTaxa({
+        waterType: water.waterType.value,
+        waterTempC: tempC,
+        tempIsProxy: waterTempC == null && airTempC != null,
+        prior,
+      });
 
   // The density band and algal kind are final numbers from this model. Groq
   // only writes words about them; it never sees a task to compute them.
@@ -326,6 +413,12 @@ async function runPrediction(lat: number, lon: number, budget: SubrequestBudget)
   if (water.section.status === "incomplete") notes.push("One or more water checks failed. A failed check is not evidence of dry land, so no score is produced.");
   notes.push(`The prior counts ${prior.total} target-genus records within 250 km from a cached index generated ${prior.section.generatedAt.slice(0, 10)}; it is sampling effort, not abundance.`);
   notes.push("Every taxon score uses the same water, temperature and prior inputs. Taxon trait ranges come from the cited statements in data/species/*.json, never from a default.");
+  if (tempC != null && tempC < 8) {
+    notes.push(`Cold water is not a gate: at ${tempC.toFixed(1)} °C the ranking keeps cold-adapted genera such as Chlamydomonas, Chlorella, Scenedesmus and polar diatoms. The temperature range in a profile is a prior, not a limit.`);
+  }
+  if (tempC != null && tempC <= -2 && lat > 45) {
+    notes.push("Ice is likely at this air temperature. An optical scene cannot read algae through ice, so a missing scene here is not evidence of no algae.");
+  }
 
   return {
     ok: true,
@@ -354,13 +447,14 @@ function rankTaxa(args: {
   waterType: WaterClass | "unknown";
   prior: ReturnType<typeof priorFor>;
   waterTempC: number | null;
+  tempIsProxy: boolean;
 }): TaxaPrediction[] {
   const out: TaxaPrediction[] = [];
   for (const trait of PROFILED_TAXA) {
     const local = args.prior.byTarget[trait.targetKey] ?? null;
     const priorValue = local ? priorFit(local.records) : null;
     const sal = salinityFit(trait, args.waterType);
-    const temp = temperatureFit(trait, args.waterTempC);
+    const temp = temperatureFit(trait, args.waterTempC, args.tempIsProxy);
 
     // Weights sum to 1 over the three axes. A missing axis contributes zero,
     // so a taxon with only an inferred water class cannot reach 10/10: it tops
@@ -375,6 +469,9 @@ function rankTaxa(args: {
     if (local) reasons.push(`${local.records} ${trait.name} records within ${local.nearestKm != null ? `${local.nearestKm.toFixed(0)} km` : "250 km"}`);
     if (sal.reason) reasons.push(sal.reason);
     if (temp.reason) reasons.push(temp.reason);
+    if (args.waterTempC != null && args.waterTempC < 8 && COLD_WATER_TAXA[trait.targetKey]) {
+      reasons.push(`cold-water literature prior: ${COLD_WATER_TAXA[trait.targetKey]}`);
+    }
     if (trait.bloomDocumented) reasons.push("its profile documents bloom formation");
 
     const gaps: string[] = [];
@@ -401,6 +498,8 @@ function rankTaxa(args: {
   }
 
   return out
-    .filter((taxon) => taxon.score10 >= 1)
+    // No hard score cut: a cold, low-evidence water body still gets a list, and
+    // the low scores say how weak the evidence is.
+    .filter((taxon) => taxon.score10 > 0)
     .sort((a, b) => b.score10 - a.score10 || a.name.localeCompare(b.name));
 }

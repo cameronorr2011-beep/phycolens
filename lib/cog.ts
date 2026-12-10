@@ -66,28 +66,46 @@ function readU32(buf: Uint8Array, offset: number, le: boolean): number {
 }
 
 async function fetchRange(href: string, start: number, endInclusive: number, timeoutMs: number): Promise<Uint8Array> {
-  let res: Response;
-  try {
-    res = await fetch(href, {
-      headers: { Range: `bytes=${start}-${endInclusive}`, "accept-encoding": "identity" },
-      signal: AbortSignal.timeout(timeoutMs),
-    });
-  } catch (err) {
-    const aborted = err instanceof Error && (err.name === "TimeoutError" || err.name === "AbortError");
-    throw new CogError("fetch", aborted ? `range request timed out (${href})` : `range request failed (${href})`);
-  }
-  if (res.status === 206) {
-    return new Uint8Array(await res.arrayBuffer());
-  }
-  if (res.status === 200) {
-    const length = Number(res.headers.get("content-length") ?? "0");
-    if (length > 2_000_000) {
-      throw new CogError("range", `the host ignored the Range header and started sending ${length} bytes; refusing to download a whole scene`);
+  // A range request is the unit that fails most often on a flaky S3 edge. One
+  // quiet retry with a wider timeout turns most of those into a usable scene
+  // instead of "the newest image is incomplete" on the panel.
+  let lastError: Error | null = null;
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const res = await fetch(href, {
+        headers: { Range: `bytes=${start}-${endInclusive}`, "accept-encoding": "identity" },
+        signal: AbortSignal.timeout(timeoutMs + attempt * 1200),
+      });
+      if (res.status === 206) {
+        return new Uint8Array(await res.arrayBuffer());
+      }
+      if (res.status === 200) {
+        const length = Number(res.headers.get("content-length") ?? "0");
+        if (length > 2_000_000) {
+          throw new CogError("range", `the host ignored the Range header and started sending ${length} bytes; refusing to download a whole scene`);
+        }
+        const whole = new Uint8Array(await res.arrayBuffer());
+        return whole.slice(start, Math.min(endInclusive + 1, whole.length));
+      }
+      if (attempt === 0 && (res.status === 429 || res.status >= 500)) {
+        lastError = new CogError("fetch", `range request returned HTTP ${res.status} (${href})`);
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        continue;
+      }
+      throw new CogError("fetch", `range request returned HTTP ${res.status} (${href})`);
+    } catch (err) {
+      // A typed COG error is an answer (404, bad format, ignored Range); only a
+      // transport failure is worth one more try.
+      if (err instanceof CogError) throw err;
+      lastError = err instanceof Error ? err : new Error(String(err));
+      if (attempt === 0) {
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        continue;
+      }
     }
-    const whole = new Uint8Array(await res.arrayBuffer());
-    return whole.slice(start, Math.min(endInclusive + 1, whole.length));
   }
-  throw new CogError("fetch", `range request returned HTTP ${res.status} (${href})`);
+  const aborted = lastError instanceof Error && (lastError.name === "TimeoutError" || lastError.name === "AbortError");
+  throw new CogError("fetch", aborted ? `range request timed out (${href})` : `range request failed (${href})`);
 }
 
 async function inflate(bytes: Uint8Array): Promise<Uint8Array> {
