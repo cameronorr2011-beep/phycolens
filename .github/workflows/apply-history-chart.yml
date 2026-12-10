@@ -22,7 +22,7 @@ jobs:
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          curl -fsSL 'https://tmpfiles.org/dl/wUAKIu83907z/history.patch' -o /tmp/history.patch
+          curl -fsSL 'https://tmpfiles.org/dl/1796909721.202157bd332bbfd0/wUAKIu83907z/history.patch' -o /tmp/history.patch
           git am --3way /tmp/history.patch
           git rm .github/workflows/apply-history-chart.yml
           git commit -m 'chore: remove the temporary history apply workflow [skip apply]'
